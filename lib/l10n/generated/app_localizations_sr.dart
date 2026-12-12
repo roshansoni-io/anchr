@@ -1536,4 +1536,24 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get more_details_button => 'Још детаља';
+
+  @override
+  String get fork_notice_heading => 'About this fork';
+
+  @override
+  String get fork_notice_info =>
+      'This app is a fork of Mindful, originally created by Pawan Nagar. This fork is maintained by roshansoni-io.';
+
+  @override
+  String get original_project_tile_title => 'Original Mindful project';
+
+  @override
+  String get original_project_tile_subtitle =>
+      'View the upstream source code on GitHub.';
+
+  @override
+  String get maintainer_tile_title => 'Maintained by roshansoni-io';
+
+  @override
+  String get maintainer_tile_subtitle => 'View this fork on GitHub.';
 }

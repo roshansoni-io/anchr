@@ -1,9 +1,16 @@
 
+> [!NOTE]
+> **Fork notice**
+>
+> This project is a fork of [Mindful](https://github.com/akaMrNagar/Mindful), originally created by Pawan Nagar.
+> This fork is maintained by [roshansoni-io](https://github.com/roshansoni-io/Mindful).
+>
+> The original Mindful project is credited in the [NOTICE](NOTICE) file. This fork does not operate the upstream website, store listing, social accounts, or donation pages.
+
 <div align="center">
-    <a href="https://bemindful.vercel.app/"><img alt="Icon" src="docs/assets/mindful.png" width="144px" /></a>
+    <a href="https://github.com/roshansoni-io/Mindful"><img alt="Icon" src="docs/assets/mindful.png" width="144px" /></a>
     <h1> <b>Mindful</b></h1>
-    <a href="https://play.google.com/store/apps/details?id=com.mindful.android"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="96" /></a>
-    <a href="https://github.com/akamrnagar/mindful/releases/latest"><img src="docs/assets/github_badge.png" height="96" /></a>
+    <a href="https://github.com/roshansoni-io/Mindful/releases/latest"><img src="docs/assets/github_badge.png" height="96" /></a>
 </div>
 
 
@@ -13,13 +20,9 @@
 [![API](https://img.shields.io/badge/API-🤖-black)](docs/API.md)
 [![Contribute](https://img.shields.io/badge/Build_&_Contribute-🛠️-black)](docs/CONTRIBUTING.md)
 [![Verify](https://img.shields.io/badge/Verify-🔐-black)](docs/VERIFICATION.md) 
-[![Privacy](https://img.shields.io/badge/Privacy_Policy-📃-black)](https://bemindful.vercel.app/privacy) 
 [![Faqs](https://img.shields.io/badge/FAQs-🙋-black)](docs/FAQS.md) 
 [![Featured](https://img.shields.io/badge/Featured-🎉-black)](docs/FEATURED.md) 
-[![GitHub](https://img.shields.io/github/downloads/akamrnagar/mindful/total?label=Downloads&logo=github&cacheSeconds=3600)](https://github.com/akamrnagar/mindful/releases/latest)
-[![Google Play](https://img.shields.io/endpoint?color=40bb12&label=Downloads&logo=google-play&url=https%3A%2F%2Fplay.cuzi.workers.dev%2Fplay%3Fi%3Dcom.mindful.android%26l%3Ddownloads%26m%3D%24totalinstalls)](https://play.google.com/store/apps/details?id=com.mindful.android)
-[![Telegram](https://img.shields.io/badge/Telegram-2CA5E0?logo=telegram&logoColor=white)](https://t.me/fossmindful)
-[![Instagram](https://img.shields.io/badge/Instagram-e7336f?logo=instagram&logoColor=white)](https://instagram.com/lasthopedevelopers)
+[![GitHub](https://img.shields.io/github/downloads/roshansoni-io/Mindful/total?label=Downloads&logo=github&cacheSeconds=3600)](https://github.com/roshansoni-io/Mindful/releases/latest)
 
 ---
 
@@ -60,37 +63,30 @@
 
 
 
-# Donate 
+# Donate
 
-Mindful is a Free and Open Source Software (FOSS) that took months of dedicated, restless work to develop. If you find this app helpful, please consider making a donation to support our efforts and ensure continued development. Your generosity will help us keep improving and maintaining Mindful for everyone.
+This fork does not accept donations. Mindful is free and open-source software, and it will stay that way.
 
-_Note: Drop your socials along with your donation to get recognized as a supporter._
+If you would like to support the original project and its author, Pawan Nagar, please use the official upstream channels:
 
-<a href="https://buymeacoffee.com/akamrnagar"><img src="docs/assets/donation/bmc_qr.png" height="184" ></a>
-&emsp;
-<a href="https://github.com/akaMrNagar/Mindful?tab=readme-ov-file#donate"><img src="docs/assets/donation/upi_qr.png" height="184" ></a>
-
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-🖤-ffdd00)](https://www.buymeacoffee.com/akamrnagar)
-[![UPI](https://img.shields.io/badge/akamrnagar@upi-🖤-f47820)]()
-[![Sponsor Me on GitHub](https://img.shields.io/badge/Sponsor%20Me%20on%20GitHub-🖤-db61a2)](https://github.com/sponsors/akamrnagar)
+- [Mindful on GitHub](https://github.com/akaMrNagar/Mindful)
+- [Buy Me a Coffee](https://www.buymeacoffee.com/akamrnagar)
+- [GitHub Sponsors](https://github.com/sponsors/akamrnagar)
 
 
 # Feedback and Support
 
-Your feedback is invaluable to us! If you have suggestions, encounter issues, or simply want to share your thoughts, please reach out to us through the following channels : 
+Your feedback is invaluable! If you have suggestions, encounter issues, or simply want to share your thoughts, please reach out through the following channels:
 
-* **[GitHub (bug)](https://github.com/akaMrNagar/Mindful/issues/new?&template=bug_report.md)**
-* **[GitHub (enhancement)](https://github.com/akaMrNagar/Mindful/issues/new?&template=feature_request.md)**
-* **[GitHub (vulnerability)](https://github.com/akaMrNagar/Mindful/security/advisories/new)**
-* **[Write to us via email](mailto:help.lasthopedevs@gmail.com)**
+* **[GitHub (bug)](https://github.com/roshansoni-io/Mindful/issues/new?&template=bug_report.md)**
+* **[GitHub (enhancement)](https://github.com/roshansoni-io/Mindful/issues/new?&template=feature_request.md)**
+* **[GitHub (vulnerability)](https://github.com/roshansoni-io/Mindful/security/advisories/new)**
 
 ---
+
 # Translation & Localization
 
-![Translate](https://img.shields.io/badge/Translate-Crowdin-4cc71e?logo=crowdin)
-[![Localized](https://badges.crowdin.net/mindful/localized.svg)](https://crowdin.com/project/mindful)
-
-A huge thank you to our amazing localization contributors in making Mindful accessible to the world.
+A huge thank you to the upstream project's amazing localization contributors who made Mindful accessible to the world.
 
 
 [*@michelangelodepascale02*](https://crowdin.com/profile/michelangelodepascale02), 

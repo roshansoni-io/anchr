@@ -2693,6 +2693,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More details'**
   String get more_details_button;
+
+  /// No description provided for @fork_notice_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'About this fork'**
+  String get fork_notice_heading;
+
+  /// No description provided for @fork_notice_info.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is a fork of Mindful, originally created by Pawan Nagar. This fork is maintained by roshansoni-io.'**
+  String get fork_notice_info;
+
+  /// No description provided for @original_project_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Mindful project'**
+  String get original_project_tile_title;
+
+  /// No description provided for @original_project_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View the upstream source code on GitHub.'**
+  String get original_project_tile_subtitle;
+
+  /// No description provided for @maintainer_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintained by roshansoni-io'**
+  String get maintainer_tile_title;
+
+  /// No description provided for @maintainer_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View this fork on GitHub.'**
+  String get maintainer_tile_subtitle;
 }
 
 class _AppLocalizationsDelegate

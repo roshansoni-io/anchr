@@ -7,7 +7,7 @@ assignees: ''
 
 ---
 
-**Have you checked it on [Project Progress](https://github.com/users/akaMrNagar/projects/1) ?**
+**Have you checked it on [Issues](https://github.com/roshansoni-io/Mindful/issues) ?**
 
 **Is your feature request related to a problem? Please describe.**
 A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]

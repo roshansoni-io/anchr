@@ -69,7 +69,7 @@ class TabAbout extends ConsumerWidget {
 
         /// Donation box
         SliverPrimaryActionContainer(
-          isVisible: true,
+          isVisible: AppConstants.githubFeedbackSectionUrl.isNotEmpty,
           radius: getBorderRadiusFromPosition(ItemPosition.top),
           icon: FluentIcons.handshake_20_regular,
           title: context.locale.donation_card_title,
@@ -118,7 +118,9 @@ class TabAbout extends ConsumerWidget {
 
         /// Idea
         DefaultListTile(
-          position: ItemPosition.mid,
+          position: AppConstants.supportEmailUrl.isEmpty
+              ? ItemPosition.bottom
+              : ItemPosition.mid,
           leadingIcon: FluentIcons.lightbulb_filament_20_regular,
           titleText: context.locale.suggest_idea_tile_title,
           subtitleText: context.locale.redirected_to_github_subtitle,
@@ -127,26 +129,50 @@ class TabAbout extends ConsumerWidget {
         ).sliver,
 
         /// Email
-        DefaultListTile(
-          position: ItemPosition.bottom,
-          leadingIcon: FluentIcons.mail_20_regular,
-          titleText: context.locale.write_email_tile_title,
-          subtitleText: context.locale.write_email_tile_subtitle,
-          onPressed: () => MethodChannelService.instance
-              .launchUrl(AppConstants.supportEmailUrl),
-        ).sliver,
+        if (AppConstants.supportEmailUrl.isNotEmpty)
+          DefaultListTile(
+            position: ItemPosition.bottom,
+            leadingIcon: FluentIcons.mail_20_regular,
+            titleText: context.locale.write_email_tile_title,
+            subtitleText: context.locale.write_email_tile_subtitle,
+            onPressed: () => MethodChannelService.instance
+                .launchUrl(AppConstants.supportEmailUrl),
+          ).sliver,
 
         /// Privacy policy
         ContentSectionHeader(title: context.locale.privacy_policy_heading)
             .sliver,
         StyledText(context.locale.privacy_policy_info).sliver,
-        12.vSliverBox,
-        FilledButton.tonalIcon(
-          icon: const Icon(FluentIcons.info_20_regular),
-          label: Text(context.locale.more_details_button),
+        if (AppConstants.privacyPolicyUrl.isNotEmpty) ...[
+          12.vSliverBox,
+          FilledButton.tonalIcon(
+            icon: const Icon(FluentIcons.info_20_regular),
+            label: Text(context.locale.more_details_button),
+            onPressed: () => MethodChannelService.instance
+                .launchUrl(AppConstants.privacyPolicyUrl),
+          ).rightCentered.sliver,
+        ],
+
+        /// Fork attribution
+        ContentSectionHeader(title: context.locale.fork_notice_heading)
+            .sliver,
+        StyledText(context.locale.fork_notice_info).sliver,
+        DefaultListTile(
+          position: ItemPosition.top,
+          leadingIcon: FluentIcons.code_20_regular,
+          titleText: context.locale.original_project_tile_title,
+          subtitleText: context.locale.original_project_tile_subtitle,
           onPressed: () => MethodChannelService.instance
-              .launchUrl(AppConstants.privacyPolicyUrl),
-        ).rightCentered.sliver,
+              .launchUrl(AppConstants.upstreamGithubUrl),
+        ).sliver,
+        DefaultListTile(
+          position: ItemPosition.bottom,
+          leadingIcon: FluentIcons.info_20_regular,
+          titleText: context.locale.maintainer_tile_title,
+          subtitleText: context.locale.maintainer_tile_subtitle,
+          onPressed: () => MethodChannelService.instance
+              .launchUrl(AppConstants.githubUrl),
+        ).sliver,
 
         const SliverTabsBottomPadding(),
       ],

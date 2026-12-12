@@ -6,7 +6,7 @@ labels: bug
 assignees: ""
 ---
 
-**Have you checked it on [Project Progress](https://github.com/users/akaMrNagar/projects/1) ?**
+**Have you checked it on [Issues](https://github.com/roshansoni-io/Mindful/issues) ?**
 
 **Describe the bug**
 A clear and concise description of what the bug is.

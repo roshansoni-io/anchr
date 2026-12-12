@@ -612,5 +612,11 @@
     "write_email_tile_subtitle": "You will be redirected to Email app.",
     "privacy_policy_heading": "Privacy policy",
     "privacy_policy_info": "Mindful is committed to protecting your privacy. We do not collect, store, or transfer any type of user data. The app operates entirely offline and does not require an internet connection, ensuring that your personal information remains private and secure on your device. As a Free and Open Source Software (FOSS) application, Mindful guarantees complete transparency and user control over their data.",
-    "more_details_button": "More details"
+    "more_details_button": "More details",
+    "fork_notice_heading": "About this fork",
+    "fork_notice_info": "This app is a fork of Mindful, originally created by Pawan Nagar. This fork is maintained by roshansoni-io.",
+    "original_project_tile_title": "Original Mindful project",
+    "original_project_tile_subtitle": "View the upstream source code on GitHub.",
+    "maintainer_tile_title": "Maintained by roshansoni-io",
+    "maintainer_tile_subtitle": "View this fork on GitHub."
 }

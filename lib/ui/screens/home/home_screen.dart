@@ -53,6 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _showDonationDialog() async {
+    if (AppConstants.gitHubDonationSectionUrl.isEmpty) return;
     await Future.delayed(10.seconds);
 
     /// Add randomness (1 out of 10) to skip showing sometimes whenever possible

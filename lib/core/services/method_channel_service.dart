@@ -426,8 +426,10 @@ class MethodChannelService {
   /// Launches a specified URL in the user's preferred web browser.
   ///
   /// This method takes the URL string and sends it to the native side for launching in the browser.
-  Future<bool> launchUrl(String siteUrl) async =>
-      await _methodChannel.invokeMethod('launchUrl', siteUrl);
+  Future<bool> launchUrl(String siteUrl) async {
+    if (siteUrl.trim().isEmpty) return false;
+    return await _methodChannel.invokeMethod('launchUrl', siteUrl);
+  }
 
   /// Prompts the user to add Quick Focus Tile to the status bar
   Future<bool> promptForQuickTile() async =>
