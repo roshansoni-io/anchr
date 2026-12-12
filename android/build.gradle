@@ -9,14 +9,33 @@ allprojects {
     }
 }
 
-rootProject.buildDir = '../build'
+def newBuildDir = rootProject.layout.buildDirectory.dir('../../build').get()
+rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.layout.buildDirectory.value(newBuildDir.dir(project.name))
 }
 subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// Allow a machine-local NDK version via the `android.ndkVersion` Gradle property.
+def ndkVersionOverride = project.findProperty('android.ndkVersion')
+if (ndkVersionOverride != null) {
+    subprojects { project ->
+        def applyNdkVersion = {
+            def androidExt = project.extensions.findByName('android')
+            if (androidExt != null && androidExt.hasProperty('ndkVersion')) {
+                androidExt.ndkVersion = ndkVersionOverride
+            }
+        }
+        if (project.state.executed) {
+            applyNdkVersion()
+        } else {
+            project.afterEvaluate { applyNdkVersion() }
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory.get().asFile
 }
