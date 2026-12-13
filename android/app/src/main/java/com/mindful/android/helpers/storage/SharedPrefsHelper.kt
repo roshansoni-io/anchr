@@ -33,6 +33,7 @@ object SharedPrefsHelper {
     private const val PREF_KEY_SHORTS_SCREEN_TIME = "shortsScreenTime"
     private const val PREF_KEY_DND_WAKE_LOCK = "dndWakeLock"
     private const val PREF_KEY_EXCLUDED_APPS = "excludedApps"
+    private const val PREF_KEY_ACCESSIBILITY_HEARTBEAT = "accessibilityHeartbeat"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -187,6 +188,19 @@ object SharedPrefsHelper {
 
         // fetch it
         return mUniquePrefs!!.getLong(PREF_KEY_SHORTS_SCREEN_TIME, 0L)
+    }
+
+
+    /** Get/set accessibility heartbeat ms (null timestamp = read). */
+    fun getSetAccessibilityHeartbeatMs(context: Context, timestamp: Long?): Long {
+        checkAndInitializeUniquePrefs(context)
+
+        timestamp?.let {
+            mUniquePrefs!!.edit().putLong(PREF_KEY_ACCESSIBILITY_HEARTBEAT, it).apply()
+            return it
+        }
+
+        return mUniquePrefs!!.getLong(PREF_KEY_ACCESSIBILITY_HEARTBEAT, 0L)
     }
 
 

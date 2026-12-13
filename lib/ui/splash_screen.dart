@@ -131,11 +131,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               dimension: min(420, MediaQuery.of(context).size.width * 0.8),
               child: RoundedContainer(
                 circularRadius: 420,
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                padding: const EdgeInsets.all(8),
-                child: const Icon(
-                  FluentIcons.target_arrow_20_regular,
-                  size: 64,
+                color: const Color(0xFF1D1D1F),
+                padding: const EdgeInsets.all(32),
+                child: Image.asset(
+                  'assets/images/anchr_logo.png',
+                  width: 128,
                 ),
               ),
             ),
@@ -144,7 +144,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               children: [
                 /// Title
                 const StyledText(
-                  "Mindful",
+                  "anchr",
                   fontSize: 48,
                   fontWeight: FontWeight.bold,
                   height: 1,

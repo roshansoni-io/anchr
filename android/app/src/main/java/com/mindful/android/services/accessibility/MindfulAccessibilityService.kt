@@ -17,9 +17,13 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED
+import android.view.accessibility.AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED
+import android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
 import android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED
 import android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
 import android.view.accessibility.AccessibilityNodeInfo
@@ -54,11 +58,17 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         const val ACTION_TAMPER_PROTECTION_CHANGED =
             "com.mindful.android.action.tamperProtectionChanged"
 
-        // Set of desired events which will be processed
+        // Liveness heartbeat: detects service dead despite "enabled" in Settings
+        private const val HEARTBEAT_INTERVAL_MS = 20_000L
+        private const val HEARTBEAT_WRITE_THROTTLE_MS = 5_000L
+
+        // Text/content events re-check in-tab browser navigations (no window change)
         private val desiredEvents = setOf(
             TYPE_WINDOWS_CHANGED,
             TYPE_WINDOW_STATE_CHANGED,
-            TYPE_VIEW_SCROLLED
+            TYPE_VIEW_SCROLLED,
+            TYPE_VIEW_TEXT_CHANGED,
+            TYPE_WINDOW_CONTENT_CHANGED
         )
 
         private val browserPackages = mutableSetOf<String>()
@@ -70,6 +80,18 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     // Fixed thread pool for parallel event processing
     private val executorService: ExecutorService = Executors.newFixedThreadPool(4)
     private val throttler: Throttler = Throttler(500L)
+
+    private val heartbeatHandler = Handler(Looper.getMainLooper())
+    private var lastHeartbeatWriteMs = 0L
+
+    // Throttle for TYPE_WINDOW_CONTENT_CHANGED submits
+    private var lastContentEventSubmitMs = 0L
+    private val heartbeatRunnable = object : Runnable {
+        override fun run() {
+            writeHeartbeat()
+            heartbeatHandler.postDelayed(this, HEARTBEAT_INTERVAL_MS)
+        }
+    }
     private val deviceAppsChangedReceiver: DeviceAppsChangedReceiver =
         DeviceAppsChangedReceiver(onAppsChanged = { refreshServiceConfig() })
 
@@ -130,33 +152,50 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     override fun onServiceConnected() {
         refreshServiceConfig()
         trackingManager.stopManualTracking()
+        startHeartbeat()
         Log.d(TAG, "onCreate: Accessibility service started successfully")
         super.onServiceConnected()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         try {
+            val now = System.currentTimeMillis()
+            if (now - lastHeartbeatWriteMs >= HEARTBEAT_WRITE_THROTTLE_MS) {
+                writeHeartbeat()
+            }
+
             // If not desired event or executor is shutdown, then just return
             if (!desiredEvents.contains(event.eventType) || executorService.isShutdown) return
 
+            if (event.eventType == TYPE_WINDOW_CONTENT_CHANGED) {
+                if (now - lastContentEventSubmitMs < 250L) return
+                lastContentEventSubmitMs = now
+            }
+
+            // packageName is null for some system events
+            val eventPackageName = event.packageName?.toString() ?: return
+
             executorService.submit {
-                // Determine package and event source node
-                val eventPackageName = event.packageName.toString()
-                val node = if (eventPackageName == REDDIT_PACKAGE) event.source
-                else rootInActiveWindow ?: event.source
+                try {
+                    val node = rootInActiveWindow ?: event.source
 
-                node?.let {
-                    // Broadcast event
-                    trackingManager.onNewEvent("${it.packageName}")
+                    node?.let {
+                        it.packageName?.toString()?.let { pkg ->
+                            trackingManager.onNewEvent(pkg)
+                        }
 
-                    // Only process if any of the content is blocked
-                    if (shouldBlockContent()) {
-                        processEventInBackground(
-                            packageName = eventPackageName,
-                            node = it,
-                            wellBeing = wellbeing.copy()
-                        )
+                        if (shouldBlockContent()) {
+                            processEventInBackground(
+                                packageName = eventPackageName,
+                                node = it,
+                                wellBeing = wellbeing.copy()
+                            )
+                        }
                     }
+                } catch (e: Exception) {
+                    // Executor exceptions are otherwise swallowed by the Future
+                    Log.e(TAG, "onAccessibilityEvent: Failed to process event", e)
+                    SharedPrefsHelper.insertCrashLogToPrefs(this, e)
                 }
             }
 
@@ -229,6 +268,23 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                 ).show()
             }
         }
+    }
+
+    private fun startHeartbeat() {
+        writeHeartbeat()
+        heartbeatHandler.removeCallbacks(heartbeatRunnable)
+        heartbeatHandler.postDelayed(heartbeatRunnable, HEARTBEAT_INTERVAL_MS)
+    }
+
+    private fun writeHeartbeat() {
+        lastHeartbeatWriteMs = System.currentTimeMillis()
+        SharedPrefsHelper.getSetAccessibilityHeartbeatMs(this, lastHeartbeatWriteMs)
+    }
+
+    private fun stopHeartbeat() {
+        heartbeatHandler.removeCallbacks(heartbeatRunnable)
+        lastHeartbeatWriteMs = 0L
+        SharedPrefsHelper.getSetAccessibilityHeartbeatMs(this, 0L)
     }
 
     /**
@@ -323,6 +379,7 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
     override fun onDestroy() {
         try {
+            stopHeartbeat()
             executorService.shutdownNow()
             trackingManager.startManualTracking()
 

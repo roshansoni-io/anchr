@@ -66,6 +66,9 @@ class MindfulTrackerService : Service() {
         }
     }
 
+    /** Stop tracker once a11y blocking no longer needs the process alive. */
+    fun onAccessibilityBlockingDisabled() = stopIfNoUsage()
+
     fun onMidnightReset() {
         restrictionManager.resetCache()
         overlayManager.dismissSheetOverlay()

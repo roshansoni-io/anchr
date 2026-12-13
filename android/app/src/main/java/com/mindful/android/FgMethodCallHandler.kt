@@ -190,10 +190,20 @@ class FgMethodCallHandler(
 
             "updateWellBeingSettings" -> {
                 // NOTE: Only updating shared prefs because accessibility service have onSharedPrefsChange listener registered which will eventually reload needed data
-                SharedPrefsHelper.getSetWellBeingSettings(
+                val wellbeing = SharedPrefsHelper.getSetWellBeingSettings(
                     context,
                     call.arguments() ?: ""
                 )
+
+                // Keep process alive while a11y blocking is on (OEM killers stop it silently)
+                if (wellbeing.hasActiveBlocking &&
+                    PermissionsHelper.isAccessibilityServiceEnabled(context)
+                ) {
+                    trackerServiceConn.startAndBind()
+                } else {
+                    trackerServiceConn.service?.onAccessibilityBlockingDisabled()
+                }
+
                 result.success(true)
             }
 

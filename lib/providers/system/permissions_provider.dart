@@ -8,6 +8,8 @@
  *
  */
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,10 +29,29 @@ class PermissionNotifier extends StateNotifier<PermissionsModel>
   PermissionNotifier() : super(const PermissionsModel()) {
     WidgetsBinding.instance.addObserver(this);
     fetchPermissionsStatus();
+    _accessibilityHealthTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => _refreshAccessibilityHealth(),
+    );
   }
 
   /// Tracks the last requested permission type for handling lifecycle changes.
   PermissionType _askedPermission = PermissionType.none;
+
+  // Poll a11y liveness while resumed; Settings "enabled" can lie
+  Timer? _accessibilityHealthTimer;
+  bool _isAppResumed = true;
+
+  Future<void> _refreshAccessibilityHealth() async {
+    if (!_isAppResumed || !mounted) return;
+
+    final hasPermission = await MethodChannelService.instance
+        .getAndAskAccessibilityPermission();
+
+    if (!mounted || state.haveAccessibilityPermission == hasPermission) return;
+
+    state = state.copyWith(haveAccessibilityPermission: hasPermission);
+  }
 
   /// Create [PermissionsModel] and initializes with permission state by fetching initial permission status then updated state.
   Future<PermissionsModel> fetchPermissionsStatus() async {
@@ -64,6 +85,7 @@ class PermissionNotifier extends StateNotifier<PermissionsModel>
   /// Removes the lifecycle observer when the widget is disposed.
   @override
   void dispose() {
+    _accessibilityHealthTimer?.cancel();
     super.dispose();
     WidgetsBinding.instance.removeObserver(this);
   }
@@ -71,7 +93,15 @@ class PermissionNotifier extends StateNotifier<PermissionsModel>
   /// Handles permission updates when the app resumes from background.
   @override
   void didChangeAppLifecycleState(AppLifecycleState appState) async {
-    if (appState != AppLifecycleState.resumed) return;
+    if (appState != AppLifecycleState.resumed) {
+      _isAppResumed = false;
+      return;
+    }
+
+    _isAppResumed = true;
+
+    await _refreshAccessibilityHealth(); // may have died in background
+    if (!mounted) return;
 
     state = switch (_askedPermission) {
       PermissionType.none => state,

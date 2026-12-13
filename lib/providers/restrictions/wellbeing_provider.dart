@@ -34,9 +34,8 @@ class WellBeingNotifier extends StateNotifier<Wellbeing> {
     _dao = DriftDbService.instance.driftDb.uniqueRecordsDao;
     state = await _dao.loadWellBeingSettings();
 
-    if (MethodChannelService.instance.isSelfRestart) {
-      await MethodChannelService.instance.updateWellBeingSettings(state);
-    }
+    // Sync on launch; the listener below only fires on later changes
+    await MethodChannelService.instance.updateWellBeingSettings(state);
 
     /// Listen to provider and save changes to Isar database and platform service
     addListener(

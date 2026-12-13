@@ -12,6 +12,7 @@
 package com.mindful.android.helpers.device
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlarmManager
@@ -28,6 +29,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
+import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
@@ -46,6 +48,9 @@ import com.mindful.android.utils.Utils
  */
 object PermissionsHelper {
     private const val TAG = "Mindful.PermissionsHelper"
+
+    // Heartbeat older than this = service dead (still shown "enabled" in Settings)
+    private const val ACCESSIBILITY_HEARTBEAT_STALE_MS = 90_000L
 
     /**
      * Checks if the device administration permission is granted and optionally asks for it if not granted.
@@ -87,7 +92,7 @@ object PermissionsHelper {
      * @return True if accessibility permission is granted, false otherwise.
      */
     fun getAndAskAccessibilityPermission(context: Context, askPermissionToo: Boolean): Boolean {
-        if (Utils.isServiceRunning(context, MindfulAccessibilityService::class.java)) {
+        if (isAccessibilityServiceEnabled(context) && isAccessibilityServiceAlive(context)) {
             return true
         }
 
@@ -95,6 +100,38 @@ object PermissionsHelper {
             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         return false
+    }
+
+    /** True if enabled in system settings; not proof it is actually running. */
+    fun isAccessibilityServiceEnabled(context: Context): Boolean {
+        return try {
+            val accessibilityManager =
+                context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+            val expectedService = ComponentName(context, MindfulAccessibilityService::class.java)
+
+            accessibilityManager.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+            ).any { serviceInfo ->
+                val info = serviceInfo.resolveInfo.serviceInfo
+                info.packageName == expectedService.packageName &&
+                        info.name == expectedService.className
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "isAccessibilityServiceEnabled: Failed to check service state", e)
+            false
+        }
+    }
+
+    /** True if running with a fresh heartbeat (falls back to running-list before first heartbeat). */
+    fun isAccessibilityServiceAlive(context: Context): Boolean {
+        if (!Utils.isServiceRunning(context, MindfulAccessibilityService::class.java)) {
+            return false
+        }
+
+        val lastHeartbeat = SharedPrefsHelper.getSetAccessibilityHeartbeatMs(context, null)
+        if (lastHeartbeat <= 0L) return true // just enabled; no heartbeat yet
+
+        return System.currentTimeMillis() - lastHeartbeat <= ACCESSIBILITY_HEARTBEAT_STALE_MS
     }
 
     /**

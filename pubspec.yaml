@@ -72,6 +72,9 @@ flutter:
     - assets/illustrations/onboarding_3.png
     - assets/illustrations/onboarding_4.png
    
+    # Splash logo
+    - assets/images/anchr_logo.png
+
     # Vector icons
     - assets/vectors/github.svg
     - assets/vectors/bmc.svg

@@ -35,7 +35,8 @@ android {
     defaultConfig {
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        applicationId "com.mindful.android"
+        applicationId "com.roshansoni_io.anchr"
+        resValue "string", "app_short_name", "anchr"
         minSdkVersion defaultMinSdkVersion
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
@@ -59,7 +60,7 @@ android {
             ndk {
                 debugSymbolLevel 'full'
             }
-            resValue "string", "app_name", "Mindful"
+            resValue "string", "app_name", "anchr:focus and screen time"
             signingConfig signingConfigs.release
 
             // If you see "SigningConfig 'release' is missing required property 'storeFile'",  
@@ -76,14 +77,14 @@ android {
 
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_name", "Mindful Debug"
+            resValue "string", "app_name", "anchr:focus and screen time Debug"
             signingConfig System.getenv("KEYSTORE_FILE") != null ? signingConfigs.release : signingConfigs.debug
         }
 
         profile {
             // app_links library is causing error so commenting it out
             // applicationIdSuffix ".profile"
-            resValue "string", "app_name", "Mindful Profile"
+            resValue "string", "app_name", "anchr:focus and screen time Profile"
             signingConfig System.getenv("KEYSTORE_FILE") != null ? signingConfigs.release : signingConfigs.debug
         }
     }

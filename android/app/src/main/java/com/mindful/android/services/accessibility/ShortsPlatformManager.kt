@@ -115,6 +115,7 @@ class ShortsPlatformManager(
     ) {
         // Check if limit is exhausted
         if (allowedShortContentTimeMs < 0 || shortContentScreenTime > (allowedShortContentTimeMs + SAVING_INTERVAL_MS)) {
+            Log.d(TAG, "updateShortsScreenTime: limit exhausted, blocking content")
             blockedContentGoBack.invoke()
             return
         }
@@ -186,11 +187,13 @@ class ShortsPlatformManager(
         ): Boolean {
             return when {
                 PlatformFeatures.INSTAGRAM_REELS in blockedFeatures &&
-                        doesNodeByIdExists(node, "com.instagram.android:id/clips_video_container")
+                        (doesNodeByIdExists(node, "com.instagram.android:id/clips_video_container")
+                                || hasViewIdContaining(node, "clips_video_container"))
                 -> true
 
                 PlatformFeatures.INSTAGRAM_EXPLORE in blockedFeatures &&
-                        doesNodeByIdExists(node, "com.instagram.android:id/action_bar_search_edit_text")
+                        (doesNodeByIdExists(node, "com.instagram.android:id/action_bar_search_edit_text")
+                                || hasViewIdContaining(node, "action_bar_search_edit_text"))
                 -> true
 
                 else -> false
@@ -205,7 +208,8 @@ class ShortsPlatformManager(
             blockedFeatures: Set<PlatformFeatures>,
         ): Boolean {
             return PlatformFeatures.YOUTUBE_SHORTS in blockedFeatures &&
-                    doesNodeByIdExists(node, "${node.packageName}:id/reel_player_underlay")
+                    (doesNodeByIdExists(node, "${node.packageName}:id/reel_player_underlay")
+                            || hasViewIdContaining(node, "reel_player_underlay"))
         }
 
         /**
@@ -217,15 +221,17 @@ class ShortsPlatformManager(
         ): Boolean {
 
             return when {
+                // Player uses spotlight_container; thumbnail ID was feed-grid only
                 PlatformFeatures.SNAPCHAT_SPOTLIGHT in blockedFeatures &&
-                        doesNodeByIdExists(
+                        (doesNodeByIdExists(
                             node,
-                            "com.snapchat.android:id/spotlight_card_static_thumbnail"
-                        )
+                            "com.snapchat.android:id/spotlight_container"
+                        ) || hasViewIdContaining(node, "spotlight_container", "spotlight_card"))
                 -> true
 
                 PlatformFeatures.SNAPCHAT_DISCOVER in blockedFeatures &&
-                        doesNodeByIdExists(node, "com.snapchat.android:id/df_large_story")
+                        (doesNodeByIdExists(node, "com.snapchat.android:id/df_large_story")
+                                || hasViewIdContaining(node, "large_story"))
                 -> true
 
                 else -> false
@@ -243,11 +249,7 @@ class ShortsPlatformManager(
             //  as user may have set different language for facebook app
 
             if (PlatformFeatures.FACEBOOK_REELS in blockedFeatures) {
-                for (text in mFbNodeTexts) {
-                    if (node.findAccessibilityNodeInfosByText(text).isNotEmpty()) {
-                        return true
-                    }
-                }
+                return hasTextOrDescriptionContaining(node, *mFbNodeTexts.toTypedArray())
             }
 
             return false
@@ -260,7 +262,8 @@ class ShortsPlatformManager(
             node: AccessibilityNodeInfo,
             blockedFeatures: Set<PlatformFeatures>,
         ): Boolean {
-            return PlatformFeatures.REDDIT_SHORTS in blockedFeatures && node.viewIdResourceName == "feed_vertical_pager"
+            return PlatformFeatures.REDDIT_SHORTS in blockedFeatures &&
+                    hasViewIdContaining(node, "vertical_pager", "watch_pager")
         }
 
         /**
@@ -289,5 +292,33 @@ class ShortsPlatformManager(
         private fun doesNodeByIdExists(node: AccessibilityNodeInfo, viewId: String): Boolean {
             return node.findAccessibilityNodeInfosByViewId(viewId).isNotEmpty()
         }
+
+        /** True if [predicate] matches any node in the subtree (bounded DFS). */
+        private fun anyNode(
+            node: AccessibilityNodeInfo,
+            predicate: (AccessibilityNodeInfo) -> Boolean,
+        ): Boolean {
+            val stack = ArrayDeque<AccessibilityNodeInfo>()
+            stack.addLast(node)
+            var guard = 0
+            while (stack.isNotEmpty() && guard++ < 500) {
+                val current = stack.removeLast()
+                if (predicate(current)) return true
+                for (i in 0 until current.childCount) {
+                    current.getChild(i)?.let { stack.addLast(it) }
+                }
+            }
+            return false
+        }
+
+        private fun hasViewIdContaining(node: AccessibilityNodeInfo, vararg fragments: String): Boolean =
+            anyNode(node) { val id = it.viewIdResourceName; fragments.any { f -> id?.contains(f) == true } }
+
+        private fun hasTextOrDescriptionContaining(node: AccessibilityNodeInfo, vararg fragments: String): Boolean =
+            anyNode(node) { current ->
+                val text = current.text?.toString()
+                val desc = current.contentDescription?.toString()
+                fragments.any { f -> text?.contains(f) == true || desc?.contains(f) == true }
+            }
     }
 }

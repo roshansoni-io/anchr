@@ -217,10 +217,30 @@ class BrowserManager(
                     }
                 }
 
+                // Fallback (e.g. Firefox Compose toolbar): first EditText with host-like text
+                findUrlFromEditTexts(node)?.let { return it }
+
             } catch (ignored: Exception) {
             }
 
             return ""
+        }
+
+        private fun findUrlFromEditTexts(root: AccessibilityNodeInfo): String? {
+            val stack = ArrayDeque<AccessibilityNodeInfo>()
+            stack.addLast(root)
+            var guard = 0
+            while (stack.isNotEmpty() && guard++ < 500) {
+                val current = stack.removeLast()
+                if (current.className?.toString()?.endsWith("EditText") == true) {
+                    val txt = current.text?.toString()
+                    if (!txt.isNullOrBlank() && txt.contains('.')) return txt
+                }
+                for (i in 0 until current.childCount) {
+                    current.getChild(i)?.let { stack.addLast(it) }
+                }
+            }
+            return null
         }
     }
 }

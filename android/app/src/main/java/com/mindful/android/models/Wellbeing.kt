@@ -34,6 +34,12 @@ data class Wellbeing(
      */
     val nsfwWebsites: Set<String> = emptySet(),
 ) {
+    val hasActiveBlocking: Boolean
+        get() = blockNsfwSites ||
+                blockedFeatures.isNotEmpty() ||
+                blockedWebsites.isNotEmpty() ||
+                nsfwWebsites.isNotEmpty()
+
     companion object {
         private const val DEFAULT_SHORTS_TIME_SEC = 30 * 60
 
