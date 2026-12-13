@@ -53,15 +53,11 @@ class PermissionGrantingSteps extends StatelessWidget {
           DefaultListTile(
             leading: RoundedContainer(
               circularRadius: 14,
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              padding: EdgeInsets.all(4),
-              child: Icon(
-                FluentIcons.target_arrow_20_filled,
-                color: Theme.of(context).iconTheme.color,
-                size: 32,
-              ),
+              color: const Color(0xFF1D1D1F),
+              padding: const EdgeInsets.all(4),
+              child: Image.asset('assets/images/anchr_logo.png', width: 36),
             ),
-            titleText: "Mindful",
+            titleText: "anchr",
             subtitleText: isAccessibilityPerm
                 ? context.locale.permission_status_off
                 : context.locale.permission_status_not_allowed,

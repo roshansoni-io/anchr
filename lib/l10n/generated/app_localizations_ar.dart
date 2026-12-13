@@ -37,7 +37,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permission_sheet_privacy_info =>
-      'تطبيق Mindful آمن بنسبة ١٠٠% ويعمل دون اتصال بالإنترنت. ولا نقوم بجمع أو تخزين أي بيانات شخصية.';
+      'تطبيق anchr آمن بنسبة ١٠٠% ويعمل دون اتصال بالإنترنت. ولا نقوم بجمع أو تخزين أي بيانات شخصية.';
 
   @override
   String permission_grant_step_one(String button_label) {
@@ -45,7 +45,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get permission_grant_step_two => '٢. حدد Mindful في الشاشة التالية.';
+  String get permission_grant_step_two => '٢. حدد anchr في الشاشة التالية.';
 
   @override
   String get permission_grant_step_three =>
@@ -59,7 +59,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permission_alarms_info =>
-      'يرجى منح الإذن لضبط التنبيهات والتذكيرات. سيسمح هذا لتطبيق Mindful ببدء جدول وقت النوم في الوقت المحدد وإعادة ضبط مؤقتات التطبيق يوميًا عند منتصف الليل ومساعدتك على البقاء على المسار الصحيح.';
+      'يرجى منح الإذن لضبط التنبيهات والتذكيرات. سيسمح هذا لتطبيق anchr ببدء جدول وقت النوم في الوقت المحدد وإعادة ضبط مؤقتات التطبيق يوميًا عند منتصف الليل ومساعدتك على البقاء على المسار الصحيح.';
 
   @override
   String get permission_alarms_device_tile_label =>
@@ -70,7 +70,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permission_usage_info =>
-      'يرجى منح إذن الوصول إلى الاستخدام. سيسمح هذا لـ Mindful بمراقبة استخدام التطبيق وإدارة الوصول إلى تطبيقات معينة، مما يضمن بيئة رقمية أكثر تركيزًا وتحكمًا.';
+      'يرجى منح إذن الوصول إلى الاستخدام. سيسمح هذا لـ anchr بمراقبة استخدام التطبيق وإدارة الوصول إلى تطبيقات معينة، مما يضمن بيئة رقمية أكثر تركيزًا وتحكمًا.';
 
   @override
   String get permission_usage_device_tile_label =>
@@ -81,7 +81,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permission_overlay_info =>
-      'يرجى منح إذن عرض التراكب. سيسمح هذا لتطبيق Mindful بعرض تراكب عند فتح تطبيق متوقف مؤقتًا، مما يساعدك على البقاء مركزًا والالتزام بجدولك الزمني.';
+      'يرجى منح إذن عرض التراكب. سيسمح هذا لتطبيق anchr بعرض تراكب عند فتح تطبيق متوقف مؤقتًا، مما يساعدك على البقاء مركزًا والالتزام بجدولك الزمني.';
 
   @override
   String get permission_overlay_device_tile_label =>
@@ -92,21 +92,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permission_accessibility_info =>
-      'يرجى منح إذن الوصول. سيسمح هذا لشركة Mindful بتقييد الوصول إلى محتوى الفيديو القصير (مثل Reels وShorts) داخل تطبيقات الوسائط الاجتماعية والمتصفحات، وتصفية المواقع الإلكترونية غير المناسبة.';
+      'يرجى منح إذن الوصول. سيسمح هذا لشركة anchr بتقييد الوصول إلى محتوى الفيديو القصير (مثل Reels وShorts) داخل تطبيقات الوسائط الاجتماعية والمتصفحات، وتصفية المواقع الإلكترونية غير المناسبة.';
 
   @override
   String get permission_accessibility_required =>
-      'يتطلب تطبيق Mindful إذن الوصول لتفعيل حظر المحتوى القصير والمواقع الإلكترونية بفعالية.';
+      'يتطلب تطبيق anchr إذن الوصول لتفعيل حظر المحتوى القصير والمواقع الإلكترونية بفعالية.';
 
   @override
-  String get permission_accessibility_device_tile_label => 'استخدم Mindful';
+  String get permission_accessibility_device_tile_label => 'استخدم anchr';
 
   @override
   String get permission_dnd_title => 'عدم الإزعاج';
 
   @override
   String get permission_dnd_info =>
-      'يرجى منح ميزة \"عدم الإزعاج\" حق الوصول. سيسمح هذا لتطبيق Mindful ببدء وإيقاف وضع \"عدم الإزعاج\" أثناء جدول وقت النوم.';
+      'يرجى منح ميزة \"عدم الإزعاج\" حق الوصول. سيسمح هذا لتطبيق anchr ببدء وإيقاف وضع \"عدم الإزعاج\" أثناء جدول وقت النوم.';
 
   @override
   String get permission_dnd_tile_title => 'ابدأ عدم الإزعاج';
@@ -135,7 +135,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permission_vpn_info =>
-      'يرجى منح الإذن لإنشاء اتصال بشبكة خاصة افتراضية (VPN). سيسمح هذا لـ Mindful بتقييد الوصول إلى الإنترنت للتطبيقات المحددة من خلال إنشاء شبكة VPN محلية على الجهاز.';
+      'يرجى منح الإذن لإنشاء اتصال بشبكة خاصة افتراضية (VPN). سيسمح هذا لـ anchr بتقييد الوصول إلى الإنترنت للتطبيقات المحددة من خلال إنشاء شبكة VPN محلية على الجهاز.';
 
   @override
   String get permission_admin_title => 'مسؤول';
@@ -153,11 +153,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permission_notification_access_info =>
-      'يرجى منح إذن الوصول إلى الإشعارات. سيسمح هذا لـ Mindful بتنظيم إشعاراتك وتسليمها حسب جدولك.';
+      'يرجى منح إذن الوصول إلى الإشعارات. سيسمح هذا لـ anchr بتنظيم إشعاراتك وتسليمها حسب جدولك.';
 
   @override
   String get permission_notification_access_required =>
-      'يتطلب Mindful الوصول إلى الإشعارات للدفعات والإشعارات المجدولة.';
+      'يتطلب anchr الوصول إلى الإشعارات للدفعات والإشعارات المجدولة.';
 
   @override
   String get permission_notification_access_device_tile_label =>
@@ -279,7 +279,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get development_dialog_info =>
-      'تطبيق Mindful قيد التطوير حاليًا وقد يحتوي على أخطاء أو ميزات غير مكتملة. إذا واجهت أي مشكلات، فيرجى الإبلاغ عنها لمساعدتنا على التحسين.\n\nشكرًا لك على ملاحظاتك!';
+      'تطبيق anchr قيد التطوير حاليًا وقد يحتوي على أخطاء أو ميزات غير مكتملة. إذا واجهت أي مشكلات، فيرجى الإبلاغ عنها لمساعدتنا على التحسين.\n\nشكرًا لك على ملاحظاتك!';
 
   @override
   String get development_dialog_button_report_issue => 'الإبلاغ عن المشكلة';
@@ -331,7 +331,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get donation_card_info =>
-      'Mindful هو تطبيق مجاني ومفتوح المصدر، تم تطويره بعد شهور من التفاني. إذا ساعدك التطبيق، فإن تبرعك يعني الكثير بالنسبة لنا. تساعدنا كل مساهمة في تحسينه وصيانته من أجل الجميع.';
+      'anchr هو تطبيق مجاني ومفتوح المصدر، تم تطويره بعد شهور من التفاني. إذا ساعدك التطبيق، فإن تبرعك يعني الكثير بالنسبة لنا. تساعدنا كل مساهمة في تحسينه وصيانته من أجل الجميع.';
 
   @override
   String get operation_failed_snack_alert => 'فشلت العملية، حدث خطأ ما!';
@@ -344,15 +344,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get app_restart_dialog_info =>
-      'سيتم إعادة تشغيل Mindful تلقائيًا بمجرد انتهاء العد التنازلي. يرجى التحلي بالصبر أثناء تطبيق التغييرات.';
+      'سيتم إعادة تشغيل anchr تلقائيًا بمجرد انتهاء العد التنازلي. يرجى التحلي بالصبر أثناء تطبيق التغييرات.';
 
   @override
   String get accessibility_tip =>
-      'هل ترغب في حظر أذكى وأكثر توفيرا للطاقة؟ فعل إذن إمكانية الوصول لتطبيق Mindful.';
+      'هل ترغب في حظر أذكى وأكثر توفيرا للطاقة؟ فعل إذن إمكانية الوصول لتطبيق anchr.';
 
   @override
   String get battery_optimization_tip =>
-      'هل لا يعمل تطبيق Mindful؟ اسمح بخيار \"تجاهل تحسين البطارية\" من الإعدادات ليعمل بسلاسة.';
+      'هل لا يعمل تطبيق anchr؟ اسمح بخيار \"تجاهل تحسين البطارية\" من الإعدادات ليعمل بسلاسة.';
 
   @override
   String get invincible_mode_tip =>
@@ -364,7 +364,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tamper_protection_tip =>
-      'هل تنوي إزالة تطبيق Mindful؟ فعل نافذة إلغاء التثبيت لتعطيل حماية العبث بأمان أولا.';
+      'هل تنوي إزالة تطبيق anchr؟ فعل نافذة إلغاء التثبيت لتعطيل حماية العبث بأمان أولا.';
 
   @override
   String get notification_blocking_tip =>
@@ -461,7 +461,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboarding_page_one_info =>
-      'قم بإيقاف التطبيقات المشتتة للانتباه مؤقتًا، وحظر المحتوى القصير، والتزم بالمسار الصحيح من خلال جلسات التركيز القابلة للتخصيص. سواء كنت تعمل أو تدرس أو تسترخي، يساعدك Mindful على البقاء متحكمًا.';
+      'قم بإيقاف التطبيقات المشتتة للانتباه مؤقتًا، وحظر المحتوى القصير، والتزم بالمسار الصحيح من خلال جلسات التركيز القابلة للتخصيص. سواء كنت تعمل أو تدرس أو تسترخي، يساعدك anchr على البقاء متحكمًا.';
 
   @override
   String get onboarding_page_two_title => 'منع التشتيتات.';
@@ -475,14 +475,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboarding_page_three_info =>
-      'Mindful هو تطبيق مفتوح المصدر بنسبة ١٠٠% ويعمل دون اتصال بالإنترنت بالكامل. نحن لا نجمع أو نشارك بياناتك الشخصية — خصوصيتك مضمونة بكل الطرق.';
+      'anchr هو تطبيق مفتوح المصدر بنسبة ١٠٠% ويعمل دون اتصال بالإنترنت بالكامل. نحن لا نجمع أو نشارك بياناتك الشخصية — خصوصيتك مضمونة بكل الطرق.';
 
   @override
   String get onboarding_page_permissions_title => 'الأذونات الأساسية.';
 
   @override
   String get onboarding_page_permissions_info =>
-      'يتطلب Mindful اتباع الأذونات الأساسية لتتبع وإدارة وقت الشاشة، مما يساعد على تقليل عوامل التشتيت وتحسين التركيز.';
+      'يتطلب anchr اتباع الأذونات الأساسية لتتبع وإدارة وقت الشاشة، مما يساعد على تقليل عوامل التشتيت وتحسين التركيز.';
 
   @override
   String get dashboard_tab_title => 'لوحة التحكم';
@@ -751,7 +751,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get protected_access_tile_subtitle =>
-      'احمِ تطبيق Mindful بواسطة قفل جهازك.';
+      'احمِ تطبيق anchr بواسطة قفل جهازك.';
 
   @override
   String get protected_access_no_lock_snack_alert =>
@@ -774,7 +774,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tamper_protection_confirmation_dialog_info =>
-      'بمجرد التفعيل، لن تتمكن من إلغاء التثبيت أو إيقاف التطبيق قسريا أو مسح بيانات Mindful، إلا خلال فترة إلغاء التثبيت المحددة. لا توجد حلول بديلة.\n\nتابع على مسؤوليتك الخاصة.';
+      'بمجرد التفعيل، لن تتمكن من إلغاء التثبيت أو إيقاف التطبيق قسريا أو مسح بيانات anchr، إلا خلال فترة إلغاء التثبيت المحددة. لا توجد حلول بديلة.\n\nتابع على مسؤوليتك الخاصة.';
 
   @override
   String get uninstall_window_tile_title => 'نافذة إلغاء التثبيت';
@@ -1410,14 +1410,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get service_stopping_warning =>
-      'إذا توقف تطبيق Mindful عن العمل فجأة، يرجى منح إذن \"تجاهل تحسين البطارية\" ليتمكن من العمل في الخلفية. إذا استمرت المشكلة، حاول إضافة Mindful إلى القائمة البيضاء لضمان أداء مستمر دون انقطاع.';
+      'إذا توقف تطبيق anchr عن العمل فجأة، يرجى منح إذن \"تجاهل تحسين البطارية\" ليتمكن من العمل في الخلفية. إذا استمرت المشكلة، حاول إضافة anchr إلى القائمة البيضاء لضمان أداء مستمر دون انقطاع.';
 
   @override
-  String get whitelist_app_tile_title => 'أضف Mindful إلى القائمة البيضاء';
+  String get whitelist_app_tile_title => 'أضف anchr إلى القائمة البيضاء';
 
   @override
   String get whitelist_app_tile_subtitle =>
-      'اسمح لتطبيق Mindful بالبدء التلقائي.';
+      'اسمح لتطبيق anchr بالبدء التلقائي.';
 
   @override
   String get whitelist_app_unsupported_snack_alert =>
@@ -1517,7 +1517,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacy_policy_info =>
-      'تلتزم Mindful بحماية خصوصيتك. نحن لا نجمع أو نخزن أو ننقل أي نوع من بيانات المستخدم. يعمل التطبيق بالكامل دون اتصال بالإنترنت، مما يضمن بقاء معلوماتك الشخصية خاصة وآمنة على جهازك. كبرنامج مجاني ومفتوح المصدر (FOSS)، يضمن Mindful شفافية كاملة وتحكم المستخدم الكامل في بياناته.';
+      'تلتزم anchr بحماية خصوصيتك. نحن لا نجمع أو نخزن أو ننقل أي نوع من بيانات المستخدم. يعمل التطبيق بالكامل دون اتصال بالإنترنت، مما يضمن بقاء معلوماتك الشخصية خاصة وآمنة على جهازك. كبرنامج مجاني ومفتوح المصدر (FOSS)، يضمن anchr شفافية كاملة وتحكم المستخدم الكامل في بياناته.';
 
   @override
   String get more_details_button => 'مزيد من التفاصيل';
@@ -1527,10 +1527,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fork_notice_info =>
-      'This app is a fork of Mindful, originally created by Pawan Nagar. This fork is maintained by roshansoni-io.';
+      'This app is a fork of anchr, originally created by Pawan Nagar. This fork is maintained by roshansoni-io.';
 
   @override
-  String get original_project_tile_title => 'Original Mindful project';
+  String get original_project_tile_title => 'Original anchr project';
 
   @override
   String get original_project_tile_subtitle =>
