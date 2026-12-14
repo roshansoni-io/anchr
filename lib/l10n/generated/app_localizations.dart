@@ -528,6 +528,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to exit without saving?'**
   String get exit_without_saving_dialog_info;
 
+  /// No description provided for @press_back_again_to_exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get press_back_again_to_exit;
+
   /// No description provided for @development_dialog_info.
   ///
   /// In en, this message translates to:
@@ -870,6 +876,24 @@ abstract class AppLocalizations {
   /// **'Dashboard'**
   String get dashboard_tab_title;
 
+  /// No description provided for @schedule_tab_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get schedule_tab_title;
+
+  /// No description provided for @blocks_tab_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks'**
+  String get blocks_tab_title;
+
+  /// No description provided for @blocks_tab_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage app limits, short-form content, websites, restriction groups, and parental controls.'**
+  String get blocks_tab_info;
+
   /// No description provided for @focus_now_fab_button.
   ///
   /// In en, this message translates to:
@@ -1074,6 +1098,30 @@ abstract class AppLocalizations {
   /// **'Most used apps'**
   String get most_used_apps_heading;
 
+  /// No description provided for @filter_all_label.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filter_all_label;
+
+  /// No description provided for @app_category_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'App category'**
+  String get app_category_tile_title;
+
+  /// No description provided for @app_category_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Categorize this app as Productive, Distracting, Others, or leave on Automatic.'**
+  String get app_category_dialog_info;
+
+  /// No description provided for @app_category_automatic_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic ({category})'**
+  String app_category_automatic_label(String category);
+
   /// No description provided for @show_all_apps_tile_title.
   ///
   /// In en, this message translates to:
@@ -1085,6 +1133,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search apps...'**
   String get search_apps_hint;
+
+  /// No description provided for @statistics_empty_apps_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps with recorded usage for this filter.'**
+  String get statistics_empty_apps_hint;
 
   /// No description provided for @notifications_tab_title.
   ///
@@ -1644,6 +1698,96 @@ abstract class AppLocalizations {
   /// **'Focus'**
   String get focus_tab_title;
 
+  /// No description provided for @daily_focus_goal_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily focus goal'**
+  String get daily_focus_goal_tile_title;
+
+  /// No description provided for @daily_focus_goal_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your daily focus target. The focus ring on the home tab tracks your completed focus time against this goal.'**
+  String get daily_focus_goal_dialog_info;
+
+  /// No description provided for @focus_goal_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus goal {timeString}'**
+  String focus_goal_label(String timeString);
+
+  /// No description provided for @start_focus_timer_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus timer'**
+  String get start_focus_timer_button;
+
+  /// No description provided for @view_active_session_button.
+  ///
+  /// In en, this message translates to:
+  /// **'View active session · {timeString}'**
+  String view_active_session_button(String timeString);
+
+  /// No description provided for @view_active_session_left_button.
+  ///
+  /// In en, this message translates to:
+  /// **'View active session · {timeString} left'**
+  String view_active_session_left_button(String timeString);
+
+  /// No description provided for @active_session_running_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Session in progress'**
+  String get active_session_running_label;
+
+  /// No description provided for @upcoming_schedule_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming schedule'**
+  String get upcoming_schedule_heading;
+
+  /// No description provided for @no_upcoming_schedule_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming schedule'**
+  String get no_upcoming_schedule_title;
+
+  /// No description provided for @no_upcoming_schedule_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a bedtime or focus schedule in the Schedule tab.'**
+  String get no_upcoming_schedule_subtitle;
+
+  /// No description provided for @starts_in_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {timeString}'**
+  String starts_in_label(String timeString);
+
+  /// No description provided for @active_now_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Active now'**
+  String get active_now_label;
+
+  /// No description provided for @category_productive_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Productive'**
+  String get category_productive_label;
+
+  /// No description provided for @category_distracting_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Distracting'**
+  String get category_distracting_label;
+
+  /// No description provided for @category_others_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get category_others_label;
+
   /// No description provided for @focus_tab_info.
   ///
   /// In en, this message translates to:
@@ -1871,6 +2015,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timeline'**
   String get timeline_tab_title;
+
+  /// No description provided for @focus_history_tab_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus history'**
+  String get focus_history_tab_title;
 
   /// No description provided for @focus_timeline_tab_info.
   ///

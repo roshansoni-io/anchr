@@ -264,6 +264,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exit_without_saving_dialog_info => '您是否确定您要退出而不保存？';
 
   @override
+  String get press_back_again_to_exit => 'Press back again to exit';
+
+  @override
   String get development_dialog_info =>
       'anchr 目前处于开发阶段，可能存在漏洞或不完整的功能。如果您遇到任何问题，请报告以帮助我们改进。\n\n感谢您的反馈！';
 
@@ -444,6 +447,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_tab_title => '仪表盘';
 
   @override
+  String get schedule_tab_title => 'Schedule';
+
+  @override
+  String get blocks_tab_title => 'Blocks';
+
+  @override
+  String get blocks_tab_info =>
+      'Manage app limits, short-form content, websites, restriction groups, and parental controls.';
+
+  @override
   String get focus_now_fab_button => '立即专注';
 
   @override
@@ -546,10 +559,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get most_used_apps_heading => '最常用应用';
 
   @override
+  String get filter_all_label => 'All';
+
+  @override
+  String get app_category_tile_title => 'App category';
+
+  @override
+  String get app_category_dialog_info =>
+      'Categorize this app as Productive, Distracting, Others, or leave on Automatic.';
+
+  @override
+  String app_category_automatic_label(String category) {
+    return 'Automatic ($category)';
+  }
+
+  @override
   String get show_all_apps_tile_title => '显示所有应用';
 
   @override
   String get search_apps_hint => '搜寻应用……';
+
+  @override
+  String get statistics_empty_apps_hint =>
+      'No apps with recorded usage for this filter.';
 
   @override
   String get notifications_tab_title => '通知';
@@ -851,6 +883,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String get focus_tab_title => '专注';
 
   @override
+  String get daily_focus_goal_tile_title => 'Daily focus goal';
+
+  @override
+  String get daily_focus_goal_dialog_info =>
+      'Set your daily focus target. The focus ring on the home tab tracks your completed focus time against this goal.';
+
+  @override
+  String focus_goal_label(String timeString) {
+    return 'Focus goal $timeString';
+  }
+
+  @override
+  String get start_focus_timer_button => 'Start focus timer';
+
+  @override
+  String view_active_session_button(String timeString) {
+    return 'View active session · $timeString';
+  }
+
+  @override
+  String view_active_session_left_button(String timeString) {
+    return 'View active session · $timeString left';
+  }
+
+  @override
+  String get active_session_running_label => 'Session in progress';
+
+  @override
+  String get upcoming_schedule_heading => 'Upcoming schedule';
+
+  @override
+  String get no_upcoming_schedule_title => 'No upcoming schedule';
+
+  @override
+  String get no_upcoming_schedule_subtitle =>
+      'Set a bedtime or focus schedule in the Schedule tab.';
+
+  @override
+  String starts_in_label(String timeString) {
+    return 'Starts in $timeString';
+  }
+
+  @override
+  String get active_now_label => 'Active now';
+
+  @override
+  String get category_productive_label => 'Productive';
+
+  @override
+  String get category_distracting_label => 'Distracting';
+
+  @override
+  String get category_others_label => 'Others';
+
+  @override
   String get focus_tab_info =>
       '当你需要专注时，通过选择类型、暂停干扰应用并启用请勿打扰模式来开始新会话，以实现无干扰的专注。';
 
@@ -968,6 +1055,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get timeline_tab_title => '时间轴';
+
+  @override
+  String get focus_history_tab_title => 'Focus history';
 
   @override
   String get focus_timeline_tab_info =>

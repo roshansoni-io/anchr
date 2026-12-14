@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/database/daos/dynamic_records_dao.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/reminder_type.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
@@ -59,6 +60,26 @@ class AppsRestrictionsNotifier
 
     /// Update database and state
     _updateStateDbAndServices(appPackage, restriction);
+  }
+
+  /// Set category override for a specific app package (or null to clear).
+  Future<void> updateAppCategory(
+    String appPackage,
+    AppCategory? category,
+  ) async {
+    final restriction =
+        state[appPackage]?.copyWith(category: Value(category)) ??
+            defaultAppRestrictionModel.copyWith(
+              appPackage: appPackage,
+              category: Value(category),
+            );
+
+    /// Update database and state (category is UI-only, no native sync needed)
+    _updateStateDbAndServices(
+      appPackage,
+      restriction,
+      updateServices: false,
+    );
   }
 
   /// Set reminder type for a specific app package if package is not empty.
@@ -190,11 +211,12 @@ class AppsRestrictionsNotifier
 
   /// Updates state and database with the provided data.
   ///
-  /// Also update VPN service if flag is TRUE else update Tracker service
+  /// Also updates VPN or Tracker service when [updateServices] is true.
   void _updateStateDbAndServices(
     String appPackage,
     AppRestriction restriction, {
     bool updateVpn = false,
+    bool updateServices = true,
   }) async {
     state = {...state}..update(
         appPackage,
@@ -202,7 +224,9 @@ class AppsRestrictionsNotifier
         ifAbsent: () => restriction,
       );
     await _dao.insertAppRestrictionByPackage(restriction);
-    updateVpn ? _updateVpnService() : _updateTrackerService();
+    if (updateServices) {
+      updateVpn ? _updateVpnService() : _updateTrackerService();
+    }
   }
 
   /// Filter restriction and remove uninstalled app packages

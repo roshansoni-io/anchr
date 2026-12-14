@@ -66,6 +66,9 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
+    # App category overrides
+    - assets/data/app_categories.json
+
     # Onboarding
     - assets/illustrations/onboarding_1.png
     - assets/illustrations/onboarding_2.png

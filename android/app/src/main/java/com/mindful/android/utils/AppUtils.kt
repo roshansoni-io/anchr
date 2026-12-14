@@ -11,8 +11,13 @@ import android.os.Build
 import android.util.Base64
 import android.util.Log
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 object AppUtils {
+
+    private const val ICON_MAX_PX = 128
+    private const val ICON_CACHE_DIR = "app_icons"
+    private val iconCacheLock = Any()
 
     /**
      * Creates a intent for Mindful with the provided URI.
@@ -104,39 +109,82 @@ object AppUtils {
 
 
     /**
-     * Encodes a Drawable (app icon) to a Base64 string.
-     *
-     * @param iconData The Drawable to encode.
-     * @return The Base64 encoded string representing the app icon.
+     * Scales a Drawable down so its longest edge is at most [ICON_MAX_PX] pixels
+     * and encodes it as PNG bytes.
      */
-    private fun encodeToBase64(iconData: Drawable): String {
-        val byteArrayOS = ByteArrayOutputStream()
-        val image = Bitmap.createBitmap(
-            iconData.intrinsicWidth,
-            iconData.intrinsicHeight,
-            Bitmap.Config.ARGB_8888
-        )
+    private fun encodeToBytes(iconData: Drawable): ByteArray {
+        val w0 = iconData.intrinsicWidth.coerceAtLeast(1)
+        val h0 = iconData.intrinsicHeight.coerceAtLeast(1)
+        val scale = minOf(1f, ICON_MAX_PX / maxOf(w0, h0).toFloat())
+        val w = (w0 * scale).toInt().coerceAtLeast(1)
+        val h = (h0 * scale).toInt().coerceAtLeast(1)
 
-        val canvas = Canvas(image)
-        iconData.setBounds(0, 0, canvas.width, canvas.height)
-        iconData.draw(canvas)
-        image.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOS)
-        return Base64.encodeToString(byteArrayOS.toByteArray(), Base64.NO_WRAP)
+        val image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(image)
+            iconData.setBounds(0, 0, w, h)
+            iconData.draw(canvas)
+
+            return ByteArrayOutputStream().use {
+                image.compress(Bitmap.CompressFormat.PNG, 100, it)
+                it.toByteArray()
+            }
+        } finally {
+            image.recycle()
+        }
     }
 
+    /** Returns the icon cache filename for [packageName] at [versionCode]. */
+    fun iconCacheFileName(packageName: String, versionCode: Long): String =
+        "$packageName-$versionCode-$ICON_MAX_PX.png"
+
     /**
-     * Encodes and returns the Base64 representation of an app icon.
-     *
-     * @param icon The app icon as a Drawable.
-     * @return The Base64 encoded string of the app icon.
+     * Encodes and returns the Base64 PNG representation of an app icon, reading
+     * from and populating a per-package+versionCode disk cache under `cacheDir`.
      */
-    fun getEncodedAppIcon(icon: Drawable): String {
-        var appIcon = ""
-        try {
-            appIcon = encodeToBase64(icon)
+    fun getEncodedAppIcon(
+        context: Context,
+        packageName: String,
+        versionCode: Long,
+        icon: Drawable,
+    ): String {
+        return try {
+            val dir = File(context.cacheDir, ICON_CACHE_DIR).apply { mkdirs() }
+            val file = File(dir, iconCacheFileName(packageName, versionCode))
+
+            val bytes = synchronized(iconCacheLock) {
+                if (file.exists() && file.length() > 0) {
+                    file.readBytes()
+                } else {
+                    encodeToBytes(icon).also { encoded ->
+                        runCatching {
+                            val tmp = File(dir, "${file.name}.tmp")
+                            tmp.writeBytes(encoded)
+                            if (!tmp.renameTo(file)) {
+                                file.writeBytes(encoded)
+                                tmp.delete()
+                            }
+                        }
+                    }
+                }
+            }
+            Base64.encodeToString(bytes, Base64.NO_WRAP)
         } catch (e: Exception) {
-            Log.e("Mindful.AppUtils", "getEncodedAppIcon: Cannot parse app icon from memory", e)
+            Log.e("Mindful.AppUtils", "getEncodedAppIcon: Cannot parse app icon", e)
+            ""
         }
-        return appIcon
+    }
+
+    /** Deletes icon cache files whose names are not in [activeFileNames]. */
+    fun pruneIconCache(context: Context, activeFileNames: Set<String>) {
+        runCatching {
+            synchronized(iconCacheLock) {
+                File(context.cacheDir, ICON_CACHE_DIR).listFiles()?.forEach { file ->
+                    if (file.isFile && file.name !in activeFileNames) {
+                        file.delete()
+                    }
+                }
+            }
+        }
     }
 }

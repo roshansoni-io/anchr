@@ -10,8 +10,8 @@
 
 /// Default initial home tab
 enum DefaultHomeTab {
-  dashboard,
+  focus,
   statistics,
-  notifications,
-  bedtime,
+  schedule,
+  blocks,
 }

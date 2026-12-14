@@ -31,20 +31,29 @@ extension ExtDateTime on DateTime {
   DateTimeRange get last24Hours =>
       DateTimeRange(start: subtract(24.hours), end: this);
 
+  /// Returns a date-only [DateTime] shifted by [days] calendar days (DST-safe).
+  DateTime addCalendarDays(int days) => DateTime(year, month, day + days);
+
+  /// Returns signed whole calendar days from [other] to `this` (DST-safe).
+  int calendarDaysSince(DateTime other) =>
+      DateTime.utc(year, month, day)
+          .difference(DateTime.utc(other.year, other.month, other.day))
+          .inDays;
+
   /// Returns date-only for the start of the day
   DateTime get startOfDay => dateOnly;
 
   /// Returns date-only for the end of the day
-  DateTime get endOfDay => dateOnly.add(24.hours);
+  DateTime get endOfDay => addCalendarDays(1);
 
   /// Returns date-only range (start and end) for the day
   DateTimeRange get dayRange => DateTimeRange(start: startOfDay, end: endOfDay);
 
   /// Returns date-only for the start of the week
-  DateTime get startOfWeek => dateOnly.subtract((weekday - 1).days);
+  DateTime get startOfWeek => DateTime(year, month, day - (weekday - 1));
 
   /// Returns date-only for the end of the week
-  DateTime get endOfWeek => dateOnly.add((7 - weekday).days);
+  DateTime get endOfWeek => DateTime(year, month, day + (7 - weekday));
 
   /// Returns date-only range (start and end) for the week
   DateTimeRange get weekRange =>
@@ -54,14 +63,14 @@ extension ExtDateTime on DateTime {
   DateTime get startOfMonth => DateTime(year, month, 1);
 
   /// Returns date-only for the end of the month
-  DateTime get endOfMonth => DateTime(year, month + 1, 1).subtract(1.days);
+  DateTime get endOfMonth => DateTime(year, month + 1, 0);
 
   /// Returns date-only range (start and end) for the month
   DateTimeRange get monthRange =>
       DateTimeRange(start: startOfMonth, end: endOfMonth);
 
   /// Returns the total number of day in the [DateTime]'s month
-  int get daysInMonth => endOfMonth.difference(startOfMonth).inDays + 1;
+  int get daysInMonth => endOfMonth.day;
 
   /// Returns date-only string in a localized format (e.g., August 15, 2024).
   String dateString(BuildContext context) =>

@@ -129,7 +129,7 @@ class FocusSessionService : Service() {
             ),
             finishedPendingIntent = AppUtils.getPendingIntentForMindfulUri(
                 this,
-                "com.mindful.android://open/focus?tab=1"
+                "com.mindful.android://open/focusHistory"
             ),
             isFinite = isFiniteSession,
             title = getString(R.string.focus_session_notification_title),

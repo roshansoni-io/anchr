@@ -10,7 +10,6 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
@@ -42,7 +41,7 @@ class SliverUsageChartPanel extends StatelessWidget {
   final ValueChanged<DateTime> onWeekChanged;
 
   void _changeWeek(int direction) {
-    final newDate = selectedDay.add((direction * 7).days);
+    final newDate = selectedDay.addCalendarDays(direction * 7);
 
     /// Invoke on day and week changed
     onWeekChanged(newDate);

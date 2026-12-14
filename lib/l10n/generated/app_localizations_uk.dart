@@ -280,6 +280,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Ви впевнені, що бажаєте вийти без збереження?';
 
   @override
+  String get press_back_again_to_exit => 'Press back again to exit';
+
+  @override
   String get development_dialog_info =>
       'anchr перебуває зараз в процесі розробки і може містити помилки чи незакінчені функції. Якщо ви стикаєтесь з будь-якими проблемами, буль ласка, повідомте про них, щоб допомогти нам у покращенні.\n\nДякуємо за ваш відгук!';
 
@@ -493,6 +496,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dashboard_tab_title => 'Головна';
 
   @override
+  String get schedule_tab_title => 'Schedule';
+
+  @override
+  String get blocks_tab_title => 'Blocks';
+
+  @override
+  String get blocks_tab_info =>
+      'Manage app limits, short-form content, websites, restriction groups, and parental controls.';
+
+  @override
   String get focus_now_fab_button => 'Зосередитися зараз';
 
   @override
@@ -604,10 +617,29 @@ class AppLocalizationsUk extends AppLocalizations {
   String get most_used_apps_heading => 'Найбільш використовувані програми';
 
   @override
+  String get filter_all_label => 'All';
+
+  @override
+  String get app_category_tile_title => 'App category';
+
+  @override
+  String get app_category_dialog_info =>
+      'Categorize this app as Productive, Distracting, Others, or leave on Automatic.';
+
+  @override
+  String app_category_automatic_label(String category) {
+    return 'Automatic ($category)';
+  }
+
+  @override
   String get show_all_apps_tile_title => 'Показати всі додатки';
 
   @override
   String get search_apps_hint => 'Шукати додатки...';
+
+  @override
+  String get statistics_empty_apps_hint =>
+      'No apps with recorded usage for this filter.';
 
   @override
   String get notifications_tab_title => 'Сповіщення';
@@ -937,6 +969,61 @@ class AppLocalizationsUk extends AppLocalizations {
   String get focus_tab_title => 'Концентрація';
 
   @override
+  String get daily_focus_goal_tile_title => 'Daily focus goal';
+
+  @override
+  String get daily_focus_goal_dialog_info =>
+      'Set your daily focus target. The focus ring on the home tab tracks your completed focus time against this goal.';
+
+  @override
+  String focus_goal_label(String timeString) {
+    return 'Focus goal $timeString';
+  }
+
+  @override
+  String get start_focus_timer_button => 'Start focus timer';
+
+  @override
+  String view_active_session_button(String timeString) {
+    return 'View active session · $timeString';
+  }
+
+  @override
+  String view_active_session_left_button(String timeString) {
+    return 'View active session · $timeString left';
+  }
+
+  @override
+  String get active_session_running_label => 'Session in progress';
+
+  @override
+  String get upcoming_schedule_heading => 'Upcoming schedule';
+
+  @override
+  String get no_upcoming_schedule_title => 'No upcoming schedule';
+
+  @override
+  String get no_upcoming_schedule_subtitle =>
+      'Set a bedtime or focus schedule in the Schedule tab.';
+
+  @override
+  String starts_in_label(String timeString) {
+    return 'Starts in $timeString';
+  }
+
+  @override
+  String get active_now_label => 'Active now';
+
+  @override
+  String get category_productive_label => 'Productive';
+
+  @override
+  String get category_distracting_label => 'Distracting';
+
+  @override
+  String get category_others_label => 'Others';
+
+  @override
   String get focus_tab_info =>
       'Коли вам потрібен час, щоб зосередитися, розпочніть новий сеанс, виберіть тип сесії та додатки, що відволікають і увімкніть функцію \"Не турбувати\" для безперервного зосередження.';
 
@@ -1058,6 +1145,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get timeline_tab_title => 'Хронологія';
+
+  @override
+  String get focus_history_tab_title => 'Focus history';
 
   @override
   String get focus_timeline_tab_info =>

@@ -8,6 +8,7 @@
  *
  */
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/models/app_info.dart';
@@ -19,14 +20,48 @@ final appsInfoProvider =
 });
 
 class AppsInfoNotifier extends AsyncNotifier<Map<String, AppInfo>> {
+  bool _isRefreshing = false;
+
   @override
   Future<Map<String, AppInfo>> build() async {
     return await _fetchAppsInfo();
   }
 
-  /// Fetches and updates the list of installed Android applications.
-  Future<void> refreshAppsInfo() async =>
-      state = AsyncData(await _fetchAppsInfo());
+  /// Fetches and updates installed Android applications when changed.
+  Future<void> refreshAppsInfo() async {
+    if (state.isLoading || _isRefreshing) return;
+    _isRefreshing = true;
+    try {
+      final next = await _fetchAppsInfo();
+      final current = state.valueOrNull;
+      if (current != null &&
+          (next.isEmpty && current.isNotEmpty || _appsMapsEqual(current, next))) {
+        return;
+      }
+      state = AsyncData(next);
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+
+  static bool _appsMapsEqual(
+    Map<String, AppInfo> a,
+    Map<String, AppInfo> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (final entry in a.entries) {
+      final other = b[entry.key];
+      if (other == null) return false;
+      final cur = entry.value;
+      if (cur.name != other.name ||
+          cur.isImpSysApp != other.isImpSysApp ||
+          cur.category != other.category ||
+          !listEquals(cur.icon, other.icon)) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   /// Fetches installed apps info from the device.
   Future<Map<String, AppInfo>> _fetchAppsInfo() async {

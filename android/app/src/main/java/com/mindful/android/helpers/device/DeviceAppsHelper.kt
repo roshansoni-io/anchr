@@ -3,6 +3,8 @@ package com.mindful.android.helpers.device
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.os.Build
 import com.mindful.android.AppConstants
 import com.mindful.android.AppConstants.REMOVED_APP_NAME
 import com.mindful.android.AppConstants.REMOVED_PACKAGE
@@ -37,27 +39,42 @@ object DeviceAppsHelper {
             )
 
 
+            val activeCacheFiles = mutableSetOf<String>()
             val deviceAppsMapList: MutableList<Map<String, Any>> = launchableApps
                 .map { appInfo ->
+                    val info = appInfo.activityInfo.applicationInfo
+                    val pkg = appInfo.activityInfo.packageName
+                    val declared = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        info.category
+                    } else {
+                        -1
+                    }
+                    @Suppress("DEPRECATION")
+                    val isGame = info.flags and ApplicationInfo.FLAG_IS_GAME != 0
+                    // Map legacy FLAG_IS_GAME apps to ApplicationInfo.CATEGORY_GAME (0)
+                    val category = if (isGame) 0 else declared
+                    val versionCode = versionCodeOf(packageManager, pkg)
+                    activeCacheFiles.add(AppUtils.iconCacheFileName(pkg, versionCode))
+
                     getAppInfoMap(
                         name = appInfo.loadLabel(packageManager).toString(),
-                        packageName = appInfo.activityInfo.packageName,
-                        isImpSysApp = impSystemApps.contains(appInfo.activityInfo.packageName),
+                        packageName = pkg,
+                        isImpSysApp = impSystemApps.contains(pkg),
                         appIcon = AppUtils.getEncodedAppIcon(
-                            packageManager.getApplicationIcon(
-                                appInfo.activityInfo.applicationInfo
-                            )
+                            context = context,
+                            packageName = pkg,
+                            versionCode = versionCode,
+                            icon = packageManager.getApplicationIcon(info),
                         ),
+                        category = category,
                     )
                 }.toMutableList()
 
 
-            // Get placeholder icon
-            val placeholderIcon = AppUtils.getEncodedAppIcon(
-                packageManager.getApplicationIcon(
-                    ApplicationInfo()
-                )
-            )
+            // Placeholder icon shared by synthetic pseudo-apps
+            val placeholderDrawable = packageManager.getApplicationIcon(ApplicationInfo())
+            activeCacheFiles.add(AppUtils.iconCacheFileName(TETHERING_PACKAGE, 0L))
+            activeCacheFiles.add(AppUtils.iconCacheFileName(REMOVED_PACKAGE, 0L))
 
             // Add additional apps for network usage
             deviceAppsMapList.add(
@@ -65,7 +82,12 @@ object DeviceAppsHelper {
                     name = TETHERING_APP_NAME,
                     packageName = TETHERING_PACKAGE,
                     isImpSysApp = true,
-                    appIcon = placeholderIcon,
+                    appIcon = AppUtils.getEncodedAppIcon(
+                        context = context,
+                        packageName = TETHERING_PACKAGE,
+                        versionCode = 0L,
+                        icon = placeholderDrawable,
+                    ),
                 )
             )
 
@@ -75,25 +97,44 @@ object DeviceAppsHelper {
                     name = REMOVED_APP_NAME,
                     packageName = REMOVED_PACKAGE,
                     isImpSysApp = true,
-                    appIcon = placeholderIcon,
+                    appIcon = AppUtils.getEncodedAppIcon(
+                        context = context,
+                        packageName = REMOVED_PACKAGE,
+                        versionCode = 0L,
+                        icon = placeholderDrawable,
+                    ),
                 )
             )
 
+            AppUtils.pruneIconCache(context, activeCacheFiles)
             onSuccess(deviceAppsMapList)
         }.start()
     }
+
+    private fun versionCodeOf(pm: PackageManager, pkg: String): Long = runCatching {
+        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageInfo(pkg, 0)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
+        else @Suppress("DEPRECATION") info.versionCode.toLong()
+    }.getOrDefault(0L)
 
     private fun getAppInfoMap(
         name: String,
         packageName: String,
         isImpSysApp: Boolean,
         appIcon: String,
+        category: Int = -1,
     ): Map<String, Any> {
         return mapOf(
             "appName" to name,
             "packageName" to packageName,
             "isImpSysApp" to isImpSysApp,
             "appIcon" to appIcon,
+            "category" to category,
         );
     }
 }

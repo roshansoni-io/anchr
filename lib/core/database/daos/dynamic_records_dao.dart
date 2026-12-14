@@ -79,6 +79,26 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
     return (results.isNotEmpty, usageMap);
   }
 
+  /// Loads per-day, per-package [UsageModel] map for the given week range.
+  Future<Map<DateTime, Map<String, UsageModel>>> fetchWeeklyAppsUsageByDay({
+    required m.DateTimeRange weekRange,
+  }) async {
+    final byDay = <DateTime, Map<String, UsageModel>>{
+      for (final day in generateEmptyWeekUsage(weekRange.start).keys) day: {},
+    };
+
+    final results = await (select(appUsageTable)
+          ..where(
+              (e) => e.date.isBetweenValues(weekRange.start, weekRange.end)))
+        .get();
+
+    for (final row in results) {
+      byDay[row.date]?[row.packageName] = UsageModel.fromAppUsage(row);
+    }
+
+    return byDay;
+  }
+
   /// Loads Map of [String] package name and the respective [UsageModel] for the given date
   /// Used to load 1 day usage of all apps
   ///

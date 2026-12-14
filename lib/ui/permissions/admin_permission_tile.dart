@@ -25,7 +25,12 @@ import 'package:mindful/ui/permissions/permission_sheet.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
 
 class AdminPermissionTile extends ConsumerWidget {
-  const AdminPermissionTile({super.key});
+  const AdminPermissionTile({
+    super.key,
+    this.position = ItemPosition.mid,
+  });
+
+  final ItemPosition position;
 
   void _toggleTamperProtection(
     BuildContext context,
@@ -95,7 +100,7 @@ class AdminPermissionTile extends ConsumerWidget {
     return DefaultHero(
       tag: HeroTags.tamperProtectionTileTag,
       child: DefaultListTile(
-        position: ItemPosition.mid,
+        position: position,
         switchValue: haveAdminPermission && haveAccessibilityPermission,
         leadingIcon: FluentIcons.shield_keyhole_20_regular,
         titleText: context.locale.tamper_protection_tile_title,

@@ -8,18 +8,67 @@
  *
  */
 
-import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mindful/core/database/app_database.dart';
-import 'package:mindful/core/extensions/ext_date_time.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
-import 'package:mindful/core/services/method_channel_service.dart';
+import 'package:mindful/core/services/usage_backfill_service.dart';
 import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/core/utils/provider_utils.dart';
 import 'package:mindful/models/usage_model.dart';
+import 'package:mindful/providers/apps/app_categories_provider.dart';
+import 'package:mindful/providers/apps/apps_info_provider.dart';
+import 'package:mindful/providers/focus/focus_mode_provider.dart';
+import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
+import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
+
+/// Provides aggregated weekly device usage optionally filtered by [AppCategory].
+/// When category is null, returns the full weekly device usage synchronously.
+final weeklyCategoryUsageProvider = FutureProvider.family<
+    Map<DateTime, UsageModel>, (DateTimeRange, AppCategory?)>(
+  (ref, args) async {
+    final (range, category) = args;
+    final allWeekly = ref.watch(weeklyDeviceUsageProvider(range));
+    if (category == null) return allWeekly;
+
+    final appsMap = ref.watch(appsInfoProvider).value ?? {};
+    final restrictions = ref.watch(appsRestrictionsProvider);
+    final focusDistracting = ref.watch(
+      focusModeProvider.select((v) => v.focusProfile.distractingApps),
+    );
+    final bedtimeDistracting = ref.watch(
+      bedtimeScheduleProvider.select((v) => v.distractingApps),
+    );
+    final distractingApps = {...focusDistracting, ...bedtimeDistracting};
+    final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+    final todaysUsage = ref.watch(todaysAppsUsageProvider).value ?? {};
+
+    final byDay = await DriftDbService.instance.driftDb.dynamicRecordsDao
+        .fetchWeeklyAppsUsageByDay(weekRange: range);
+
+    if (byDay.containsKey(dateToday)) {
+      byDay[dateToday] = todaysUsage;
+    }
+
+    return byDay.map((day, pkgMap) {
+      var dayTotal = const UsageModel();
+      for (final entry in pkgMap.entries) {
+        final appCategory = AppCategory.classify(
+          packageName: entry.key,
+          distractingApps: distractingApps,
+          userCategory: restrictions[entry.key]?.category,
+          knownCategory: knownCategories?[entry.key],
+          androidCategory: appsMap[entry.key]?.category,
+        );
+        if (appCategory == category) {
+          dayTotal = dayTotal + entry.value;
+        }
+      }
+      return MapEntry(day, dayTotal);
+    });
+  },
+);
 
 /// Provides aggregated device usage based on day for current week.
 /// This includes screen time, wifi usage, and mobile usage
@@ -37,14 +86,30 @@ class WeeklyDeviceUsageNotifier
     extends StateNotifier<Map<DateTime, UsageModel>> {
   final DateTimeRange range;
   final Map<String, UsageModel> todaysUsage;
+  bool _didPopulateSuccess = false;
+  bool _isPopulating = false;
 
   WeeklyDeviceUsageNotifier(this.range, this.todaysUsage)
       : super(generateEmptyWeekUsage(range.start)) {
     refreshUsage();
   }
 
-  void refreshUsage() async {
-    final (haveUsage, cache) = await DriftDbService
+  bool _isMissingRecentDay(DateTime day, UsageModel usage) {
+    return UsageBackfillService.instance.isEligibleForBackfill(day) &&
+        usage.screenTime == 0 &&
+        usage.totalData == 0;
+  }
+
+  bool _hasMissingRecentDays(Map<DateTime, UsageModel> cache) {
+    return cache.entries.any((e) => _isMissingRecentDay(e.key, e.value));
+  }
+
+  Future<void> refreshUsage({bool retryBackfill = false}) async {
+    if (retryBackfill) {
+      _didPopulateSuccess = false;
+    }
+
+    final (_, cache) = await DriftDbService
         .instance.driftDb.dynamicRecordsDao
         .fetchWeeklyDeviceUsage(weekRange: range);
 
@@ -60,50 +125,37 @@ class WeeklyDeviceUsageNotifier
     if (!mounted) return;
 
     state = cache;
-    if (!haveUsage && DateTime.now().isBetween(range.start, range.end)) {
-      _populateAppsUsageHistory();
+    if (!_didPopulateSuccess &&
+        !_isPopulating &&
+        _hasMissingRecentDays(cache)) {
+      await _populateMissingDaysUsage(cache);
     }
   }
 
-  /// Populates the database with app's usage history for last 10 days
-  Future<void> _populateAppsUsageHistory() async {
-    debugPrint("Populating database with last 10 days usage");
+  /// Populates the database with missing app usage history for days in [cache]
+  /// within Android's 10-day UsageStats retention window.
+  Future<void> _populateMissingDaysUsage(
+    Map<DateTime, UsageModel> cache,
+  ) async {
+    _isPopulating = true;
+    var insertedAny = false;
 
-    final db = DriftDbService.instance.driftDb;
-    List<AppUsageTableCompanion> weeksUsageCompanions = [];
-    final initialDate = dateToday.add(1.days); /// Future today midnight (tomorrow)
+    try {
+      for (final entry in cache.entries) {
+        if (!_isMissingRecentDay(entry.key, entry.value)) continue;
+        final usages =
+            await UsageBackfillService.instance.backfillDay(entry.key);
+        if (usages.isNotEmpty) {
+          insertedAny = true;
+        }
+      }
 
-    for (var i = 0; i < 10; i++) {
-      final currentDay = initialDate.subtract(i.days);
-
-      /// Fetch usages for the day
-      final usages =
-          await MethodChannelService.instance.fetchAppsUsageForInterval(
-        start: currentDay.subtract(1.days),
-        end: currentDay,
-      );
-
-      /// Map to companions
-      final usageCompanions = usages.entries
-          .map(
-            (entry) => AppUsageTableCompanion(
-              date: Value(currentDay.subtract(1.days)),
-              packageName: Value(entry.key),
-              screenTime: Value(entry.value.screenTime),
-              mobileData: Value(entry.value.mobileData),
-              wifiData: Value(entry.value.wifiData),
-            ),
-          )
-          .toList();
-
-      weeksUsageCompanions.addAll(usageCompanions);
+      if (insertedAny) {
+        _didPopulateSuccess = true;
+        if (mounted) await refreshUsage();
+      }
+    } finally {
+      _isPopulating = false;
     }
-
-    /// Insert all usages to db
-    await db.dynamicRecordsDao.insertBatchAppUsages(weeksUsageCompanions);
-    debugPrint("Successfully populated database with last 10 days usage");
-
-    /// Refresh provider state
-    refreshUsage();
   }
 }

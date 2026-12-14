@@ -10,38 +10,18 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter/services.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
+import 'package:mindful/ui/common/floating_pill_nav.dart';
+import 'package:mindful/ui/common/navbar_item.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/controllers/tab_controller_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-@immutable
-class NavbarItem {
-  final IconData icon;
-  final IconData filledIcon;
-  final String? titleText;
-  final Widget Function(double collapsingPercentage)? titleBuilder;
-  final Widget? fab;
-  final Widget sliverBody;
-  final Widget? appBarBg;
-  final List<Widget>? actions;
-
-  const NavbarItem({
-    required this.icon,
-    required this.filledIcon,
-    required this.sliverBody,
-    this.titleText,
-    this.titleBuilder,
-    this.fab,
-    this.appBarBg,
-    this.actions,
-  }) : assert(titleText != null || titleBuilder != null,
-            "Title and TitleBuilder both can't be null, Specify at least one of them");
-}
+export 'package:mindful/ui/common/navbar_item.dart';
 
 /// Global Scaffold navigation bar and tab bar used throughout the app for consistent ui/ux
 class ScaffoldShell extends StatefulWidget {
@@ -67,12 +47,15 @@ class ScaffoldShell extends StatefulWidget {
 class _ScaffoldShellState extends State<ScaffoldShell>
     with SingleTickerProviderStateMixin {
   final _isBottomNavVisible = ValueNotifier<bool>(true);
-  final _appBarScrollOffSet = ValueNotifier<double>(0);
   late final TabController _tabController;
+  late final List<ValueNotifier<double>> _tabAppBarOffsets;
+  late final List<double> _tabWholeOffsets;
 
   late final bool _haveMultiTabs = widget.items.length > 1;
   int _selectedTabIndex = 0;
-  double _wholeScreenScrollOffSet = 0;
+  final List<int> _tabHistory = [];
+  bool _isNavigatingBack = false;
+  DateTime? _lastBackPressedAt;
 
   @override
   void initState() {
@@ -80,6 +63,11 @@ class _ScaffoldShellState extends State<ScaffoldShell>
 
     /// Resolve initial tab index
     _selectedTabIndex = (widget.initialTab ?? 0) % widget.items.length;
+    _tabAppBarOffsets = List.generate(
+      widget.items.length,
+      (_) => ValueNotifier<double>(0),
+    );
+    _tabWholeOffsets = List<double>.filled(widget.items.length, 0);
 
     /// Handle tab controller
     _tabController = TabController(
@@ -89,73 +77,128 @@ class _ScaffoldShellState extends State<ScaffoldShell>
     );
 
     _tabController.addListener(() {
-      if (mounted) {
-        setState(() {
-          _selectedTabIndex = _tabController.index;
-          _isBottomNavVisible.value = true;
-        });
+      if (!mounted || _selectedTabIndex == _tabController.index) return;
+      if (!_isNavigatingBack &&
+          (_tabHistory.isEmpty || _tabHistory.last != _selectedTabIndex)) {
+        _tabHistory.add(_selectedTabIndex);
+        if (_tabHistory.length > 20) _tabHistory.removeAt(0);
       }
+      _isNavigatingBack = false;
+      setState(() {
+        _selectedTabIndex = _tabController.index;
+        _isBottomNavVisible.value = true;
+      });
     });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _isBottomNavVisible.dispose();
+    for (final offset in _tabAppBarOffsets) {
+      offset.dispose();
+    }
     super.dispose();
+  }
+
+  void _handleRootBackPress() {
+    final rootTabIndex = (widget.initialTab ?? 0) % widget.items.length;
+
+    while (_tabHistory.isNotEmpty) {
+      final prevIndex = _tabHistory.removeLast();
+      if (prevIndex != _selectedTabIndex) {
+        _isNavigatingBack = true;
+        _tabController.animateTo(
+          prevIndex,
+          duration: AppConstants.defaultAnimDuration,
+          curve: AppConstants.defaultCurve,
+        );
+        return;
+      }
+    }
+
+    if (_selectedTabIndex != rootTabIndex) {
+      _isNavigatingBack = true;
+      _tabController.animateTo(
+        rootTabIndex,
+        duration: AppConstants.defaultAnimDuration,
+        curve: AppConstants.defaultCurve,
+      );
+      return;
+    }
+
+    final now = DateTime.now();
+    if (_lastBackPressedAt != null &&
+        now.difference(_lastBackPressedAt!) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+
+    _lastBackPressedAt = now;
+    context.showSnackAlert(context.locale.press_back_again_to_exit);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      floatingActionButton:
-          widget.items[_selectedTabIndex].fab ?? const SizedBox.shrink(),
-      floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
-      extendBody: true,
-      extendBodyBehindAppBar: true,
-      bottomNavigationBar: _haveMultiTabs ? _bottomNavBar() : null,
-      body: TabBarView(
-        controller: _tabController,
-        physics: const BouncingScrollPhysics(),
-        children: List.generate(
-          widget.items.length,
-          (i) => NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification is ScrollUpdateNotification) {
-                /// Add app bar offset if current scroll offset is from body
-                final currentOffset = notification.metrics.pixels +
-                    (notification.depth == 1 ? _appBarScrollOffSet.value : 0);
+    return PopScope(
+      canPop: widget.canGoBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || widget.canGoBack) return;
+        _handleRootBackPress();
+      },
+      child: Scaffold(
+        floatingActionButton:
+            widget.items[_selectedTabIndex].fab ?? const SizedBox.shrink(),
+        floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
+        extendBody: true,
+        extendBodyBehindAppBar: true,
+        bottomNavigationBar: _haveMultiTabs ? _bottomNavBar() : null,
+        body: TabBarView(
+          controller: _tabController,
+          physics: const BouncingScrollPhysics(),
+          children: List.generate(
+            widget.items.length,
+            (i) => NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification is ScrollUpdateNotification) {
+                  /// Add app bar offset if current scroll offset is from body
+                  final currentOffset = notification.metrics.pixels +
+                      (notification.depth == 1
+                          ? _tabAppBarOffsets[i].value
+                          : 0);
 
-                /// Show/Hide bottom bar
-                if (currentOffset >= widget.appBarExpandedHeight &&
-                    (currentOffset >= _wholeScreenScrollOffSet + 1)) {
-                  _isBottomNavVisible.value = false;
-                } else if (currentOffset <= _wholeScreenScrollOffSet - 1) {
-                  _isBottomNavVisible.value = true;
+                  /// Show/Hide bottom bar for the active tab only
+                  if (i == _selectedTabIndex) {
+                    if (currentOffset >= widget.appBarExpandedHeight &&
+                        (currentOffset >= _tabWholeOffsets[i] + 1)) {
+                      _isBottomNavVisible.value = false;
+                    } else if (currentOffset <= _tabWholeOffsets[i] - 1) {
+                      _isBottomNavVisible.value = true;
+                    }
+                  }
+
+                  /// Cache offset for whole screen
+                  if (currentOffset != 0) {
+                    _tabWholeOffsets[i] = currentOffset;
+                  }
+
+                  /// Cache offset for just the app bar only
+                  if (notification.depth == 0 && currentOffset != 0) {
+                    _tabAppBarOffsets[i].value = currentOffset;
+                  }
                 }
-
-                /// Cache offset for whole screen
-                _wholeScreenScrollOffSet = currentOffset == 0
-                    ? _wholeScreenScrollOffSet
-                    : currentOffset;
-
-                /// Cache offset for just the app bar only
-                if (notification.depth == 0) {
-                  _appBarScrollOffSet.value = currentOffset == 0
-                      ? _appBarScrollOffSet.value
-                      : currentOffset;
-                }
-              }
-              return false;
-            },
-            child: NestedScrollView(
-              physics: const BouncingScrollPhysics(),
-              headerSliverBuilder: (_, innerBoxIsScrolled) =>
-                  [_sliverAppBar(i, innerBoxIsScrolled)],
-              body: TabControllerProvider(
-                controller: _tabController,
-                child: Padding(
-                  padding: widget.bodyPadding,
-                  child: widget.items[i].sliverBody,
+                return false;
+              },
+              child: NestedScrollView(
+                physics: const BouncingScrollPhysics(),
+                headerSliverBuilder: (_, innerBoxIsScrolled) =>
+                    [_sliverAppBar(i, innerBoxIsScrolled)],
+                body: TabControllerProvider(
+                  controller: _tabController,
+                  child: Padding(
+                    padding: widget.bodyPadding,
+                    child: widget.items[i].sliverBody,
+                  ),
                 ),
               ),
             ),
@@ -173,10 +216,10 @@ class _ScaffoldShellState extends State<ScaffoldShell>
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return AnimatedBuilder(
-      animation: _appBarScrollOffSet,
+      animation: _tabAppBarOffsets[tabIndex],
       builder: (context, constraints) {
         // Calculate the scroll percentage
-        final percentage = (_appBarScrollOffSet.value /
+        final percentage = (_tabAppBarOffsets[tabIndex].value /
                 (widget.appBarExpandedHeight - kToolbarHeight))
             .clamp(0.0, 1.0);
 
@@ -235,38 +278,28 @@ class _ScaffoldShellState extends State<ScaffoldShell>
   Widget _bottomNavBar() {
     return ValueListenableBuilder<bool>(
       valueListenable: _isBottomNavVisible,
-      builder: (context, isVisible, child) => AnimatedContainer(
-        height: isVisible ? (80 + MediaQuery.of(context).padding.bottom) : 0,
-        duration: 300.ms,
-        curve: isVisible ? Curves.easeOut : Curves.easeOut.flipped,
-        alignment: Alignment.bottomCenter,
-        child: SingleChildScrollView(child: child),
+      builder: (context, isVisible, child) => IgnorePointer(
+        ignoring: !isVisible,
+        child: AnimatedSlide(
+          offset: isVisible ? Offset.zero : const Offset(0, 1.25),
+          duration: AppConstants.defaultAnimDuration,
+          curve: AppConstants.defaultCurve,
+          child: AnimatedOpacity(
+            opacity: isVisible ? 1 : 0,
+            duration: AppConstants.defaultAnimDuration,
+            curve: AppConstants.defaultCurve,
+            child: child,
+          ),
+        ),
       ),
-      child: NavigationBar(
+      child: FloatingPillNav(
+        items: widget.items,
         selectedIndex: _selectedTabIndex,
-        animationDuration: AppConstants.defaultAnimDuration,
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         onDestinationSelected: (index) => _tabController.animateTo(
           index,
           duration: AppConstants.defaultAnimDuration,
           curve: AppConstants.defaultCurve,
         ),
-        destinations: widget.items.map((e) {
-          final title = e.titleText!;
-          final trimmedTitle =
-              title.length >= 14 ? "${title.substring(0, 9)}..." : title;
-
-          return NavigationDestination(
-            label: trimmedTitle,
-            icon: Icon(e.icon),
-            selectedIcon: Icon(e.filledIcon).animate().scale(
-                  begin: const Offset(0.5, 0.5),
-                  end: const Offset(1.05, 1.05),
-                  curve: Curves.elasticOut,
-                  duration: 1.seconds,
-                ),
-          );
-        }).toList(),
       ),
     );
   }

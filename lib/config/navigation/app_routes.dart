@@ -15,6 +15,7 @@ import 'package:mindful/ui/onboarding/onboarding_screen.dart';
 import 'package:mindful/ui/screens/active_session/active_session_screen.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_dashboard_screen.dart';
 import 'package:mindful/ui/screens/change_logs/change_logs_screen.dart';
+import 'package:mindful/ui/screens/focus/focus_history_screen.dart';
 import 'package:mindful/ui/screens/focus/focus_screen.dart';
 import 'package:mindful/ui/screens/home/home_screen.dart';
 import 'package:mindful/ui/screens/parental_controls/parental_controls_screen.dart';
@@ -34,6 +35,7 @@ class AppRoutes {
   static const String homePath = '/home';
   static const String activeSessionPath = '/activeSession';
   static const String focusModePath = '/focus';
+  static const String focusHistoryPath = '/focusHistory';
 
   static const String parentalControlsPath = '/parentalControls';
   static const String restrictionGroupsPath = '/restrictionGroups';
@@ -84,9 +86,10 @@ class AppRoutes {
         ),
 
     /// Focus mode screen
-    focusModePath: (context) => FocusScreen(
-          initialTabIndex: context.resolveParam<int>("tab"),
-        ),
+    focusModePath: (context) => const FocusScreen(),
+
+    /// Focus history screen
+    focusHistoryPath: (context) => const FocusHistoryScreen(),
 
     /// Active focus session screen
     activeSessionPath: (context) => const ActiveSessionScreen(),

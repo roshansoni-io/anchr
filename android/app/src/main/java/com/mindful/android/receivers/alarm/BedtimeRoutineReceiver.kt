@@ -166,7 +166,7 @@ class BedtimeRoutineReceiver : BroadcastReceiver() {
                     .setContentIntent(
                         AppUtils.getPendingIntentForMindfulUri(
                             context,
-                            "com.mindful.android://open/home?tab=3",
+                            "com.mindful.android://open/home?tab=2",
                         )
                     )
                     .setContentTitle(context.getString(R.string.app_name))

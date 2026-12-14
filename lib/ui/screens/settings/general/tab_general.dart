@@ -12,15 +12,18 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/app_themes.dart';
+import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/core/enums/app_theme_mode.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
+import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/config/locales.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/l10n/generated/app_localizations.dart';
+import 'package:mindful/providers/focus/focus_mode_provider.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
@@ -28,7 +31,9 @@ import 'package:mindful/ui/common/content_section_header.dart';
 import 'package:mindful/ui/common/default_dropdown_tile.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/common/styled_text.dart';
+import 'package:mindful/ui/dialogs/timer_picker_dialog.dart';
 import 'package:mindful/ui/permissions/battery_permission_tile.dart';
+import 'package:mindful/ui/transitions/default_hero.dart';
 
 class TabGeneral extends ConsumerWidget {
   const TabGeneral({super.key});
@@ -150,27 +155,27 @@ class TabGeneral extends ConsumerWidget {
           onSelected: ref.read(mindfulSettingsProvider.notifier).changeHomeTab,
           items: [
             DefaultDropdownItem(
-              label: context.locale.dashboard_tab_title,
-              value: DefaultHomeTab.dashboard,
+              label: context.locale.focus_tab_title,
+              value: DefaultHomeTab.focus,
             ),
             DefaultDropdownItem(
               label: context.locale.statistics_tab_title,
               value: DefaultHomeTab.statistics,
             ),
             DefaultDropdownItem(
-              label: context.locale.notifications_tab_title,
-              value: DefaultHomeTab.notifications,
+              label: context.locale.schedule_tab_title,
+              value: DefaultHomeTab.schedule,
             ),
             DefaultDropdownItem(
-              label: context.locale.bedtime_tab_title,
-              value: DefaultHomeTab.bedtime,
+              label: context.locale.blocks_tab_title,
+              value: DefaultHomeTab.blocks,
             ),
           ],
         ).sliver,
 
         /// Usage history in weeks
         DefaultDropdownTile<int>(
-          position: ItemPosition.bottom,
+          position: ItemPosition.mid,
           titleText: context.locale.usage_history_tile_title,
           dialogIcon: FluentIcons.history_20_filled,
           value: mindfulSettings.usageHistoryWeeks,
@@ -208,6 +213,36 @@ class TabGeneral extends ConsumerWidget {
               value: 52,
             ),
           ],
+        ).sliver,
+
+        /// Daily focus goal
+        Builder(
+          builder: (context) {
+            final goalSecs = ref.watch(
+              focusModeProvider.select((v) => v.focusMode.dailyFocusGoalSecs),
+            );
+            return DefaultHero(
+              tag: HeroTags.dailyFocusGoalTag,
+              child: DefaultListTile(
+                position: ItemPosition.bottom,
+                titleText: context.locale.daily_focus_goal_tile_title,
+                subtitleText: Duration(seconds: goalSecs).toTimeFull(context),
+                trailing: const Icon(FluentIcons.chevron_right_20_regular),
+                onPressed: () async {
+                  final newGoal = await showDailyFocusGoalPicker(
+                    context: context,
+                    heroTag: HeroTags.dailyFocusGoalTag,
+                    initialTime: goalSecs,
+                  );
+                  if (newGoal != null) {
+                    ref
+                        .read(focusModeProvider.notifier)
+                        .setDailyFocusGoal(newGoal);
+                  }
+                },
+              ),
+            );
+          },
         ).sliver,
 
         /// Service

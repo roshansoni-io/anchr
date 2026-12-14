@@ -9,6 +9,7 @@
  */
 
 import 'package:drift/drift.dart';
+import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/core/enums/session_type.dart';
 
 @DataClassName("FocusMode")
@@ -33,4 +34,7 @@ class FocusModeTable extends Table {
   DateTimeColumn get lastTimeStreakUpdated =>
       dateTime().withDefault(Constant(DateTime(0)))();
 
+  /// Daily focus goal duration in SECONDS (default 8 hours)
+  IntColumn get dailyFocusGoalSecs => integer()
+      .withDefault(const Constant(AppConstants.defaultDailyFocusGoalSecs))();
 }

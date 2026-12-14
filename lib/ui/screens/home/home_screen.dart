@@ -12,7 +12,6 @@ import 'dart:math';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
@@ -24,13 +23,10 @@ import 'package:mindful/providers/system/mindful_settings_provider.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
 import 'package:mindful/ui/screens/home/bedtime/tab_bedtime.dart';
-import 'package:mindful/ui/screens/home/dashboard/customize_glance_cards.dart';
-import 'package:mindful/ui/screens/home/dashboard/focus_now_fab.dart';
+import 'package:mindful/ui/screens/home/blocks/tab_blocks.dart';
 import 'package:mindful/ui/screens/home/dashboard/greetings_username.dart';
-import 'package:mindful/ui/screens/home/dashboard/tab_dashboard.dart';
-import 'package:mindful/ui/screens/home/notifications/new_notification_schedule_fab.dart';
+import 'package:mindful/ui/screens/home/focus/tab_focus_home.dart';
 import 'package:mindful/ui/screens/home/statistics/tab_statistics.dart';
-import 'package:mindful/ui/screens/home/notifications/tab_notifications.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -80,61 +76,79 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final homeTab =
         ref.watch((mindfulSettingsProvider.select((v) => v.defaultHomeTab)));
 
-    return PopScope(
-      onPopInvokedWithResult: (didPop, _) => SystemNavigator.pop(),
-      child: ScaffoldShell(
-        initialTab: widget.initialTabIndex ?? homeTab.index,
-        canGoBack: false,
-        items: [
-          NavbarItem(
-            titleText: context.locale.dashboard_tab_title,
-            icon: FluentIcons.home_20_regular,
-            filledIcon: FluentIcons.home_20_filled,
-            sliverBody: const TabDashboard(),
-            titleBuilder: (_) => const GreetingsUsername(),
-            fab: const FocusNowFab(),
-            actions: const [
-              CustomizeGlanceCards(),
-              _SettingsButton(),
-            ],
-          ),
-          NavbarItem(
-            titleText: context.locale.statistics_tab_title,
-            icon: FluentIcons.data_pie_24_regular,
-            filledIcon: FluentIcons.data_pie_24_filled,
-            sliverBody: const TabStatistics(),
-          ),
-          NavbarItem(
-            icon: FluentIcons.alert_urgent_20_regular,
-            filledIcon: FluentIcons.alert_urgent_20_filled,
-            titleText: context.locale.notifications_tab_title,
-            fab: const NewNotificationScheduleFab(),
-            sliverBody: const TabNotifications(),
-          ),
-          NavbarItem(
-            titleText: context.locale.bedtime_tab_title,
-            icon: FluentIcons.sleep_20_regular,
-            filledIcon: FluentIcons.sleep_20_filled,
-            sliverBody: const TabBedtime(),
-          ),
-        ],
-      ),
+    return ScaffoldShell(
+      initialTab: widget.initialTabIndex ?? homeTab.index,
+      canGoBack: false,
+      items: [
+        NavbarItem(
+          titleText: context.locale.focus_tab_title,
+          icon: FluentIcons.target_arrow_20_regular,
+          filledIcon: FluentIcons.target_arrow_20_filled,
+          sliverBody: const TabFocusHome(),
+          titleBuilder: (_) => const GreetingsUsername(),
+          actions: const [
+            _NotificationsButton(),
+            _SettingsButton(useHero: true),
+          ],
+        ),
+        NavbarItem(
+          titleText: context.locale.statistics_tab_title,
+          icon: FluentIcons.data_pie_24_regular,
+          filledIcon: FluentIcons.data_pie_24_filled,
+          sliverBody: const TabStatistics(),
+          actions: const [
+            _NotificationsButton(),
+            _SettingsButton(),
+          ],
+        ),
+        NavbarItem(
+          titleText: context.locale.schedule_tab_title,
+          icon: FluentIcons.calendar_20_regular,
+          filledIcon: FluentIcons.calendar_20_filled,
+          sliverBody: const TabBedtime(),
+        ),
+        NavbarItem(
+          titleText: context.locale.blocks_tab_title,
+          icon: FluentIcons.prohibited_20_regular,
+          filledIcon: FluentIcons.prohibited_20_filled,
+          sliverBody: const TabBlocks(),
+        ),
+      ],
+    );
+  }
+}
+
+class _NotificationsButton extends StatelessWidget {
+  const _NotificationsButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: const Icon(FluentIcons.alert_20_regular),
+      onPressed: () =>
+          Navigator.of(context).pushNamed(AppRoutes.notificationsPath),
     );
   }
 }
 
 class _SettingsButton extends StatelessWidget {
-  const _SettingsButton();
+  const _SettingsButton({this.useHero = false});
+
+  final bool useHero;
 
   @override
   Widget build(BuildContext context) {
-    return DefaultHero(
-      tag: HeroTags.donationDialogTag,
-      child: IconButton(
-        icon: const Icon(FluentIcons.settings_20_filled),
-        onPressed: () =>
-            Navigator.of(context).pushNamed(AppRoutes.settingsPath),
-      ),
+    final button = IconButton(
+      icon: const Icon(FluentIcons.settings_20_filled),
+      onPressed: () =>
+          Navigator.of(context).pushNamed(AppRoutes.settingsPath),
     );
+
+    return useHero
+        ? DefaultHero(
+            tag: HeroTags.donationDialogTag,
+            child: button,
+          )
+        : button;
   }
 }

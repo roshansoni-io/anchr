@@ -19,12 +19,17 @@ class AppConstants {
   static const defaultMaterialColor = "Indigo";
   static const defaultLocale = "en";
   static const defaultUsername = "Achiever";
+  static const defaultDailyFocusGoalSecs = 8 * 3600;
+  static const minDailyFocusGoalSecs = 15 * 60;
   static const defaultCurve = Curves.fastEaseInToSlowEaseOut;
   static const defaultAnimDuration = Duration(milliseconds: 350);
 
   // Custom packages
   static const removedAppPackage = "com.android.removed";
   static const tetheringAppPackage = "com.android.tethering";
+
+  // Assets
+  static const appCategoriesAsset = "assets/data/app_categories.json";
 
   /// Project links
   static const upstreamGithubUrl = "https://github.com/akaMrNagar/Mindful";

@@ -9,7 +9,7 @@ import 'package:mindful/models/notification_schedule.dart';
 
 final defaultMindfulSettingsModel = MindfulSettings(
   id: 0,
-  defaultHomeTab: DefaultHomeTab.dashboard,
+  defaultHomeTab: DefaultHomeTab.focus,
   themeMode: AppConstants.defaultThemeMode,
   accentColor: AppConstants.defaultMaterialColor,
   username: AppConstants.defaultUsername,
@@ -95,6 +95,7 @@ const defaultAppRestrictionModel = AppRestriction(
   periodDurationInMins: 0,
   canAccessInternet: true,
   reminderType: ReminderType.toast,
+  category: null,
 );
 
 final defaultFocusModeModel = FocusMode(
@@ -103,6 +104,7 @@ final defaultFocusModeModel = FocusMode(
   longestStreak: 0,
   currentStreak: 0,
   lastTimeStreakUpdated: DateTime(0),
+  dailyFocusGoalSecs: AppConstants.defaultDailyFocusGoalSecs,
 );
 
 const defaultFocusProfileModel = FocusProfile(

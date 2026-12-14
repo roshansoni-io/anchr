@@ -11,6 +11,7 @@
 import 'package:drift/drift.dart';
 import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
 import 'package:mindful/core/database/app_database.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/reminder_type.dart';
 
 @DataClassName("AppRestriction")
@@ -54,4 +55,8 @@ class AppRestrictionTable extends Table {
   /// [ReminderType] Type of reminders to show when using timed app
   TextColumn get reminderType =>
       textEnum<ReminderType>().withDefault(Constant(ReminderType.toast.name))();
+
+  /// Optional user-selected [AppCategory] override for this app, or NULL to
+  /// use automatic classification
+  TextColumn get category => textEnum<AppCategory>().nullable()();
 }

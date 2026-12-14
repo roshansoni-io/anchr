@@ -9,9 +9,14 @@
  */
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/models/usage_filter_model.dart';
+import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
+import 'package:mindful/providers/focus/focus_mode_provider.dart';
+import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
+import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/providers/usage/dated_apps_usage_provider.dart';
 
 /// A provider that filters and sorts app packages based on [UsageFilterModel]
@@ -20,8 +25,15 @@ final filteredPackagesProvider =
   /// Watch app's usage for selected day
   final appsUsage =
       ref.watch(appsUsageProvider(filter.selectedDay)).value ?? {};
-
-  // Watch the app infos provider
+  final restrictions = ref.watch(appsRestrictionsProvider);
+  final focusDistracting = ref.watch(
+    focusModeProvider.select((v) => v.focusProfile.distractingApps),
+  );
+  final bedtimeDistracting = ref.watch(
+    bedtimeScheduleProvider.select((v) => v.distractingApps),
+  );
+  final distractingApps = {...focusDistracting, ...bedtimeDistracting};
+  final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
   return ref.watch(appsInfoProvider).when(
         loading: () => const AsyncLoading(),
         error: (e, st) => AsyncError(e, st),
@@ -53,8 +65,20 @@ final filteredPackagesProvider =
             }
           }
 
-          /// Repopulate list if empty after filtering (avoid empty result)
-          if (apps.isEmpty) apps = appsMap.values.toList();
+          /// Filter by category if selected
+          if (filter.category != null) {
+            apps.removeWhere(
+              (e) =>
+                  AppCategory.classify(
+                    packageName: e.packageName,
+                    distractingApps: distractingApps,
+                    userCategory: restrictions[e.packageName]?.category,
+                    knownCategory: knownCategories?[e.packageName],
+                    androidCategory: e.category,
+                  ) !=
+                  filter.category,
+            );
+          }
 
           /// If alphabetically is true the sort alphabetically,
           /// otherwise Sort apps based on usage  (descending)

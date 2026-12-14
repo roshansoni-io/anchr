@@ -45,10 +45,12 @@ class NavigationService {
     /// or even when app is active.
     _appLinks.uriLinkStream.listen(
       (uri) {
-        if (AppRoutes.routes.keys.contains(uri.path)) {
+        final (targetPath, parameters) = _resolveDeepLink(uri);
+
+        if (AppRoutes.routes.keys.contains(targetPath)) {
           _goToRoute(
-            uri.path,
-            parameters: uri.queryParameters,
+            targetPath,
+            parameters: parameters,
           );
         }
       },
@@ -65,6 +67,21 @@ class NavigationService {
       await Future.delayed(5.seconds);
       await _goToRoute(AppRoutes.changeLogsPath);
     }
+  }
+
+  /// Resolves legacy deep-link routes/parameters to current destinations.
+  (String, Map<String, String>) _resolveDeepLink(Uri uri) {
+    if (uri.path == AppRoutes.focusModePath &&
+        uri.queryParameters['tab'] == '1') {
+      return (AppRoutes.focusHistoryPath, uri.queryParameters);
+    }
+    if (uri.path == AppRoutes.homePath && uri.queryParameters['tab'] == '3') {
+      return (
+        AppRoutes.homePath,
+        {...uri.queryParameters, 'tab': '2'},
+      );
+    }
+    return (uri.path, uri.queryParameters);
   }
 
   /// Forwards or push the new route with the arguments based on the [replaceCurrent].

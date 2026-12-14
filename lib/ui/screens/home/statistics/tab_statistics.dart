@@ -11,6 +11,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
@@ -26,6 +27,8 @@ import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/default_refresh_indicator.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
+import 'package:mindful/ui/common/empty_list_indicator.dart';
+import 'package:mindful/ui/common/filter_pill.dart';
 import 'package:mindful/ui/common/sliver_implicitly_animated_list.dart';
 import 'package:mindful/ui/common/sliver_usage_chart_panel.dart';
 import 'package:mindful/ui/common/sliver_usage_cards.dart';
@@ -50,9 +53,17 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
 
   @override
   Widget build(BuildContext context) {
-    /// Aggregated usage for whole week on the basis of full day
-    final weeklyUsages =
-        ref.watch(weeklyDeviceUsageProvider(_filter.selectedWeek));
+    /// Aggregated usage for whole week, filtered by category when selected
+    final weeklyUsages = _filter.category == null
+        ? ref.watch(weeklyDeviceUsageProvider(_filter.selectedWeek))
+        : ref
+                .watch(
+                  weeklyCategoryUsageProvider(
+                    (_filter.selectedWeek, _filter.category),
+                  ),
+                )
+                .valueOrNull ??
+            generateEmptyWeekUsage(_filter.selectedDay);
 
     /// Filtered and sorted apps based on usage type and day of this week
     final filteredApps = ref.watch(filteredPackagesProvider(_filter));
@@ -61,9 +72,12 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
       onRefresh: () async {
         setState(() => _isLoading = true);
 
-        /// Refresh apps info and todays usage
+        /// Refresh apps info, today's usage, and retry weekly backfill if needed
         ref.read(appsInfoProvider.notifier).refreshAppsInfo();
         await ref.read(todaysAppsUsageProvider.notifier).refreshTodaysUsage();
+        await ref
+            .read(weeklyDeviceUsageProvider(_filter.selectedWeek).notifier)
+            .refreshUsage(retryBackfill: true);
 
         if (!mounted) return;
         setState(() => _isLoading = false);
@@ -114,6 +128,37 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
             ],
           ).sliver,
 
+          /// Category filter pills (All / Productive / Distracting / Others)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              children: [
+                FilterPill(
+                  label: context.locale.filter_all_label,
+                  isSelected: _filter.category == null,
+                  onPressed: () => setState(
+                    () => _filter = _filter.copyWith(clearCategory: true),
+                  ),
+                ),
+                for (final category in AppCategory.values) ...[
+                  8.hBox,
+                  FilterPill(
+                    label: category.label(context),
+                    dotColor: category.color(Theme.of(context).colorScheme),
+                    isSelected: _filter.category == category,
+                    onPressed: () => setState(
+                      () => _filter = _filter.category == category
+                          ? _filter.copyWith(clearCategory: true)
+                          : _filter.copyWith(category: category),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ).sliver,
+
 
           /// Most used apps list
           SliverAnimatedSwitcher(
@@ -122,18 +167,22 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
             switchOutCurve: AppConstants.defaultCurve.flipped,
             child: filteredApps.isLoading
                 ? const SliverShimmerList(includeSubtitle: true)
-                : SliverImplicitlyAnimatedList<String>(
-                    items: filteredApps.value ?? [],
-                    animationDurationMultiplier: 1.5,
-                    keyBuilder: (item) => item,
-                    itemBuilder: (context, i, package, itemPosition) =>
-                        ApplicationTile(
-                      packageName: package,
-                      usageType: _filter.usageType,
-                      selectedDay: _filter.selectedDay,
-                      position: itemPosition,
-                    ),
-                  ),
+                : (filteredApps.value?.isEmpty ?? true)
+                    ? EmptyListIndicator(
+                        info: context.locale.statistics_empty_apps_hint,
+                      ).sliver
+                    : SliverImplicitlyAnimatedList<String>(
+                        items: filteredApps.value ?? [],
+                        animationDurationMultiplier: 1.5,
+                        keyBuilder: (item) => item,
+                        itemBuilder: (context, i, package, itemPosition) =>
+                            ApplicationTile(
+                          packageName: package,
+                          usageType: _filter.usageType,
+                          selectedDay: _filter.selectedDay,
+                          position: itemPosition,
+                        ),
+                      ),
           ),
 
           20.vSliverBox,

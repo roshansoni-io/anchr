@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
@@ -25,10 +26,14 @@ import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/models/app_info.dart';
 import 'package:mindful/models/usage_filter_model.dart';
 import 'package:mindful/models/usage_model.dart';
+import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
+import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
+import 'package:mindful/providers/focus/focus_mode_provider.dart';
 import 'package:mindful/providers/usage/weekly_app_usage_provider.dart';
 import 'package:mindful/providers/shared_unique_data_provider.dart';
+import 'package:mindful/ui/common/default_dropdown_tile.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
 import 'package:mindful/ui/common/sliver_usage_cards.dart';
@@ -213,6 +218,67 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
                         appTimer: appTimer,
                         isPurged: isPurged,
                       ),
+
+                /// App category section
+                ContentSectionHeader(
+                  title: context.locale.app_category_tile_title,
+                ).sliver,
+
+                Builder(
+                  builder: (context) {
+                    final userCategory = ref.watch(
+                      appsRestrictionsProvider.select(
+                        (v) => v[widget.packageName]?.category,
+                      ),
+                    );
+                    final focusDistracting = ref.watch(
+                      focusModeProvider
+                          .select((v) => v.focusProfile.distractingApps),
+                    );
+                    final bedtimeDistracting = ref.watch(
+                      bedtimeScheduleProvider.select((v) => v.distractingApps),
+                    );
+                    final appCategory = AppCategory.classify(
+                      packageName: widget.packageName,
+                      distractingApps: {
+                        ...focusDistracting,
+                        ...bedtimeDistracting,
+                      },
+                      userCategory: userCategory,
+                      knownCategory: ref
+                          .watch(appCategoriesProvider)
+                          .valueOrNull?[widget.packageName],
+                      androidCategory: appInfo.category,
+                    );
+
+                    return DefaultDropdownTile<AppCategory?>(
+                      enabled: !isNetworkOnlyApp && appInfo.name.isNotEmpty,
+                      position: ItemPosition.none,
+                      leadingIcon: FluentIcons.tag_20_regular,
+                      dialogIcon: FluentIcons.tag_20_filled,
+                      titleText: context.locale.app_category_tile_title,
+                      infoText: context.locale.app_category_dialog_info,
+                      value: userCategory,
+                      onSelected: (category) => ref
+                          .read(appsRestrictionsProvider.notifier)
+                          .updateAppCategory(widget.packageName, category),
+                      items: [
+                        DefaultDropdownItem<AppCategory?>(
+                          label: context.locale.app_category_automatic_label(
+                            appCategory.label(context),
+                          ),
+                          value: null,
+                        ),
+                        ...AppCategory.values.map(
+                          (c) => DefaultDropdownItem<AppCategory?>(
+                            label: c.label(context),
+                            value: c,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ).sliver,
 
                 ContentSectionHeader(
                   title: context.locale.quick_actions_heading,

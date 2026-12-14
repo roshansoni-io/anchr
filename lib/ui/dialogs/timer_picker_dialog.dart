@@ -12,6 +12,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/models/app_info.dart';
@@ -103,6 +104,29 @@ Future<int?> showRestrictionGroupTimerPicker({
         heroTag: heroTag,
         initialTimeInSec: initialTime,
         info: context.locale.restriction_group_timer_picker_dialog_info,
+        positiveButtonLabel: context.locale.dialog_button_set,
+      ),
+    ),
+  );
+}
+
+/// Animates the hero widget to an alert dialog containing duration picker
+/// for setting the user's daily focus goal.
+///
+/// Returns time in seconds and takes initial time in seconds.
+Future<int?> showDailyFocusGoalPicker({
+  required BuildContext context,
+  required Object heroTag,
+  int initialTime = AppConstants.defaultDailyFocusGoalSecs,
+}) async {
+  return await Navigator.of(context).push<int?>(
+    HeroPageRoute(
+      builder: (context) => _DurationPickerDialog(
+        title: context.locale.daily_focus_goal_tile_title,
+        icon: const Icon(FluentIcons.target_arrow_20_regular),
+        heroTag: heroTag,
+        initialTimeInSec: initialTime,
+        info: context.locale.daily_focus_goal_dialog_info,
         positiveButtonLabel: context.locale.dialog_button_set,
       ),
     ),

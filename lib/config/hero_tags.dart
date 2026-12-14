@@ -71,6 +71,9 @@ class HeroTags {
   /// Tag used to identify the tile for timer picker in focus mode.
   static const focusModeTimerTileTag = "focus.focusSessionTimerTile";
 
+  /// Tag used to identify the daily focus goal picker.
+  static const dailyFocusGoalTag = "focus.dailyFocusGoal";
+
   /// Tag used to identify the button for give up or finish session in active session screen.
   static const giveUpOrFinishFocusSessionTag = "activeSession.giveUpOrFinish";
 

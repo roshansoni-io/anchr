@@ -108,6 +108,7 @@
     "schedule_start_label": "Start",
     "schedule_end_label": "End",
     "exit_without_saving_dialog_info": "Are you sure you want to exit without saving?",
+    "press_back_again_to_exit": "Press back again to exit",
     "development_dialog_info": "anchr is currently under development and may have bugs or incomplete features. If you encounter any issues, please report them to help us improve.\n\nThank you for your feedback!",
     "development_dialog_button_report_issue": "Report Issue",
     "development_dialog_button_close": "Close",
@@ -168,6 +169,9 @@
     "onboarding_page_permissions_info": "anchr requires following essential permissions to track and manage your screen time, helping reduce distractions and improve focus.",
     "@----------------------------- HOME SCREEN - DASHBOARD TAB -----------------------------": {},
     "dashboard_tab_title": "Dashboard",
+    "schedule_tab_title": "Schedule",
+    "blocks_tab_title": "Blocks",
+    "blocks_tab_info": "Manage app limits, short-form content, websites, restriction groups, and parental controls.",
     "focus_now_fab_button": "Focus now",
     "welcome_greetings": "Welcome back,",
     "username_snack_alert": "Long press to edit username.",
@@ -203,8 +207,20 @@
     "mobile_label": "Mobile",
     "wifi_label": "Wifi",
     "most_used_apps_heading": "Most used apps",
+    "filter_all_label": "All",
+    "app_category_tile_title": "App category",
+    "app_category_dialog_info": "Categorize this app as Productive, Distracting, Others, or leave on Automatic.",
+    "app_category_automatic_label": "Automatic ({category})",
+    "@app_category_automatic_label": {
+        "placeholders": {
+            "category": {
+                "type": "String"
+            }
+        }
+    },
     "show_all_apps_tile_title": "Show all apps",
     "search_apps_hint": "Search apps...",
+    "statistics_empty_apps_hint": "No apps with recorded usage for this filter.",
     "@----------------------------- HOME SCREEN - NOTIFICATIONS TAB -----------------------------": {},
     "notifications_tab_title": "Notifications",
     "notifications_tab_info": "Batch notification from apps and set schedules like morning, noon, evening and night. Stay updated without constant interruptions.",
@@ -320,6 +336,53 @@
     },
     "@----------------------------- FOCUS SCREEN - FOCUS TAB -----------------------------": {},
     "focus_tab_title": "Focus",
+    "daily_focus_goal_tile_title": "Daily focus goal",
+    "daily_focus_goal_dialog_info": "Set your daily focus target. The focus ring on the home tab tracks your completed focus time against this goal.",
+    "focus_goal_label": "Focus goal {timeString}",
+    "@focus_goal_label": {
+        "placeholders": {
+            "timeString": {
+                "type": "String",
+                "example": "8h"
+            }
+        }
+    },
+    "start_focus_timer_button": "Start focus timer",
+    "view_active_session_button": "View active session · {timeString}",
+    "@view_active_session_button": {
+        "placeholders": {
+            "timeString": {
+                "type": "String",
+                "example": "12m 34s"
+            }
+        }
+    },
+    "view_active_session_left_button": "View active session · {timeString} left",
+    "@view_active_session_left_button": {
+        "placeholders": {
+            "timeString": {
+                "type": "String",
+                "example": "12m 34s"
+            }
+        }
+    },
+    "active_session_running_label": "Session in progress",
+    "upcoming_schedule_heading": "Upcoming schedule",
+    "no_upcoming_schedule_title": "No upcoming schedule",
+    "no_upcoming_schedule_subtitle": "Set a bedtime or focus schedule in the Schedule tab.",
+    "starts_in_label": "Starts in {timeString}",
+    "@starts_in_label": {
+        "placeholders": {
+            "timeString": {
+                "type": "String",
+                "example": "23h"
+            }
+        }
+    },
+    "active_now_label": "Active now",
+    "category_productive_label": "Productive",
+    "category_distracting_label": "Distracting",
+    "category_others_label": "Others",
     "focus_tab_info": "When you need time to focus, start a new session by selecting the type, choosing distracting apps to pause, and enabling Do Not Disturb for uninterrupted concentration.",
     "active_session_card_title": "Active session",
     "active_session_card_info": "You have an active focus session running! Click 'View' to check your progress and see how much time has elapsed.",
@@ -360,6 +423,7 @@
     "focus_session_type_other": "Other",
     "@----------------------------- FOCUS SCREEN - TIMELINE TAB -----------------------------": {},
     "timeline_tab_title": "Timeline",
+    "focus_history_tab_title": "Focus history",
     "focus_timeline_tab_info": "Explore your focus journey by selecting a date from the calendar. Track your progress, revisit your successes, and learn from the challenges.",
     "selected_month_productive_time_snack_alert": "Your total productive time for the selected month is {timeString}.",
     "@selected_month_productive_time_snack_alert": {

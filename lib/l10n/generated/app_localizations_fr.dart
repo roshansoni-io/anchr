@@ -280,6 +280,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Are you sure you want to exit without saving?';
 
   @override
+  String get press_back_again_to_exit => 'Press back again to exit';
+
+  @override
   String get development_dialog_info =>
       'anchr est actuellement en cours de développement et peut avoir des bugs ou des fonctionnalités incomplètes. Si vous rencontrez des problèmes, merci de les signaler pour nous aider à nous améliorer.\n\nMerci pour vos retours !';
 
@@ -491,6 +494,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_tab_title => 'Tableau de bord';
 
   @override
+  String get schedule_tab_title => 'Schedule';
+
+  @override
+  String get blocks_tab_title => 'Blocks';
+
+  @override
+  String get blocks_tab_info =>
+      'Manage app limits, short-form content, websites, restriction groups, and parental controls.';
+
+  @override
   String get focus_now_fab_button => 'Se concentrer';
 
   @override
@@ -601,10 +614,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get most_used_apps_heading => 'Applications les plus utilisées';
 
   @override
+  String get filter_all_label => 'All';
+
+  @override
+  String get app_category_tile_title => 'App category';
+
+  @override
+  String get app_category_dialog_info =>
+      'Categorize this app as Productive, Distracting, Others, or leave on Automatic.';
+
+  @override
+  String app_category_automatic_label(String category) {
+    return 'Automatic ($category)';
+  }
+
+  @override
   String get show_all_apps_tile_title => 'Afficher toutes les apps';
 
   @override
   String get search_apps_hint => 'Search apps...';
+
+  @override
+  String get statistics_empty_apps_hint =>
+      'No apps with recorded usage for this filter.';
 
   @override
   String get notifications_tab_title => 'Notifications';
@@ -934,6 +966,61 @@ class AppLocalizationsFr extends AppLocalizations {
   String get focus_tab_title => 'Se concentrer';
 
   @override
+  String get daily_focus_goal_tile_title => 'Daily focus goal';
+
+  @override
+  String get daily_focus_goal_dialog_info =>
+      'Set your daily focus target. The focus ring on the home tab tracks your completed focus time against this goal.';
+
+  @override
+  String focus_goal_label(String timeString) {
+    return 'Focus goal $timeString';
+  }
+
+  @override
+  String get start_focus_timer_button => 'Start focus timer';
+
+  @override
+  String view_active_session_button(String timeString) {
+    return 'View active session · $timeString';
+  }
+
+  @override
+  String view_active_session_left_button(String timeString) {
+    return 'View active session · $timeString left';
+  }
+
+  @override
+  String get active_session_running_label => 'Session in progress';
+
+  @override
+  String get upcoming_schedule_heading => 'Upcoming schedule';
+
+  @override
+  String get no_upcoming_schedule_title => 'No upcoming schedule';
+
+  @override
+  String get no_upcoming_schedule_subtitle =>
+      'Set a bedtime or focus schedule in the Schedule tab.';
+
+  @override
+  String starts_in_label(String timeString) {
+    return 'Starts in $timeString';
+  }
+
+  @override
+  String get active_now_label => 'Active now';
+
+  @override
+  String get category_productive_label => 'Productive';
+
+  @override
+  String get category_distracting_label => 'Distracting';
+
+  @override
+  String get category_others_label => 'Others';
+
+  @override
   String get focus_tab_info =>
       'Lorsque vous avez besoin de temps pour vous concentrer, démarrez une nouvelle session en sélectionnant le type, en choisissant les applications à mettre en pause, et en activant le mode Ne pas déranger pour une concentration ininterrompue.';
 
@@ -1055,6 +1142,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get timeline_tab_title => 'Timeline';
+
+  @override
+  String get focus_history_tab_title => 'Focus history';
 
   @override
   String get focus_timeline_tab_info =>

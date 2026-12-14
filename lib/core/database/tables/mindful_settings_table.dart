@@ -47,7 +47,7 @@ class MindfulSettingsTable extends Table {
 
   /// Default initial home tab
   IntColumn get defaultHomeTab => intEnum<DefaultHomeTab>()
-      .withDefault(Constant(DefaultHomeTab.dashboard.index))();
+      .withDefault(Constant(DefaultHomeTab.focus.index))();
 
   /// Maximum number of weeks till the app's usage history will be kept
   IntColumn get usageHistoryWeeks => integer().withDefault(const Constant(4))();

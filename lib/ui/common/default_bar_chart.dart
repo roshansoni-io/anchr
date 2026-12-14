@@ -44,17 +44,18 @@ class DefaultBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final unselectedGrad = [
-      Theme.of(context).colorScheme.surfaceContainer,
-      Theme.of(context).colorScheme.secondaryContainer,
+      colorScheme.secondaryContainer.withValues(alpha: 0.7),
+      colorScheme.secondaryContainer,
     ];
     final selectedGrad = [
-      Theme.of(context).colorScheme.secondaryContainer,
-      Theme.of(context).colorScheme.primary,
+      colorScheme.primary.withValues(alpha: 0.8),
+      colorScheme.primary,
     ];
 
     /// Map from model to individual data based on usage type
-    List<int> mappedData = data.values
+    final mappedData = data.values
         .map(
           (e) =>
               usageType == UsageType.screenUsage ? e.screenTime : e.totalData,
@@ -83,8 +84,11 @@ class DefaultBarChart extends StatelessWidget {
                   x: index,
                   barRods: [
                     BarChartRodData(
-                      width: 26,
+                      width: 22,
                       toY: toPercentY,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(8),
+                      ),
                       gradient: LinearGradient(
                         colors: isSelected ? selectedGrad : unselectedGrad,
                         begin: Alignment.bottomCenter,
@@ -101,9 +105,9 @@ class DefaultBarChart extends StatelessWidget {
               drawVerticalLine: false,
               horizontalInterval: 26,
               getDrawingHorizontalLine: (s) => FlLine(
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                strokeWidth: 0.5,
-                dashArray: [8, 8],
+                color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                strokeWidth: 0.8,
+                dashArray: [6, 6],
               ),
             ),
             borderData: FlBorderData(show: false),
@@ -112,9 +116,7 @@ class DefaultBarChart extends StatelessWidget {
               touchExtraThreshold:
                   const EdgeInsets.symmetric(vertical: 200, horizontal: 12),
               touchTooltipData: BarTouchTooltipData(
-                getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                  return null;
-                },
+                getTooltipItem: (group, groupIndex, rod, rodIndex) => null,
               ),
               touchCallback: (tEvent, tResponse) {
                 if (!tEvent.isInterestedForInteractions) {
@@ -140,6 +142,10 @@ class DefaultBarChart extends StatelessWidget {
   }
 
   FlTitlesData _generateTitles(int dataMax, BuildContext context) {
+    final days = AppConstants.daysShort(context);
+    final selectedDayColor = Theme.of(context).colorScheme.primary;
+    final hintColor = Theme.of(context).hintColor;
+
     return FlTitlesData(
       show: true,
       leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -154,7 +160,7 @@ class DefaultBarChart extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: StyledText(
               _generateSideLabels(context, yPos * dataMax ~/ 100),
-              color: Theme.of(context).hintColor,
+              color: hintColor,
             ),
           ),
         ),
@@ -163,17 +169,25 @@ class DefaultBarChart extends StatelessWidget {
         sideTitles: SideTitles(
           showTitles: true,
           reservedSize: 24,
-          getTitlesWidget: (value, meta) => Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.topCenter,
-              child: StyledText(
-                AppConstants.daysShort(context)[value.toInt()],
-                color: Theme.of(context).hintColor,
+          getTitlesWidget: (value, meta) {
+            final index = value.toInt();
+            final isValid = index >= 0 && index < data.length;
+            final isSelected =
+                isValid && selectedDay == data.keys.elementAt(index);
+
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topCenter,
+                child: StyledText(
+                  index >= 0 && index < days.length ? days[index] : '',
+                  color: isSelected ? selectedDayColor : hintColor,
+                  fontWeight: isSelected ? FontWeight.w700 : null,
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

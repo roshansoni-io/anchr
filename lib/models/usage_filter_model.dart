@@ -9,6 +9,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/utils/date_time_utils.dart';
@@ -31,8 +32,11 @@ class UsageFilterModel {
   /// The selected day [DateTime] with time values stripped out
   final DateTime selectedDay;
 
-  /// The selected week in the statistics tab
+  /// Selected week in the statistics tab
   final DateTimeRange selectedWeek;
+
+  /// Optional category filter for Statistics tab (null shows all categories)
+  final AppCategory? category;
 
   const UsageFilterModel({
     this.query = "",
@@ -41,6 +45,7 @@ class UsageFilterModel {
     this.usageType = UsageType.screenUsage,
     required this.selectedDay,
     required this.selectedWeek,
+    this.category,
   });
 
   /// Create constant filter with Today as selected day and current week as week range
@@ -60,6 +65,8 @@ class UsageFilterModel {
     UsageType? usageType,
     DateTime? selectedDay,
     DateTimeRange? selectedWeek,
+    AppCategory? category,
+    bool clearCategory = false,
   }) {
     return UsageFilterModel(
       query: query ?? this.query,
@@ -68,6 +75,7 @@ class UsageFilterModel {
       usageType: usageType ?? this.usageType,
       selectedDay: selectedDay ?? this.selectedDay,
       selectedWeek: selectedWeek ?? this.selectedWeek,
+      category: clearCategory ? null : (category ?? this.category),
     );
   }
 }

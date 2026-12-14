@@ -27,11 +27,15 @@ class AppInfo {
   /// The application icon as a byte array provided by the Android system.
   final Uint8List icon;
 
+  /// Android ApplicationInfo.category (API 26+), or -1 when unavailable.
+  final int category;
+
   const AppInfo({
     required this.name,
     required this.packageName,
     required this.isImpSysApp,
     required this.icon,
+    this.category = -1,
   });
 
   /// Creates an `AndroidApp` instance from a JSON-like map representation.
@@ -41,6 +45,7 @@ class AppInfo {
       packageName: map['packageName'] as String,
       icon: base64Decode(map['appIcon'] as String),
       isImpSysApp: map['isImpSysApp'] as bool,
+      category: map['category'] as int? ?? -1,
     );
   }
 

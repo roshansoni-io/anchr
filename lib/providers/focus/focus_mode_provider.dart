@@ -14,6 +14,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/database/daos/dynamic_records_dao.dart';
 import 'package:mindful/core/database/daos/unique_records_dao.dart';
@@ -154,6 +155,19 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     );
 
     _updateFocusProfileInDb();
+  }
+
+  /// Sets the daily focus goal in seconds (0 resets to default 8h; otherwise
+  /// clamped to a minimum of 15 minutes).
+  void setDailyFocusGoal(int goalSecs) {
+    final sanitizedGoal = goalSecs <= 0
+        ? AppConstants.defaultDailyFocusGoalSecs
+        : goalSecs.clamp(AppConstants.minDailyFocusGoalSecs, 24 * 3600);
+    state = state.copyWith(
+      focusMode: state.focusMode.copyWith(dailyFocusGoalSecs: sanitizedGoal),
+    );
+
+    _updateFocusModeInDb();
   }
 
   /// Updates session reflection.

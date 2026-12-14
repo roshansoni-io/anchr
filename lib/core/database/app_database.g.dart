@@ -85,6 +85,12 @@ class $AppRestrictionTableTable extends AppRestrictionTable
           .withConverter<ReminderType>(
               $AppRestrictionTableTable.$converterreminderType);
   @override
+  late final GeneratedColumnWithTypeConverter<AppCategory?, String> category =
+      GeneratedColumn<String>('category', aliasedName, true,
+              type: DriftSqlType.string, requiredDuringInsert: false)
+          .withConverter<AppCategory?>(
+              $AppRestrictionTableTable.$convertercategoryn);
+  @override
   List<GeneratedColumn> get $columns => [
         appPackage,
         timerSec,
@@ -94,7 +100,8 @@ class $AppRestrictionTableTable extends AppRestrictionTable
         periodDurationInMins,
         associatedGroupId,
         canAccessInternet,
-        reminderType
+        reminderType,
+        category
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -172,6 +179,9 @@ class $AppRestrictionTableTable extends AppRestrictionTable
       reminderType: $AppRestrictionTableTable.$converterreminderType.fromSql(
           attachedDatabase.typeMapping.read(
               DriftSqlType.string, data['${effectivePrefix}reminder_type'])!),
+      category: $AppRestrictionTableTable.$convertercategoryn.fromSql(
+          attachedDatabase.typeMapping
+              .read(DriftSqlType.string, data['${effectivePrefix}category'])),
     );
   }
 
@@ -187,6 +197,10 @@ class $AppRestrictionTableTable extends AppRestrictionTable
   static JsonTypeConverter2<ReminderType, String, String>
       $converterreminderType =
       const EnumNameConverter<ReminderType>(ReminderType.values);
+  static JsonTypeConverter2<AppCategory, String, String> $convertercategory =
+      const EnumNameConverter<AppCategory>(AppCategory.values);
+  static JsonTypeConverter2<AppCategory?, String?, String?>
+      $convertercategoryn = JsonTypeConverter2.asNullable($convertercategory);
 }
 
 class AppRestriction extends DataClass implements Insertable<AppRestriction> {
@@ -218,6 +232,10 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
 
   /// [ReminderType] Type of reminders to show when using timed app
   final ReminderType reminderType;
+
+  /// Optional user-selected [AppCategory] override for this app, or NULL to
+  /// use automatic classification
+  final AppCategory? category;
   const AppRestriction(
       {required this.appPackage,
       required this.timerSec,
@@ -227,7 +245,8 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       required this.periodDurationInMins,
       this.associatedGroupId,
       required this.canAccessInternet,
-      required this.reminderType});
+      required this.reminderType,
+      this.category});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -253,6 +272,10 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       map['reminder_type'] = Variable<String>(
           $AppRestrictionTableTable.$converterreminderType.toSql(reminderType));
     }
+    if (!nullToAbsent || category != null) {
+      map['category'] = Variable<String>(
+          $AppRestrictionTableTable.$convertercategoryn.toSql(category));
+    }
     return map;
   }
 
@@ -269,6 +292,9 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
           : Value(associatedGroupId),
       canAccessInternet: Value(canAccessInternet),
       reminderType: Value(reminderType),
+      category: category == null && nullToAbsent
+          ? const Value.absent()
+          : Value(category),
     );
   }
 
@@ -289,6 +315,8 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       canAccessInternet: serializer.fromJson<bool>(json['canAccessInternet']),
       reminderType: $AppRestrictionTableTable.$converterreminderType
           .fromJson(serializer.fromJson<String>(json['reminderType'])),
+      category: $AppRestrictionTableTable.$convertercategoryn
+          .fromJson(serializer.fromJson<String?>(json['category'])),
     );
   }
   @override
@@ -310,6 +338,8 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       'reminderType': serializer.toJson<String>($AppRestrictionTableTable
           .$converterreminderType
           .toJson(reminderType)),
+      'category': serializer.toJson<String?>(
+          $AppRestrictionTableTable.$convertercategoryn.toJson(category)),
     };
   }
 
@@ -322,7 +352,8 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
           int? periodDurationInMins,
           Value<int?> associatedGroupId = const Value.absent(),
           bool? canAccessInternet,
-          ReminderType? reminderType}) =>
+          ReminderType? reminderType,
+          Value<AppCategory?> category = const Value.absent()}) =>
       AppRestriction(
         appPackage: appPackage ?? this.appPackage,
         timerSec: timerSec ?? this.timerSec,
@@ -335,6 +366,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
             : this.associatedGroupId,
         canAccessInternet: canAccessInternet ?? this.canAccessInternet,
         reminderType: reminderType ?? this.reminderType,
+        category: category.present ? category.value : this.category,
       );
   AppRestriction copyWithCompanion(AppRestrictionTableCompanion data) {
     return AppRestriction(
@@ -361,6 +393,7 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       reminderType: data.reminderType.present
           ? data.reminderType.value
           : this.reminderType,
+      category: data.category.present ? data.category.value : this.category,
     );
   }
 
@@ -375,7 +408,8 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
           ..write('periodDurationInMins: $periodDurationInMins, ')
           ..write('associatedGroupId: $associatedGroupId, ')
           ..write('canAccessInternet: $canAccessInternet, ')
-          ..write('reminderType: $reminderType')
+          ..write('reminderType: $reminderType, ')
+          ..write('category: $category')
           ..write(')'))
         .toString();
   }
@@ -390,7 +424,8 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
       periodDurationInMins,
       associatedGroupId,
       canAccessInternet,
-      reminderType);
+      reminderType,
+      category);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -403,7 +438,8 @@ class AppRestriction extends DataClass implements Insertable<AppRestriction> {
           other.periodDurationInMins == this.periodDurationInMins &&
           other.associatedGroupId == this.associatedGroupId &&
           other.canAccessInternet == this.canAccessInternet &&
-          other.reminderType == this.reminderType);
+          other.reminderType == this.reminderType &&
+          other.category == this.category);
 }
 
 class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
@@ -416,6 +452,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
   final Value<int?> associatedGroupId;
   final Value<bool> canAccessInternet;
   final Value<ReminderType> reminderType;
+  final Value<AppCategory?> category;
   final Value<int> rowid;
   const AppRestrictionTableCompanion({
     this.appPackage = const Value.absent(),
@@ -427,6 +464,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
     this.associatedGroupId = const Value.absent(),
     this.canAccessInternet = const Value.absent(),
     this.reminderType = const Value.absent(),
+    this.category = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppRestrictionTableCompanion.insert({
@@ -439,6 +477,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
     this.associatedGroupId = const Value.absent(),
     this.canAccessInternet = const Value.absent(),
     this.reminderType = const Value.absent(),
+    this.category = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : appPackage = Value(appPackage);
   static Insertable<AppRestriction> custom({
@@ -451,6 +490,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
     Expression<int>? associatedGroupId,
     Expression<bool>? canAccessInternet,
     Expression<String>? reminderType,
+    Expression<String>? category,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -464,6 +504,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
       if (associatedGroupId != null) 'associated_group_id': associatedGroupId,
       if (canAccessInternet != null) 'can_access_internet': canAccessInternet,
       if (reminderType != null) 'reminder_type': reminderType,
+      if (category != null) 'category': category,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -478,6 +519,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
       Value<int?>? associatedGroupId,
       Value<bool>? canAccessInternet,
       Value<ReminderType>? reminderType,
+      Value<AppCategory?>? category,
       Value<int>? rowid}) {
     return AppRestrictionTableCompanion(
       appPackage: appPackage ?? this.appPackage,
@@ -489,6 +531,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
       associatedGroupId: associatedGroupId ?? this.associatedGroupId,
       canAccessInternet: canAccessInternet ?? this.canAccessInternet,
       reminderType: reminderType ?? this.reminderType,
+      category: category ?? this.category,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -530,6 +573,10 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
           .$converterreminderType
           .toSql(reminderType.value));
     }
+    if (category.present) {
+      map['category'] = Variable<String>(
+          $AppRestrictionTableTable.$convertercategoryn.toSql(category.value));
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -548,6 +595,7 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
           ..write('associatedGroupId: $associatedGroupId, ')
           ..write('canAccessInternet: $canAccessInternet, ')
           ..write('reminderType: $reminderType, ')
+          ..write('category: $category, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1411,9 +1459,23 @@ class $FocusModeTableTable extends FocusModeTable
           type: DriftSqlType.dateTime,
           requiredDuringInsert: false,
           defaultValue: Constant(DateTime(0)));
+  static const VerificationMeta _dailyFocusGoalSecsMeta =
+      const VerificationMeta('dailyFocusGoalSecs');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, sessionType, longestStreak, currentStreak, lastTimeStreakUpdated];
+  late final GeneratedColumn<int> dailyFocusGoalSecs = GeneratedColumn<int>(
+      'daily_focus_goal_secs', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(AppConstants.defaultDailyFocusGoalSecs));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        sessionType,
+        longestStreak,
+        currentStreak,
+        lastTimeStreakUpdated,
+        dailyFocusGoalSecs
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1445,6 +1507,12 @@ class $FocusModeTableTable extends FocusModeTable
           lastTimeStreakUpdated.isAcceptableOrUnknown(
               data['last_time_streak_updated']!, _lastTimeStreakUpdatedMeta));
     }
+    if (data.containsKey('daily_focus_goal_secs')) {
+      context.handle(
+          _dailyFocusGoalSecsMeta,
+          dailyFocusGoalSecs.isAcceptableOrUnknown(
+              data['daily_focus_goal_secs']!, _dailyFocusGoalSecsMeta));
+    }
     return context;
   }
 
@@ -1466,6 +1534,8 @@ class $FocusModeTableTable extends FocusModeTable
       lastTimeStreakUpdated: attachedDatabase.typeMapping.read(
           DriftSqlType.dateTime,
           data['${effectivePrefix}last_time_streak_updated'])!,
+      dailyFocusGoalSecs: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}daily_focus_goal_secs'])!,
     );
   }
 
@@ -1493,12 +1563,16 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
 
   /// The [DateTime] when the streak was updated last time
   final DateTime lastTimeStreakUpdated;
+
+  /// Daily focus goal duration in SECONDS (default 8 hours)
+  final int dailyFocusGoalSecs;
   const FocusMode(
       {required this.id,
       required this.sessionType,
       required this.longestStreak,
       required this.currentStreak,
-      required this.lastTimeStreakUpdated});
+      required this.lastTimeStreakUpdated,
+      required this.dailyFocusGoalSecs});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1510,6 +1584,7 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
     map['longest_streak'] = Variable<int>(longestStreak);
     map['current_streak'] = Variable<int>(currentStreak);
     map['last_time_streak_updated'] = Variable<DateTime>(lastTimeStreakUpdated);
+    map['daily_focus_goal_secs'] = Variable<int>(dailyFocusGoalSecs);
     return map;
   }
 
@@ -1520,6 +1595,7 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
       longestStreak: Value(longestStreak),
       currentStreak: Value(currentStreak),
       lastTimeStreakUpdated: Value(lastTimeStreakUpdated),
+      dailyFocusGoalSecs: Value(dailyFocusGoalSecs),
     );
   }
 
@@ -1534,6 +1610,7 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
       currentStreak: serializer.fromJson<int>(json['currentStreak']),
       lastTimeStreakUpdated:
           serializer.fromJson<DateTime>(json['lastTimeStreakUpdated']),
+      dailyFocusGoalSecs: serializer.fromJson<int>(json['dailyFocusGoalSecs']),
     );
   }
   @override
@@ -1547,6 +1624,7 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
       'currentStreak': serializer.toJson<int>(currentStreak),
       'lastTimeStreakUpdated':
           serializer.toJson<DateTime>(lastTimeStreakUpdated),
+      'dailyFocusGoalSecs': serializer.toJson<int>(dailyFocusGoalSecs),
     };
   }
 
@@ -1555,7 +1633,8 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
           SessionType? sessionType,
           int? longestStreak,
           int? currentStreak,
-          DateTime? lastTimeStreakUpdated}) =>
+          DateTime? lastTimeStreakUpdated,
+          int? dailyFocusGoalSecs}) =>
       FocusMode(
         id: id ?? this.id,
         sessionType: sessionType ?? this.sessionType,
@@ -1563,6 +1642,7 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
         currentStreak: currentStreak ?? this.currentStreak,
         lastTimeStreakUpdated:
             lastTimeStreakUpdated ?? this.lastTimeStreakUpdated,
+        dailyFocusGoalSecs: dailyFocusGoalSecs ?? this.dailyFocusGoalSecs,
       );
   FocusMode copyWithCompanion(FocusModeTableCompanion data) {
     return FocusMode(
@@ -1578,6 +1658,9 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
       lastTimeStreakUpdated: data.lastTimeStreakUpdated.present
           ? data.lastTimeStreakUpdated.value
           : this.lastTimeStreakUpdated,
+      dailyFocusGoalSecs: data.dailyFocusGoalSecs.present
+          ? data.dailyFocusGoalSecs.value
+          : this.dailyFocusGoalSecs,
     );
   }
 
@@ -1588,14 +1671,15 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
           ..write('sessionType: $sessionType, ')
           ..write('longestStreak: $longestStreak, ')
           ..write('currentStreak: $currentStreak, ')
-          ..write('lastTimeStreakUpdated: $lastTimeStreakUpdated')
+          ..write('lastTimeStreakUpdated: $lastTimeStreakUpdated, ')
+          ..write('dailyFocusGoalSecs: $dailyFocusGoalSecs')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, sessionType, longestStreak, currentStreak, lastTimeStreakUpdated);
+  int get hashCode => Object.hash(id, sessionType, longestStreak, currentStreak,
+      lastTimeStreakUpdated, dailyFocusGoalSecs);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1604,7 +1688,8 @@ class FocusMode extends DataClass implements Insertable<FocusMode> {
           other.sessionType == this.sessionType &&
           other.longestStreak == this.longestStreak &&
           other.currentStreak == this.currentStreak &&
-          other.lastTimeStreakUpdated == this.lastTimeStreakUpdated);
+          other.lastTimeStreakUpdated == this.lastTimeStreakUpdated &&
+          other.dailyFocusGoalSecs == this.dailyFocusGoalSecs);
 }
 
 class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
@@ -1613,12 +1698,14 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
   final Value<int> longestStreak;
   final Value<int> currentStreak;
   final Value<DateTime> lastTimeStreakUpdated;
+  final Value<int> dailyFocusGoalSecs;
   const FocusModeTableCompanion({
     this.id = const Value.absent(),
     this.sessionType = const Value.absent(),
     this.longestStreak = const Value.absent(),
     this.currentStreak = const Value.absent(),
     this.lastTimeStreakUpdated = const Value.absent(),
+    this.dailyFocusGoalSecs = const Value.absent(),
   });
   FocusModeTableCompanion.insert({
     this.id = const Value.absent(),
@@ -1626,6 +1713,7 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
     this.longestStreak = const Value.absent(),
     this.currentStreak = const Value.absent(),
     this.lastTimeStreakUpdated = const Value.absent(),
+    this.dailyFocusGoalSecs = const Value.absent(),
   });
   static Insertable<FocusMode> custom({
     Expression<int>? id,
@@ -1633,6 +1721,7 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
     Expression<int>? longestStreak,
     Expression<int>? currentStreak,
     Expression<DateTime>? lastTimeStreakUpdated,
+    Expression<int>? dailyFocusGoalSecs,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1641,6 +1730,8 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
       if (currentStreak != null) 'current_streak': currentStreak,
       if (lastTimeStreakUpdated != null)
         'last_time_streak_updated': lastTimeStreakUpdated,
+      if (dailyFocusGoalSecs != null)
+        'daily_focus_goal_secs': dailyFocusGoalSecs,
     });
   }
 
@@ -1649,7 +1740,8 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
       Value<SessionType>? sessionType,
       Value<int>? longestStreak,
       Value<int>? currentStreak,
-      Value<DateTime>? lastTimeStreakUpdated}) {
+      Value<DateTime>? lastTimeStreakUpdated,
+      Value<int>? dailyFocusGoalSecs}) {
     return FocusModeTableCompanion(
       id: id ?? this.id,
       sessionType: sessionType ?? this.sessionType,
@@ -1657,6 +1749,7 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
       currentStreak: currentStreak ?? this.currentStreak,
       lastTimeStreakUpdated:
           lastTimeStreakUpdated ?? this.lastTimeStreakUpdated,
+      dailyFocusGoalSecs: dailyFocusGoalSecs ?? this.dailyFocusGoalSecs,
     );
   }
 
@@ -1680,6 +1773,9 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
       map['last_time_streak_updated'] =
           Variable<DateTime>(lastTimeStreakUpdated.value);
     }
+    if (dailyFocusGoalSecs.present) {
+      map['daily_focus_goal_secs'] = Variable<int>(dailyFocusGoalSecs.value);
+    }
     return map;
   }
 
@@ -1690,7 +1786,8 @@ class FocusModeTableCompanion extends UpdateCompanion<FocusMode> {
           ..write('sessionType: $sessionType, ')
           ..write('longestStreak: $longestStreak, ')
           ..write('currentStreak: $currentStreak, ')
-          ..write('lastTimeStreakUpdated: $lastTimeStreakUpdated')
+          ..write('lastTimeStreakUpdated: $lastTimeStreakUpdated, ')
+          ..write('dailyFocusGoalSecs: $dailyFocusGoalSecs')
           ..write(')'))
         .toString();
   }
@@ -2478,7 +2575,7 @@ class $MindfulSettingsTableTable extends MindfulSettingsTable
               'default_home_tab', aliasedName, false,
               type: DriftSqlType.int,
               requiredDuringInsert: false,
-              defaultValue: Constant(DefaultHomeTab.dashboard.index))
+              defaultValue: Constant(DefaultHomeTab.focus.index))
           .withConverter<DefaultHomeTab>(
               $MindfulSettingsTableTable.$converterdefaultHomeTab);
   static const VerificationMeta _usageHistoryWeeksMeta =
@@ -6047,6 +6144,7 @@ typedef $$AppRestrictionTableTableCreateCompanionBuilder
   Value<int?> associatedGroupId,
   Value<bool> canAccessInternet,
   Value<ReminderType> reminderType,
+  Value<AppCategory?> category,
   Value<int> rowid,
 });
 typedef $$AppRestrictionTableTableUpdateCompanionBuilder
@@ -6060,6 +6158,7 @@ typedef $$AppRestrictionTableTableUpdateCompanionBuilder
   Value<int?> associatedGroupId,
   Value<bool> canAccessInternet,
   Value<ReminderType> reminderType,
+  Value<AppCategory?> category,
   Value<int> rowid,
 });
 
@@ -6107,6 +6206,11 @@ class $$AppRestrictionTableTableFilterComposer
       get reminderType => $composableBuilder(
           column: $table.reminderType,
           builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<AppCategory?, AppCategory, String>
+      get category => $composableBuilder(
+          column: $table.category,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 }
 
 class $$AppRestrictionTableTableOrderingComposer
@@ -6150,6 +6254,9 @@ class $$AppRestrictionTableTableOrderingComposer
   ColumnOrderings<String> get reminderType => $composableBuilder(
       column: $table.reminderType,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnOrderings(column));
 }
 
 class $$AppRestrictionTableTableAnnotationComposer
@@ -6190,6 +6297,9 @@ class $$AppRestrictionTableTableAnnotationComposer
   GeneratedColumnWithTypeConverter<ReminderType, String> get reminderType =>
       $composableBuilder(
           column: $table.reminderType, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AppCategory?, String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
 }
 
 class $$AppRestrictionTableTableTableManager extends RootTableManager<
@@ -6230,6 +6340,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
             Value<int?> associatedGroupId = const Value.absent(),
             Value<bool> canAccessInternet = const Value.absent(),
             Value<ReminderType> reminderType = const Value.absent(),
+            Value<AppCategory?> category = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AppRestrictionTableCompanion(
@@ -6242,6 +6353,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
             associatedGroupId: associatedGroupId,
             canAccessInternet: canAccessInternet,
             reminderType: reminderType,
+            category: category,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -6254,6 +6366,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
             Value<int?> associatedGroupId = const Value.absent(),
             Value<bool> canAccessInternet = const Value.absent(),
             Value<ReminderType> reminderType = const Value.absent(),
+            Value<AppCategory?> category = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AppRestrictionTableCompanion.insert(
@@ -6266,6 +6379,7 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
             associatedGroupId: associatedGroupId,
             canAccessInternet: canAccessInternet,
             reminderType: reminderType,
+            category: category,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -6697,6 +6811,7 @@ typedef $$FocusModeTableTableCreateCompanionBuilder = FocusModeTableCompanion
   Value<int> longestStreak,
   Value<int> currentStreak,
   Value<DateTime> lastTimeStreakUpdated,
+  Value<int> dailyFocusGoalSecs,
 });
 typedef $$FocusModeTableTableUpdateCompanionBuilder = FocusModeTableCompanion
     Function({
@@ -6705,6 +6820,7 @@ typedef $$FocusModeTableTableUpdateCompanionBuilder = FocusModeTableCompanion
   Value<int> longestStreak,
   Value<int> currentStreak,
   Value<DateTime> lastTimeStreakUpdated,
+  Value<int> dailyFocusGoalSecs,
 });
 
 class $$FocusModeTableTableFilterComposer
@@ -6732,6 +6848,10 @@ class $$FocusModeTableTableFilterComposer
 
   ColumnFilters<DateTime> get lastTimeStreakUpdated => $composableBuilder(
       column: $table.lastTimeStreakUpdated,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get dailyFocusGoalSecs => $composableBuilder(
+      column: $table.dailyFocusGoalSecs,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -6761,6 +6881,10 @@ class $$FocusModeTableTableOrderingComposer
   ColumnOrderings<DateTime> get lastTimeStreakUpdated => $composableBuilder(
       column: $table.lastTimeStreakUpdated,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get dailyFocusGoalSecs => $composableBuilder(
+      column: $table.dailyFocusGoalSecs,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$FocusModeTableTableAnnotationComposer
@@ -6787,6 +6911,9 @@ class $$FocusModeTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get lastTimeStreakUpdated => $composableBuilder(
       column: $table.lastTimeStreakUpdated, builder: (column) => column);
+
+  GeneratedColumn<int> get dailyFocusGoalSecs => $composableBuilder(
+      column: $table.dailyFocusGoalSecs, builder: (column) => column);
 }
 
 class $$FocusModeTableTableTableManager extends RootTableManager<
@@ -6818,6 +6945,7 @@ class $$FocusModeTableTableTableManager extends RootTableManager<
             Value<int> longestStreak = const Value.absent(),
             Value<int> currentStreak = const Value.absent(),
             Value<DateTime> lastTimeStreakUpdated = const Value.absent(),
+            Value<int> dailyFocusGoalSecs = const Value.absent(),
           }) =>
               FocusModeTableCompanion(
             id: id,
@@ -6825,6 +6953,7 @@ class $$FocusModeTableTableTableManager extends RootTableManager<
             longestStreak: longestStreak,
             currentStreak: currentStreak,
             lastTimeStreakUpdated: lastTimeStreakUpdated,
+            dailyFocusGoalSecs: dailyFocusGoalSecs,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -6832,6 +6961,7 @@ class $$FocusModeTableTableTableManager extends RootTableManager<
             Value<int> longestStreak = const Value.absent(),
             Value<int> currentStreak = const Value.absent(),
             Value<DateTime> lastTimeStreakUpdated = const Value.absent(),
+            Value<int> dailyFocusGoalSecs = const Value.absent(),
           }) =>
               FocusModeTableCompanion.insert(
             id: id,
@@ -6839,6 +6969,7 @@ class $$FocusModeTableTableTableManager extends RootTableManager<
             longestStreak: longestStreak,
             currentStreak: currentStreak,
             lastTimeStreakUpdated: lastTimeStreakUpdated,
+            dailyFocusGoalSecs: dailyFocusGoalSecs,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
