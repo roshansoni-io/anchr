@@ -113,4 +113,10 @@ class HeroTags {
   /// Tag used to identify the notification schedule timer tile based on the schedule ID.
   static String notificationScheduleTimerTileTag(int scheduleId) =>
       "notifications.notificationScheduleTimer.$scheduleId";
+
+  /// Tag used to identify the create schedule FAB.
+  static const createScheduleFABTag = "schedule.createScheduleFAB";
+
+  /// Tag used to identify the schedule title tile.
+  static const scheduleTitleTileTag = "schedule.titleTile";
 }

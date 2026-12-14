@@ -18,9 +18,8 @@ import 'package:mindful/core/utils/provider_utils.dart';
 import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
-import 'package:mindful/providers/focus/focus_mode_provider.dart';
+import 'package:mindful/providers/apps/distracting_apps_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
-import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
 
 /// Provides aggregated weekly device usage optionally filtered by [AppCategory].
@@ -34,13 +33,7 @@ final weeklyCategoryUsageProvider = FutureProvider.family<
 
     final appsMap = ref.watch(appsInfoProvider).value ?? {};
     final restrictions = ref.watch(appsRestrictionsProvider);
-    final focusDistracting = ref.watch(
-      focusModeProvider.select((v) => v.focusProfile.distractingApps),
-    );
-    final bedtimeDistracting = ref.watch(
-      bedtimeScheduleProvider.select((v) => v.distractingApps),
-    );
-    final distractingApps = {...focusDistracting, ...bedtimeDistracting};
+    final distractingApps = ref.watch(distractingAppsProvider);
     final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
     final todaysUsage = ref.watch(todaysAppsUsageProvider).value ?? {};
 

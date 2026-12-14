@@ -143,8 +143,9 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
       _postFrameCallback(activeSession.value != null);
     }
 
-    final enforceSession = ref
-        .watch(focusModeProvider.select((v) => v.focusProfile.enforceSession));
+    final enforceSession = ref.watch(
+      focusModeProvider.select((v) => v.effectiveEnforceSession),
+    );
 
     return Skeletonizer.zone(
       enabled: !activeSession.hasValue,
@@ -247,7 +248,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
         ),
         2.vBox,
         AppBarTitle(
-          titleText: sessionTypeLabels(context)[session?.type] ??
+          titleText: ref.watch(
+                focusModeProvider.select((v) => v.activeScheduleTitle),
+              ) ??
+              sessionTypeLabels(context)[session?.type] ??
               context.locale.active_session_tab_title,
         )
       ],

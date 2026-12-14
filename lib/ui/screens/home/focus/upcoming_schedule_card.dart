@@ -16,16 +16,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
-import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
-import 'package:mindful/providers/restrictions/bedtime_provider.dart';
+import 'package:mindful/core/utils/schedule_utils.dart';
+import 'package:mindful/providers/focus/focus_schedules_provider.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/controllers/tab_controller_provider.dart';
 
-/// Card on the Focus home tab summarizing the next upcoming bedtime/schedule
-/// window or showing a clean empty state. Tapping opens the Schedule tab.
+/// Card on the Focus home tab summarizing the currently running or next
+/// upcoming focus schedule, or showing a clean empty state.
 class UpcomingScheduleCard extends ConsumerStatefulWidget {
   const UpcomingScheduleCard({super.key});
 
@@ -61,67 +61,15 @@ class _UpcomingScheduleCardState extends ConsumerState<UpcomingScheduleCard>
     super.dispose();
   }
 
-  bool _isCurrentlyActive(BedtimeSchedule schedule, DateTime now) {
-    final nowMins = now.hour * 60 + now.minute;
-    final startMins = schedule.scheduleStartTime.toMinutes;
-    final endMins = schedule.scheduleEndTime.toMinutes;
-    final todayIdx = now.weekday % 7;
-
-    if (endMins > startMins) {
-      return schedule.scheduleDays[todayIdx] &&
-          nowMins >= startMins &&
-          nowMins < endMins;
-    }
-
-    if (nowMins >= startMins) {
-      return schedule.scheduleDays[todayIdx];
-    }
-
-    if (nowMins < endMins) {
-      final yesterdayIdx = now.addCalendarDays(-1).weekday % 7;
-      return schedule.scheduleDays[yesterdayIdx];
-    }
-
-    return false;
-  }
-
-  Duration? _timeUntilNextStart(BedtimeSchedule schedule, DateTime now) {
-    if (!schedule.isScheduleOn || !schedule.scheduleDays.contains(true)) {
-      return null;
-    }
-
-    if (_isCurrentlyActive(schedule, now)) {
-      return Duration.zero;
-    }
-
-    final start = schedule.scheduleStartTime;
-    for (var dayOffset = 0; dayOffset <= 7; dayOffset++) {
-      final candidateDay = now.addCalendarDays(dayOffset);
-      final dayIndex = candidateDay.weekday % 7;
-      if (!schedule.scheduleDays[dayIndex]) continue;
-
-      final candidateStart = DateTime(
-        candidateDay.year,
-        candidateDay.month,
-        candidateDay.day,
-        start.hour,
-        start.minute,
-      );
-
-      if (candidateStart.isAfter(now)) {
-        return candidateStart.difference(now);
-      }
-    }
-
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final schedule = ref.watch(bedtimeScheduleProvider);
-    final untilStart = _timeUntilNextStart(schedule, DateTime.now());
-    final hasUpcoming = untilStart != null;
+    final schedules =
+        ref.watch(focusSchedulesProvider).valueOrNull ?? const <FocusSchedule>[];
+    final nextEntry = findActiveOrNextSchedule(schedules, DateTime.now());
+    final hasUpcoming = nextEntry != null;
+    final schedule = nextEntry?.$1;
+    final untilStart = nextEntry?.$2;
     final isActiveNow = untilStart == Duration.zero;
 
     return RoundedContainer(
@@ -155,16 +103,17 @@ class _UpcomingScheduleCardState extends ConsumerState<UpcomingScheduleCard>
             ],
           ),
           12.vBox,
-          if (!hasUpcoming) ...[
+          if (!hasUpcoming || schedule == null || untilStart == null) ...[
             StyledText(
               context.locale.no_upcoming_schedule_title,
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
-            2.vBox,
+            4.vBox,
             StyledText(
               context.locale.no_upcoming_schedule_subtitle,
-              fontSize: 13,
+              fontSize: 14,
+              height: 1.35,
               isSubtitle: true,
             ),
           ] else
@@ -175,14 +124,16 @@ class _UpcomingScheduleCardState extends ConsumerState<UpcomingScheduleCard>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       StyledText(
-                        context.locale.bedtime_tab_title,
-                        fontSize: 15,
+                        schedule.title,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      2.vBox,
+                      3.vBox,
                       StyledText(
-                        '${schedule.scheduleStartTime.format(context)} – ${schedule.scheduleEndTime.format(context)}',
-                        fontSize: 13,
+                        '${schedule.startTime.format(context)} – ${schedule.endTime.format(context)}',
+                        fontSize: 14,
                         isSubtitle: true,
                       ),
                     ],
@@ -205,7 +156,7 @@ class _UpcomingScheduleCardState extends ConsumerState<UpcomingScheduleCard>
                         ? context.locale.active_now_label
                         : context.locale
                             .starts_in_label(untilStart.toTimeShort(context)),
-                    fontSize: 12,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: isActiveNow
                         ? colorScheme.onPrimaryContainer

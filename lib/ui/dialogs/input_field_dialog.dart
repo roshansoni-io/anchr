@@ -98,6 +98,31 @@ Future<String?> showGroupNameInputDialog({
   );
 }
 
+/// Animates the hero widget to an alert dialog with input field for schedule title.
+Future<String?> showScheduleTitleInputDialog({
+  required BuildContext context,
+  required Object heroTag,
+  required String initialText,
+}) async {
+  return await Navigator.of(context).push<String>(
+    HeroPageRoute(
+      builder: (context) => _InputFieldDialog(
+        heroTag: heroTag,
+        initialText: initialText,
+        keyboardType: TextInputType.text,
+        dialogIcon: FluentIcons.calendar_20_filled,
+        fieldIcon: FluentIcons.calendar_20_regular,
+        title: context.locale.schedule_title_tile_title,
+        fieldLabel: context.locale.schedule_title_tile_title,
+        hintText: "Morning Focus, Deep Work, Study, etc",
+        helperText: context.locale.schedule_title_dialog_info,
+        negativeBtnLabel: context.locale.dialog_button_cancel,
+        positiveBtnLabel: context.locale.dialog_button_set,
+      ),
+    ),
+  );
+}
+
 /// Animates the hero widget to a alert dialog with input field to notification schedule name
 ///
 /// Returns the entered text

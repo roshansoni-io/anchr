@@ -3,6 +3,7 @@ import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/enums/recap_type.dart';
 import 'package:mindful/core/enums/reminder_type.dart';
+import 'package:mindful/core/enums/schedule_alarm_mode.dart';
 import 'package:mindful/core/enums/session_type.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/models/notification_schedule.dart';
@@ -40,7 +41,7 @@ const defaultParentalControlsModel = ParentalControls(
   includeGroupsTimer: false,
   includeGroupsActivePeriod: false,
   includeShortsTimer: false,
-  includeBedtimeSchedule: false,
+  includeFocusSchedules: false,
 );
 
 const defaultWellbeingModel = Wellbeing(
@@ -52,14 +53,20 @@ const defaultWellbeingModel = Wellbeing(
   nsfwWebsites: [],
 );
 
-const defaultBedtimeScheduleModel = BedtimeSchedule(
+const defaultFocusScheduleModel = FocusSchedule(
   id: 0,
-  scheduleStartTime: TimeOfDayAdapter.zero(),
-  scheduleEndTime: TimeOfDayAdapter.zero(),
-  scheduleDurationInMins: 0,
-  scheduleDays: [true, true, true, true, true, false, false],
-  isScheduleOn: false,
+  title: "Focus Schedule",
+  sessionType: SessionType.work,
+  startTime: TimeOfDayAdapter.fromMinutes(360),
+  endTime: TimeOfDayAdapter.fromMinutes(480),
+  durationInMins: 120,
+  days: [true, true, true, true, true, true, true],
+  isEnabled: true,
   shouldStartDnd: false,
+  enforceSession: false,
+  alarmMode: ScheduleAlarmMode.notification,
+  reminderMinsBefore: 15,
+  syncFocusApps: true,
   distractingApps: [],
 );
 

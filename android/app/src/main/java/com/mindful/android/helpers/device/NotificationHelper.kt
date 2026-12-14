@@ -41,7 +41,8 @@ object NotificationHelper {
     // Notification channel IDs
     const val CRITICAL_CHANNEL_ID: String = "mindful.notification.channel.CRITICAL"
     const val FOCUS_CHANNEL_ID: String = "mindful.notification.channel.FOCUS"
-    const val BEDTIME_CHANNEL_ID: String = "mindful.notification.channel.BEDTIME"
+    const val SCHEDULE_CHANNEL_ID: String = "mindful.notification.channel.SCHEDULE"
+    const val SCHEDULE_ALARM_CHANNEL_ID: String = "mindful.notification.channel.SCHEDULE_ALARM"
     const val NOTIFICATION_BATCHING_CHANNEL_ID: String =
         "mindful.notification.channel.NOTIFICATION_BATCHING"
     private const val SERVICE_CHANNEL_ID: String =
@@ -75,13 +76,23 @@ object NotificationHelper {
                     "These notifications include updates regarding focus sessions to help you stay on track."
             }
 
-            val bedtimeChannel = NotificationChannel(
-                BEDTIME_CHANNEL_ID,
-                "Bedtime Routine",
+            val scheduleChannel = NotificationChannel(
+                SCHEDULE_CHANNEL_ID,
+                "Focus Schedules",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description =
-                    "These notifications include updates regarding bedtime routine to help you get a peaceful sleep."
+                    "These notifications include reminders and updates when your focus schedules start or end."
+            }
+
+            val scheduleAlarmChannel = NotificationChannel(
+                SCHEDULE_ALARM_CHANNEL_ID,
+                "Schedule Alarms",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                enableVibration(true)
+                description =
+                    "High-priority alerts and alarms when a focus schedule starts or ends."
             }
 
             val notificationBatchingChannel = NotificationChannel(
@@ -120,7 +131,8 @@ object NotificationHelper {
                 listOf(
                     criticalChannel,
                     focusChannel,
-                    bedtimeChannel,
+                    scheduleChannel,
+                    scheduleAlarmChannel,
                     notificationBatchingChannel,
                     serviceChannel,
                     usageRemindersChannel
@@ -241,7 +253,6 @@ object NotificationHelper {
     ) {
         val feature = when (currentLock) {
             DndWakeLock.FOCUS_MODE -> context.getString(R.string.app_paused_restriction_focus_mode)
-            DndWakeLock.BEDTIME_MODE -> context.getString(R.string.app_paused_restriction_bedtime_mode)
             else -> ""
         }
 

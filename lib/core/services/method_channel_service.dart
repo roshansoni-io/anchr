@@ -231,13 +231,38 @@ class MethodChannelService {
         ),
       );
 
-  /// Updates the bedtime schedule.
-  ///
-  /// This method takes a [BedtimeSchedule] object and sends it to the native side
-  Future<bool> updateBedtimeSchedule(BedtimeSchedule bedtimeSettings) async =>
+  /// Syncs all focus schedules (with resolved distracting app packages) to native alarms.
+  Future<bool> updateFocusSchedules(
+    List<Map<String, dynamic>> schedulesPayload,
+  ) async =>
       await _methodChannel.invokeMethod(
-        'updateBedtimeSchedule',
-        jsonEncode(bedtimeSettings),
+        'updateFocusSchedules',
+        jsonEncode(schedulesPayload),
+      );
+
+  /// Reads pending/completed scheduled focus session events from native storage.
+  Future<Map<String, dynamic>> consumeScheduledFocusSessionEvents() async {
+    try {
+      final raw = await _methodChannel.invokeMethod<String>(
+        'consumeScheduledFocusSessionEvents',
+      );
+      if (raw == null || raw.isEmpty) return const {};
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (e) {
+      debugPrint(
+        "MethodChannelService.consumeScheduledFocusSessionEvents() Error: $e",
+      );
+      return const {};
+    }
+  }
+
+  /// Stores or clears active scheduled focus session metadata on native side.
+  Future<void> setActiveScheduledFocusSession(
+    Map<String, dynamic>? payload,
+  ) async =>
+      await _methodChannel.invokeMethod(
+        'setActiveScheduledFocusSession',
+        payload == null ? null : jsonEncode(payload),
       );
 
   /// Uses an emergency pass and pause the tracking service.

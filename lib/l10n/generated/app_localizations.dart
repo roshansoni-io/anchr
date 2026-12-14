@@ -243,7 +243,7 @@ abstract class AppLocalizations {
   /// No description provided for @permission_alarms_info.
   ///
   /// In en, this message translates to:
-  /// **'Please grant permission for setting alarms and reminders. This will allow anchr to start your bedtime schedule on time and reset app timers daily at midnight and help you stay on track.'**
+  /// **'Please grant permission for setting alarms and reminders. This will allow anchr to start your focus schedules on time and reset app timers daily at midnight and help you stay on track.'**
   String get permission_alarms_info;
 
   /// No description provided for @permission_alarms_device_tile_label.
@@ -321,7 +321,7 @@ abstract class AppLocalizations {
   /// No description provided for @permission_dnd_info.
   ///
   /// In en, this message translates to:
-  /// **'Please grant Do Not Disturb access. This will allow anchr to start and stop Do Not Disturb mode during the bedtime schedule.'**
+  /// **'Please grant Do Not Disturb access. This will allow anchr to start and stop Do Not Disturb mode during focus sessions and schedules.'**
   String get permission_dnd_info;
 
   /// No description provided for @permission_dnd_tile_title.
@@ -702,12 +702,6 @@ abstract class AppLocalizations {
   /// **'Need deep focus? Turn on Focus Mode to block apps and notifications during tasks.'**
   String get focus_mode_tip;
 
-  /// No description provided for @bedtime_reminder_tip.
-  ///
-  /// In en, this message translates to:
-  /// **'Want to improve your sleep? Set a Bedtime Reminder to wind down nightly.'**
-  String get bedtime_reminder_tip;
-
   /// No description provided for @custom_blocking_tip.
   ///
   /// In en, this message translates to:
@@ -843,7 +837,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_page_two_info.
   ///
   /// In en, this message translates to:
-  /// **'Set usage limits, automatically pause apps, and create healthier digital habits. Use Bedtime Mode to unwind and enjoy a distraction-free night.'**
+  /// **'Set usage limits, automatically pause apps, and create healthier digital habits. Use Focus Schedules to stay distraction-free automatically.'**
   String get onboarding_page_two_info;
 
   /// No description provided for @onboarding_page_three_title.
@@ -1224,41 +1218,233 @@ abstract class AppLocalizations {
   /// **'Schedule name'**
   String get new_schedule_dialog_field_label;
 
-  /// No description provided for @bedtime_tab_title.
+  /// No description provided for @create_schedule_fab_button.
   ///
   /// In en, this message translates to:
-  /// **'Bedtime'**
-  String get bedtime_tab_title;
+  /// **'Create schedule'**
+  String get create_schedule_fab_button;
 
-  /// No description provided for @bedtime_tab_info.
+  /// No description provided for @schedule_tab_info.
   ///
   /// In en, this message translates to:
-  /// **'Set your bedtime schedule by selecting a time period and days of the week. Choose distracting apps to block and enable Do Not Disturb (DND) mode for a peaceful night.'**
-  String get bedtime_tab_info;
+  /// **'Schedules automatically turn Focus Mode on during your chosen hours. Tap + on a suggestion below or create your own schedule.'**
+  String get schedule_tab_info;
 
-  /// No description provided for @schedule_tile_title.
+  /// No description provided for @your_schedules_heading.
   ///
   /// In en, this message translates to:
-  /// **'Schedule'**
-  String get schedule_tile_title;
+  /// **'Your schedules'**
+  String get your_schedules_heading;
 
-  /// No description provided for @schedule_tile_subtitle.
+  /// No description provided for @suggested_schedules_heading.
   ///
   /// In en, this message translates to:
-  /// **'Enable or disable daily schedule.'**
-  String get schedule_tile_subtitle;
+  /// **'Suggested schedules'**
+  String get suggested_schedules_heading;
 
-  /// No description provided for @bedtime_no_days_selected_snack_alert.
+  /// No description provided for @schedules_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedules yet'**
+  String get schedules_empty_title;
+
+  /// No description provided for @schedules_empty_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + on any suggested schedule below or use \'Create schedule\' to run Focus Mode automatically.'**
+  String get schedules_empty_subtitle;
+
+  /// No description provided for @schedule_added_snack_alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Added \'{title}\' schedule.'**
+  String schedule_added_snack_alert(String title);
+
+  /// No description provided for @schedule_apps_count_label.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} apps'**
+  String schedule_apps_count_label(num count);
+
+  /// No description provided for @schedule_overlap_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlaps with \'{title}\'.'**
+  String schedule_overlap_warning(String title);
+
+  /// No description provided for @schedule_dashboard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New schedule'**
+  String get schedule_dashboard_title;
+
+  /// No description provided for @schedule_dashboard_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure when this schedule runs, alarm behavior, DND, and blocked apps. Focus Mode activates automatically during the window.'**
+  String get schedule_dashboard_info;
+
+  /// No description provided for @schedule_details_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule details'**
+  String get schedule_details_heading;
+
+  /// No description provided for @schedule_title_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule title'**
+  String get schedule_title_tile_title;
+
+  /// No description provided for @schedule_title_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a clear name for this schedule (for example Morning Focus or Deep Work).'**
+  String get schedule_title_dialog_info;
+
+  /// No description provided for @schedule_enable_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable schedule'**
+  String get schedule_enable_tile_title;
+
+  /// No description provided for @schedule_enable_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically run Focus Mode during this window.'**
+  String get schedule_enable_tile_subtitle;
+
+  /// No description provided for @schedule_time_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Time & days'**
+  String get schedule_time_heading;
+
+  /// No description provided for @schedule_overnight_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get schedule_overnight_label;
+
+  /// No description provided for @schedule_days_everyday.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get schedule_days_everyday;
+
+  /// No description provided for @schedule_days_weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get schedule_days_weekdays;
+
+  /// No description provided for @schedule_days_weekends.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekends'**
+  String get schedule_days_weekends;
+
+  /// No description provided for @schedule_alarm_and_focus_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm & Focus'**
+  String get schedule_alarm_and_focus_heading;
+
+  /// No description provided for @schedule_alarm_mode_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start & end alarm'**
+  String get schedule_alarm_mode_tile_title;
+
+  /// No description provided for @schedule_alarm_mode_notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get schedule_alarm_mode_notification;
+
+  /// No description provided for @schedule_alarm_mode_chime.
+  ///
+  /// In en, this message translates to:
+  /// **'Chime'**
+  String get schedule_alarm_mode_chime;
+
+  /// No description provided for @schedule_alarm_mode_alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Full alarm'**
+  String get schedule_alarm_mode_alarm;
+
+  /// No description provided for @schedule_reminder_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-start reminder'**
+  String get schedule_reminder_tile_title;
+
+  /// No description provided for @schedule_reminder_off_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get schedule_reminder_off_label;
+
+  /// No description provided for @schedule_reminder_mins_label.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String schedule_reminder_mins_label(num minutes);
+
+  /// No description provided for @schedule_enforce_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevents stopping Focus Mode early while this schedule runs.'**
+  String get schedule_enforce_tile_subtitle;
+
+  /// No description provided for @schedule_blocked_apps_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps to block'**
+  String get schedule_blocked_apps_heading;
+
+  /// No description provided for @schedule_sync_focus_apps_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with Focus Mode apps'**
+  String get schedule_sync_focus_apps_tile_title;
+
+  /// No description provided for @schedule_sync_focus_apps_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically blocks your {count} Focus Mode distracting apps.'**
+  String schedule_sync_focus_apps_tile_subtitle(num count);
+
+  /// No description provided for @schedule_no_days_snack_alert.
   ///
   /// In en, this message translates to:
   /// **'Select at least one day of the week.'**
-  String get bedtime_no_days_selected_snack_alert;
+  String get schedule_no_days_snack_alert;
 
-  /// No description provided for @bedtime_minimum_duration_snack_alert.
+  /// No description provided for @schedule_minimum_duration_snack_alert.
   ///
   /// In en, this message translates to:
-  /// **'The total bedtime duration must be at least 30 minutes.'**
-  String get bedtime_minimum_duration_snack_alert;
+  /// **'Schedule duration must be at least 5 minutes.'**
+  String get schedule_minimum_duration_snack_alert;
+
+  /// No description provided for @delete_schedule_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete schedule'**
+  String get delete_schedule_dialog_title;
+
+  /// No description provided for @delete_schedule_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \'{title}\'?'**
+  String delete_schedule_dialog_info(String title);
+
+  /// No description provided for @delete_schedule_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently remove this schedule and its alarms.'**
+  String get delete_schedule_tile_subtitle;
 
   /// No description provided for @distracting_apps_tile_title.
   ///
@@ -1269,14 +1455,8 @@ abstract class AppLocalizations {
   /// No description provided for @distracting_apps_tile_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Select which apps are distracting you from your bedtime routine.'**
+  /// **'Select which apps are distracting you during your focus time.'**
   String get distracting_apps_tile_subtitle;
-
-  /// No description provided for @bedtime_distracting_apps_modify_snack_alert.
-  ///
-  /// In en, this message translates to:
-  /// **'Modifications to the list of distracting apps is not permitted while the bedtime schedule is active.'**
-  String get bedtime_distracting_apps_modify_snack_alert;
 
   /// No description provided for @parental_controls_tab_title.
   ///
@@ -1380,17 +1560,17 @@ abstract class AppLocalizations {
   /// **'Prevents changes after reaching your daily shorts limit.'**
   String get invincible_mode_include_shorts_timer_tile_subtitle;
 
-  /// No description provided for @invincible_mode_include_bedtime_tile_title.
+  /// No description provided for @invincible_mode_include_schedules_tile_title.
   ///
   /// In en, this message translates to:
-  /// **'Include bedtime'**
-  String get invincible_mode_include_bedtime_tile_title;
+  /// **'Include focus schedules'**
+  String get invincible_mode_include_schedules_tile_title;
 
-  /// No description provided for @invincible_mode_include_bedtime_tile_subtitle.
+  /// No description provided for @invincible_mode_include_schedules_tile_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Prevents changes during the active bedtime schedule.'**
-  String get invincible_mode_include_bedtime_tile_subtitle;
+  /// **'Prevents modifying an active schedule while it is running.'**
+  String get invincible_mode_include_schedules_tile_subtitle;
 
   /// No description provided for @protected_access_tile_title.
   ///
@@ -1755,7 +1935,7 @@ abstract class AppLocalizations {
   /// No description provided for @no_upcoming_schedule_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Set a bedtime or focus schedule in the Schedule tab.'**
+  /// **'Create a schedule in the Schedule tab to auto-start Focus Mode.'**
   String get no_upcoming_schedule_subtitle;
 
   /// No description provided for @starts_in_label.

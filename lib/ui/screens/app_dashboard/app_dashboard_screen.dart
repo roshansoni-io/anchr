@@ -27,10 +27,9 @@ import 'package:mindful/models/app_info.dart';
 import 'package:mindful/models/usage_filter_model.dart';
 import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/providers/apps/app_categories_provider.dart';
-import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
-import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
-import 'package:mindful/providers/focus/focus_mode_provider.dart';
+import 'package:mindful/providers/apps/distracting_apps_provider.dart';
+import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/providers/usage/weekly_app_usage_provider.dart';
 import 'package:mindful/providers/shared_unique_data_provider.dart';
 import 'package:mindful/ui/common/default_dropdown_tile.dart';
@@ -231,19 +230,10 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
                         (v) => v[widget.packageName]?.category,
                       ),
                     );
-                    final focusDistracting = ref.watch(
-                      focusModeProvider
-                          .select((v) => v.focusProfile.distractingApps),
-                    );
-                    final bedtimeDistracting = ref.watch(
-                      bedtimeScheduleProvider.select((v) => v.distractingApps),
-                    );
+                    final distractingApps = ref.watch(distractingAppsProvider);
                     final appCategory = AppCategory.classify(
                       packageName: widget.packageName,
-                      distractingApps: {
-                        ...focusDistracting,
-                        ...bedtimeDistracting,
-                      },
+                      distractingApps: distractingApps,
                       userCategory: userCategory,
                       knownCategory: ref
                           .watch(appCategoriesProvider)

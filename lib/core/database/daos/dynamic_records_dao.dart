@@ -17,10 +17,12 @@ import 'package:mindful/core/database/tables/app_restriction_table.dart';
 import 'package:mindful/core/database/tables/app_usage_table.dart';
 import 'package:mindful/core/database/tables/crash_logs_table.dart';
 import 'package:mindful/core/database/tables/focus_profile_table.dart';
+import 'package:mindful/core/database/tables/focus_schedules_table.dart';
 import 'package:mindful/core/database/tables/focus_sessions_table.dart';
 import 'package:mindful/core/database/tables/notifications_table.dart';
 import 'package:mindful/core/database/tables/restriction_groups_table.dart';
 import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
+import 'package:mindful/core/enums/schedule_alarm_mode.dart';
 import 'package:mindful/core/enums/session_state.dart';
 import 'package:mindful/core/enums/session_type.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
@@ -36,6 +38,7 @@ part 'dynamic_records_dao.g.dart';
     CrashLogsTable,
     FocusSessionsTable,
     FocusProfileTable,
+    FocusSchedulesTable,
     RestrictionGroupsTable,
     AppUsageTable,
     NotificationsTable,
@@ -280,18 +283,82 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
   // ===================================== FOCUS PROFILES =============================================================
   // ==================================================================================================================
 
+  /// Fetch saved [FocusProfile] from database if present, otherwise null.
+  Future<FocusProfile?> fetchSavedFocusProfileBySessionType(
+    SessionType sessionType,
+  ) async =>
+      (select(focusProfileTable)
+            ..where((e) => e.sessionType.equalsValue(sessionType)))
+          .getSingleOrNull();
+
   /// Fetch the [FocusProfile] from database by id, if not found then return default
   Future<FocusProfile> fetchFocusProfileBySessionType(
     SessionType sessionType,
   ) async =>
-      await (select(focusProfileTable)
-            ..where((e) => e.sessionType.equalsValue(sessionType)))
-          .getSingleOrNull() ??
+      await fetchSavedFocusProfileBySessionType(sessionType) ??
       defaultFocusProfileModel.copyWith(sessionType: sessionType);
 
   /// Inserts OR Updates a single [FocusSession] object in the database.
   Future<int> insertFocusProfileBySessionType(FocusProfile profile) async =>
       into(focusProfileTable).insert(profile, mode: InsertMode.insertOrReplace);
+
+  // ==================================================================================================================
+  // ===================================== FOCUS SCHEDULES ============================================================
+  // ==================================================================================================================
+
+  /// Loads all saved [FocusSchedule] rows ordered by start time.
+  Future<List<FocusSchedule>> fetchFocusSchedules() async =>
+      (select(focusSchedulesTable)
+            ..orderBy([(e) => OrderingTerm.asc(e.startTime)]))
+          .get();
+
+  /// Loads a single [FocusSchedule] by ID.
+  Future<FocusSchedule?> fetchFocusScheduleById(int scheduleId) async =>
+      (select(focusSchedulesTable)..where((e) => e.id.equals(scheduleId)))
+          .getSingleOrNull();
+
+  /// Inserts a new [FocusSchedule] and returns the created row with generated ID.
+  Future<FocusSchedule> insertFocusSchedule({
+    required String title,
+    required SessionType sessionType,
+    required TimeOfDayAdapter startTime,
+    required TimeOfDayAdapter endTime,
+    required int durationInMins,
+    required List<bool> days,
+    required bool isEnabled,
+    required bool shouldStartDnd,
+    required bool enforceSession,
+    required ScheduleAlarmMode alarmMode,
+    required int reminderMinsBefore,
+    required bool syncFocusApps,
+    required List<String> distractingApps,
+  }) async =>
+      into(focusSchedulesTable).insertReturning(
+        FocusSchedulesTableCompanion.insert(
+          title: Value(title),
+          sessionType: Value(sessionType),
+          startTime: Value(startTime),
+          endTime: Value(endTime),
+          durationInMins: Value(durationInMins),
+          days: Value(days),
+          isEnabled: Value(isEnabled),
+          shouldStartDnd: Value(shouldStartDnd),
+          enforceSession: Value(enforceSession),
+          alarmMode: Value(alarmMode),
+          reminderMinsBefore: Value(reminderMinsBefore),
+          syncFocusApps: Value(syncFocusApps),
+          distractingApps: Value(distractingApps),
+        ),
+        mode: InsertMode.insertOrReplace,
+      );
+
+  /// Updates an existing [FocusSchedule].
+  Future<void> updateFocusScheduleById(FocusSchedule schedule) async =>
+      update(focusSchedulesTable).replace(schedule);
+
+  /// Deletes a [FocusSchedule].
+  Future<int> removeFocusScheduleById(FocusSchedule schedule) async =>
+      delete(focusSchedulesTable).delete(schedule);
 
   // ==================================================================================================================
   // ===================================== FOCUS SESSIONS =============================================================

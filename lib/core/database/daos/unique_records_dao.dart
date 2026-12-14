@@ -11,7 +11,6 @@
 import 'package:drift/drift.dart';
 
 import 'package:mindful/core/database/app_database.dart';
-import 'package:mindful/core/database/tables/bedtime_schedule_table.dart';
 import 'package:mindful/core/database/tables/focus_mode_table.dart';
 import 'package:mindful/core/database/tables/notification_settings_table.dart';
 import 'package:mindful/core/database/tables/parental_controls_table.dart';
@@ -26,7 +25,6 @@ part 'unique_records_dao.g.dart';
   tables: [
     MindfulSettingsTable,
     ParentalControlsTable,
-    BedtimeScheduleTable,
     FocusModeTable,
     WellbeingTable,
     SharedUniqueDataTable,
@@ -71,17 +69,6 @@ class UniqueRecordsDao extends DatabaseAccessor<AppDatabase>
   Future<ParentalControls> loadParentalControls() async =>
       await select(parentalControlsTable).getSingleOrNull() ??
       defaultParentalControlsModel;
-
-  /// Saves a single [BedtimeSchedule] object to the database.
-  Future<void> saveBedtimeSchedule(BedtimeSchedule bedtimeSchedule) async =>
-      into(bedtimeScheduleTable)
-          .insert(bedtimeSchedule, mode: InsertMode.insertOrReplace);
-
-  /// Loads the first (and likely only) [BedtimeSchedule] object
-  /// from the database. If none exists, returns default instance.
-  Future<BedtimeSchedule> loadBedtimeSchedule() async =>
-      await select(bedtimeScheduleTable).getSingleOrNull() ??
-      defaultBedtimeScheduleModel;
 
   /// Saves a single [FocusMode] object to the database.
   Future<void> saveFocusModeSettings(FocusMode focusMode) async =>

@@ -20,12 +20,13 @@ import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
+import 'package:mindful/ui/common/default_fab_button.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
-import 'package:mindful/ui/screens/home/bedtime/tab_bedtime.dart';
 import 'package:mindful/ui/screens/home/blocks/tab_blocks.dart';
 import 'package:mindful/ui/screens/home/dashboard/greetings_username.dart';
 import 'package:mindful/ui/screens/home/focus/tab_focus_home.dart';
+import 'package:mindful/ui/screens/home/schedule/tab_schedule.dart';
 import 'package:mindful/ui/screens/home/statistics/tab_statistics.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
 
@@ -105,7 +106,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           titleText: context.locale.schedule_tab_title,
           icon: FluentIcons.calendar_20_regular,
           filledIcon: FluentIcons.calendar_20_filled,
-          sliverBody: const TabBedtime(),
+          fab: DefaultFabButton(
+            heroTag: HeroTags.createScheduleFABTag,
+            label: context.locale.create_schedule_fab_button,
+            icon: FluentIcons.add_20_filled,
+            onPressed: () => Navigator.of(context)
+                .pushNamed(AppRoutes.scheduleDashboardPath),
+          ),
+          sliverBody: const TabSchedule(),
         ),
         NavbarItem(
           titleText: context.locale.blocks_tab_title,

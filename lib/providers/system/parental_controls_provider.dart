@@ -85,6 +85,6 @@ class ParentalControlsNotifier extends StateNotifier<ParentalControls> {
   void toggleIncludeShortsTimer() =>
       state = state.copyWith(includeShortsTimer: !state.includeShortsTimer);
 
-  void toggleIncludeBedtimeSchedule() => state =
-      state.copyWith(includeBedtimeSchedule: !state.includeBedtimeSchedule);
+  void toggleIncludeFocusSchedules() => state = state.copyWith(
+      includeFocusSchedules: !state.includeFocusSchedules);
 }

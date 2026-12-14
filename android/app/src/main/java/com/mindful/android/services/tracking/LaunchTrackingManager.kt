@@ -162,10 +162,9 @@ class LaunchTrackingManager(
     }
 
     /**
-     * Detect if any app is opened in last 6 hours and it is still active.
-     * Show overlay if that app is marked as distracting bedtime app.
+     * Detect if any app is opened in last 6 hours and still active when Focus Mode starts.
      */
-    fun detectActiveAppForBedtime() {
+    fun detectActiveAppForFocus() {
         findLaunchedApp(6 * 60 * 60 * 1000)
     }
 

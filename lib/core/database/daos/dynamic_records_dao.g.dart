@@ -11,6 +11,8 @@ mixin _$DynamicRecordsDaoMixin on DatabaseAccessor<AppDatabase> {
       attachedDatabase.focusSessionsTable;
   $FocusProfileTableTable get focusProfileTable =>
       attachedDatabase.focusProfileTable;
+  $FocusSchedulesTableTable get focusSchedulesTable =>
+      attachedDatabase.focusSchedulesTable;
   $RestrictionGroupsTableTable get restrictionGroupsTable =>
       attachedDatabase.restrictionGroupsTable;
   $AppUsageTableTable get appUsageTable => attachedDatabase.appUsageTable;
@@ -34,6 +36,9 @@ class DynamicRecordsDaoManager {
   $$FocusProfileTableTableTableManager get focusProfileTable =>
       $$FocusProfileTableTableTableManager(
           _db.attachedDatabase, _db.focusProfileTable);
+  $$FocusSchedulesTableTableTableManager get focusSchedulesTable =>
+      $$FocusSchedulesTableTableTableManager(
+          _db.attachedDatabase, _db.focusSchedulesTable);
   $$RestrictionGroupsTableTableTableManager get restrictionGroupsTable =>
       $$RestrictionGroupsTableTableTableManager(
           _db.attachedDatabase, _db.restrictionGroupsTable);

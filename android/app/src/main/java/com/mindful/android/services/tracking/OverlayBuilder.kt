@@ -124,7 +124,6 @@ object OverlayBuilder {
         limitType.text = context.getString(
             when (state.type) {
                 RestrictionType.FOCUS -> R.string.app_paused_restriction_focus_mode
-                RestrictionType.BEDTIME -> R.string.app_paused_restriction_bedtime_mode
                 RestrictionType.LAUNCH_COUNT -> R.string.app_paused_restriction_launch_count
                 RestrictionType.APP_TIMER -> R.string.app_paused_restriction_app_timer
                 RestrictionType.APP_ACTIVE_PERIOD -> R.string.app_paused_restriction_app_active_period
@@ -233,9 +232,6 @@ object OverlayBuilder {
         return when (state.type) {
             RestrictionType.FOCUS ->
                 context.getString(R.string.app_paused_reason_focus_session)
-
-            RestrictionType.BEDTIME ->
-                context.getString(R.string.app_paused_reason_bedtime)
 
             RestrictionType.LAUNCH_COUNT ->
                 context.getString(R.string.app_paused_reason_launch_count_out)

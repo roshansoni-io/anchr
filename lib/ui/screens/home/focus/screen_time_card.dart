@@ -22,9 +22,8 @@ import 'package:mindful/models/app_categories.dart';
 import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
-import 'package:mindful/providers/focus/focus_mode_provider.dart';
+import 'package:mindful/providers/apps/distracting_apps_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
-import 'package:mindful/providers/restrictions/bedtime_provider.dart';
 import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
@@ -66,14 +65,7 @@ class ScreenTimeCard extends ConsumerWidget {
     final appsMap =
         ref.watch(appsInfoProvider).valueOrNull ?? const <String, AppInfo>{};
     final restrictions = ref.watch(appsRestrictionsProvider);
-    final focusDistracting = ref.watch(
-      focusModeProvider.select((v) => v.focusProfile.distractingApps),
-    );
-    final bedtimeDistracting = ref.watch(
-      bedtimeScheduleProvider.select((v) => v.distractingApps),
-    );
-
-    final distractingApps = {...focusDistracting, ...bedtimeDistracting};
+    final distractingApps = ref.watch(distractingAppsProvider);
     final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
     final usageMap = usageAsync.valueOrNull ?? const <String, UsageModel>{};
     final totals = _aggregateByCategory(

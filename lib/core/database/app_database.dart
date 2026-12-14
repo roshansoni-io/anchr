@@ -20,10 +20,10 @@ import 'package:mindful/core/database/daos/dynamic_records_dao.dart';
 import 'package:mindful/core/database/daos/unique_records_dao.dart';
 import 'package:mindful/core/database/tables/app_restriction_table.dart';
 import 'package:mindful/core/database/tables/app_usage_table.dart';
-import 'package:mindful/core/database/tables/bedtime_schedule_table.dart';
 import 'package:mindful/core/database/tables/crash_logs_table.dart';
 import 'package:mindful/core/database/tables/focus_mode_table.dart';
 import 'package:mindful/core/database/tables/focus_profile_table.dart';
+import 'package:mindful/core/database/tables/focus_schedules_table.dart';
 import 'package:mindful/core/database/tables/focus_sessions_table.dart';
 import 'package:mindful/core/database/tables/notification_settings_table.dart';
 import 'package:mindful/core/database/tables/notifications_table.dart';
@@ -37,6 +37,7 @@ import 'package:mindful/core/enums/app_theme_mode.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/enums/recap_type.dart';
 import 'package:mindful/core/enums/reminder_type.dart';
+import 'package:mindful/core/enums/schedule_alarm_mode.dart';
 import 'package:mindful/core/enums/session_type.dart';
 import 'package:mindful/core/enums/session_state.dart';
 import 'package:mindful/config/app_constants.dart';
@@ -49,10 +50,10 @@ part 'app_database.g.dart';
 @DriftDatabase(
   tables: [
     AppRestrictionTable,
-    BedtimeScheduleTable,
     CrashLogsTable,
     FocusModeTable,
     FocusProfileTable,
+    FocusSchedulesTable,
     FocusSessionsTable,
     MindfulSettingsTable,
     ParentalControlsTable,
@@ -68,9 +69,6 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  /// Schema workflow: edit tables -> bump [schemaVersion] -> run
-  /// `dart run build_runner build` -> `dart run drift_dev schema dump` ->
-  /// `dart run drift_dev schema steps` -> wire `onUpgrade` migration step.
   @override
   int get schemaVersion => 1;
 

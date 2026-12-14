@@ -159,7 +159,7 @@
             </intent-filter>
         </receiver>
         <receiver
-            android:name=".receivers.alarm.BedtimeRoutineReceiver"
+            android:name=".receivers.alarm.FocusScheduleReceiver"
             android:enabled="true"
             android:exported="false" />
         <receiver

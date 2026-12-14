@@ -53,6 +53,8 @@ extension ExtBuildContext on BuildContext {
             return DateTime.tryParse(value) as T?;
           } else if (T == String) {
             return value as T?;
+          } else {
+            return args[key] as T?;
           }
         }
       }

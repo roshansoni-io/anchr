@@ -602,508 +602,6 @@ class AppRestrictionTableCompanion extends UpdateCompanion<AppRestriction> {
   }
 }
 
-class $BedtimeScheduleTableTable extends BedtimeScheduleTable
-    with TableInfo<$BedtimeScheduleTableTable, BedtimeSchedule> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $BedtimeScheduleTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  @override
-  late final GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int>
-      scheduleStartTime = GeneratedColumn<int>(
-              'schedule_start_time', aliasedName, false,
-              type: DriftSqlType.int,
-              requiredDuringInsert: false,
-              defaultValue: const Constant(0))
-          .withConverter<TimeOfDayAdapter>(
-              $BedtimeScheduleTableTable.$converterscheduleStartTime);
-  @override
-  late final GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int>
-      scheduleEndTime = GeneratedColumn<int>(
-              'schedule_end_time', aliasedName, false,
-              type: DriftSqlType.int,
-              requiredDuringInsert: false,
-              defaultValue: const Constant(0))
-          .withConverter<TimeOfDayAdapter>(
-              $BedtimeScheduleTableTable.$converterscheduleEndTime);
-  static const VerificationMeta _scheduleDurationInMinsMeta =
-      const VerificationMeta('scheduleDurationInMins');
-  @override
-  late final GeneratedColumn<int> scheduleDurationInMins = GeneratedColumn<int>(
-      'schedule_duration_in_mins', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  @override
-  late final GeneratedColumnWithTypeConverter<List<bool>, String> scheduleDays =
-      GeneratedColumn<String>('schedule_days', aliasedName, false,
-              type: DriftSqlType.string,
-              requiredDuringInsert: false,
-              defaultValue: Constant(
-                  jsonEncode([true, true, true, true, true, false, false])))
-          .withConverter<List<bool>>(
-              $BedtimeScheduleTableTable.$converterscheduleDays);
-  static const VerificationMeta _isScheduleOnMeta =
-      const VerificationMeta('isScheduleOn');
-  @override
-  late final GeneratedColumn<bool> isScheduleOn = GeneratedColumn<bool>(
-      'is_schedule_on', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("is_schedule_on" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _shouldStartDndMeta =
-      const VerificationMeta('shouldStartDnd');
-  @override
-  late final GeneratedColumn<bool> shouldStartDnd = GeneratedColumn<bool>(
-      'should_start_dnd', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("should_start_dnd" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  @override
-  late final GeneratedColumnWithTypeConverter<List<String>, String>
-      distractingApps = GeneratedColumn<String>(
-              'distracting_apps', aliasedName, false,
-              type: DriftSqlType.string,
-              requiredDuringInsert: false,
-              defaultValue: Constant(jsonEncode([])))
-          .withConverter<List<String>>(
-              $BedtimeScheduleTableTable.$converterdistractingApps);
-  @override
-  List<GeneratedColumn> get $columns => [
-        id,
-        scheduleStartTime,
-        scheduleEndTime,
-        scheduleDurationInMins,
-        scheduleDays,
-        isScheduleOn,
-        shouldStartDnd,
-        distractingApps
-      ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'bedtime_schedule_table';
-  @override
-  VerificationContext validateIntegrity(Insertable<BedtimeSchedule> instance,
-      {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('schedule_duration_in_mins')) {
-      context.handle(
-          _scheduleDurationInMinsMeta,
-          scheduleDurationInMins.isAcceptableOrUnknown(
-              data['schedule_duration_in_mins']!, _scheduleDurationInMinsMeta));
-    }
-    if (data.containsKey('is_schedule_on')) {
-      context.handle(
-          _isScheduleOnMeta,
-          isScheduleOn.isAcceptableOrUnknown(
-              data['is_schedule_on']!, _isScheduleOnMeta));
-    }
-    if (data.containsKey('should_start_dnd')) {
-      context.handle(
-          _shouldStartDndMeta,
-          shouldStartDnd.isAcceptableOrUnknown(
-              data['should_start_dnd']!, _shouldStartDndMeta));
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  BedtimeSchedule map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return BedtimeSchedule(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      scheduleStartTime: $BedtimeScheduleTableTable.$converterscheduleStartTime
-          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.int,
-              data['${effectivePrefix}schedule_start_time'])!),
-      scheduleEndTime: $BedtimeScheduleTableTable.$converterscheduleEndTime
-          .fromSql(attachedDatabase.typeMapping.read(
-              DriftSqlType.int, data['${effectivePrefix}schedule_end_time'])!),
-      scheduleDurationInMins: attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}schedule_duration_in_mins'])!,
-      scheduleDays: $BedtimeScheduleTableTable.$converterscheduleDays.fromSql(
-          attachedDatabase.typeMapping.read(
-              DriftSqlType.string, data['${effectivePrefix}schedule_days'])!),
-      isScheduleOn: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}is_schedule_on'])!,
-      shouldStartDnd: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}should_start_dnd'])!,
-      distractingApps: $BedtimeScheduleTableTable.$converterdistractingApps
-          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
-              data['${effectivePrefix}distracting_apps'])!),
-    );
-  }
-
-  @override
-  $BedtimeScheduleTableTable createAlias(String alias) {
-    return $BedtimeScheduleTableTable(attachedDatabase, alias);
-  }
-
-  static JsonTypeConverter2<TimeOfDayAdapter, int, dynamic>
-      $converterscheduleStartTime = const TimeOfDayAdapterConverter();
-  static JsonTypeConverter2<TimeOfDayAdapter, int, dynamic>
-      $converterscheduleEndTime = const TimeOfDayAdapterConverter();
-  static TypeConverter<List<bool>, String> $converterscheduleDays =
-      const BoolListConverter();
-  static TypeConverter<List<String>, String> $converterdistractingApps =
-      const StringListConverter();
-}
-
-class BedtimeSchedule extends DataClass implements Insertable<BedtimeSchedule> {
-  /// Unique ID for bedtime schedule
-  final int id;
-
-  /// [TimeOfDay] in minutes from where the bedtime schedule task will start.
-  /// It is stored as total minutes.
-  final TimeOfDayAdapter scheduleStartTime;
-
-  /// [TimeOfDay] in minutes when the bedtime schedule task will end
-  /// It is stored as total minutes.
-  final TimeOfDayAdapter scheduleEndTime;
-
-  /// Total duration of bedtime schedule from start to end in MINUTES
-  final int scheduleDurationInMins;
-
-  /// Days on which the task will execute.
-  /// The list contains 7 booleans for each day of week.
-  /// [TRUE] indicates that schedule task will run that day.
-  /// [FALSE] indicates that schedule task will skip that day.
-  final List<bool> scheduleDays;
-
-  /// Boolean denoting the status of the bedtime schedule means
-  /// [For User] if the schedule is running or not.
-  /// [For Developer]  if the task alarm is scheduled or cancelled.
-  final bool isScheduleOn;
-
-  /// Boolean denoting if to start DO NOT DISTURB mode or not when bedtime starts.
-  final bool shouldStartDnd;
-
-  /// List of app's packages which are selected as distracting apps.
-  final List<String> distractingApps;
-  const BedtimeSchedule(
-      {required this.id,
-      required this.scheduleStartTime,
-      required this.scheduleEndTime,
-      required this.scheduleDurationInMins,
-      required this.scheduleDays,
-      required this.isScheduleOn,
-      required this.shouldStartDnd,
-      required this.distractingApps});
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    {
-      map['schedule_start_time'] = Variable<int>($BedtimeScheduleTableTable
-          .$converterscheduleStartTime
-          .toSql(scheduleStartTime));
-    }
-    {
-      map['schedule_end_time'] = Variable<int>($BedtimeScheduleTableTable
-          .$converterscheduleEndTime
-          .toSql(scheduleEndTime));
-    }
-    map['schedule_duration_in_mins'] = Variable<int>(scheduleDurationInMins);
-    {
-      map['schedule_days'] = Variable<String>($BedtimeScheduleTableTable
-          .$converterscheduleDays
-          .toSql(scheduleDays));
-    }
-    map['is_schedule_on'] = Variable<bool>(isScheduleOn);
-    map['should_start_dnd'] = Variable<bool>(shouldStartDnd);
-    {
-      map['distracting_apps'] = Variable<String>($BedtimeScheduleTableTable
-          .$converterdistractingApps
-          .toSql(distractingApps));
-    }
-    return map;
-  }
-
-  BedtimeScheduleTableCompanion toCompanion(bool nullToAbsent) {
-    return BedtimeScheduleTableCompanion(
-      id: Value(id),
-      scheduleStartTime: Value(scheduleStartTime),
-      scheduleEndTime: Value(scheduleEndTime),
-      scheduleDurationInMins: Value(scheduleDurationInMins),
-      scheduleDays: Value(scheduleDays),
-      isScheduleOn: Value(isScheduleOn),
-      shouldStartDnd: Value(shouldStartDnd),
-      distractingApps: Value(distractingApps),
-    );
-  }
-
-  factory BedtimeSchedule.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return BedtimeSchedule(
-      id: serializer.fromJson<int>(json['id']),
-      scheduleStartTime: $BedtimeScheduleTableTable.$converterscheduleStartTime
-          .fromJson(serializer.fromJson<dynamic>(json['scheduleStartTime'])),
-      scheduleEndTime: $BedtimeScheduleTableTable.$converterscheduleEndTime
-          .fromJson(serializer.fromJson<dynamic>(json['scheduleEndTime'])),
-      scheduleDurationInMins:
-          serializer.fromJson<int>(json['scheduleDurationInMins']),
-      scheduleDays: serializer.fromJson<List<bool>>(json['scheduleDays']),
-      isScheduleOn: serializer.fromJson<bool>(json['isScheduleOn']),
-      shouldStartDnd: serializer.fromJson<bool>(json['shouldStartDnd']),
-      distractingApps:
-          serializer.fromJson<List<String>>(json['distractingApps']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'scheduleStartTime': serializer.toJson<dynamic>($BedtimeScheduleTableTable
-          .$converterscheduleStartTime
-          .toJson(scheduleStartTime)),
-      'scheduleEndTime': serializer.toJson<dynamic>($BedtimeScheduleTableTable
-          .$converterscheduleEndTime
-          .toJson(scheduleEndTime)),
-      'scheduleDurationInMins': serializer.toJson<int>(scheduleDurationInMins),
-      'scheduleDays': serializer.toJson<List<bool>>(scheduleDays),
-      'isScheduleOn': serializer.toJson<bool>(isScheduleOn),
-      'shouldStartDnd': serializer.toJson<bool>(shouldStartDnd),
-      'distractingApps': serializer.toJson<List<String>>(distractingApps),
-    };
-  }
-
-  BedtimeSchedule copyWith(
-          {int? id,
-          TimeOfDayAdapter? scheduleStartTime,
-          TimeOfDayAdapter? scheduleEndTime,
-          int? scheduleDurationInMins,
-          List<bool>? scheduleDays,
-          bool? isScheduleOn,
-          bool? shouldStartDnd,
-          List<String>? distractingApps}) =>
-      BedtimeSchedule(
-        id: id ?? this.id,
-        scheduleStartTime: scheduleStartTime ?? this.scheduleStartTime,
-        scheduleEndTime: scheduleEndTime ?? this.scheduleEndTime,
-        scheduleDurationInMins:
-            scheduleDurationInMins ?? this.scheduleDurationInMins,
-        scheduleDays: scheduleDays ?? this.scheduleDays,
-        isScheduleOn: isScheduleOn ?? this.isScheduleOn,
-        shouldStartDnd: shouldStartDnd ?? this.shouldStartDnd,
-        distractingApps: distractingApps ?? this.distractingApps,
-      );
-  BedtimeSchedule copyWithCompanion(BedtimeScheduleTableCompanion data) {
-    return BedtimeSchedule(
-      id: data.id.present ? data.id.value : this.id,
-      scheduleStartTime: data.scheduleStartTime.present
-          ? data.scheduleStartTime.value
-          : this.scheduleStartTime,
-      scheduleEndTime: data.scheduleEndTime.present
-          ? data.scheduleEndTime.value
-          : this.scheduleEndTime,
-      scheduleDurationInMins: data.scheduleDurationInMins.present
-          ? data.scheduleDurationInMins.value
-          : this.scheduleDurationInMins,
-      scheduleDays: data.scheduleDays.present
-          ? data.scheduleDays.value
-          : this.scheduleDays,
-      isScheduleOn: data.isScheduleOn.present
-          ? data.isScheduleOn.value
-          : this.isScheduleOn,
-      shouldStartDnd: data.shouldStartDnd.present
-          ? data.shouldStartDnd.value
-          : this.shouldStartDnd,
-      distractingApps: data.distractingApps.present
-          ? data.distractingApps.value
-          : this.distractingApps,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('BedtimeSchedule(')
-          ..write('id: $id, ')
-          ..write('scheduleStartTime: $scheduleStartTime, ')
-          ..write('scheduleEndTime: $scheduleEndTime, ')
-          ..write('scheduleDurationInMins: $scheduleDurationInMins, ')
-          ..write('scheduleDays: $scheduleDays, ')
-          ..write('isScheduleOn: $isScheduleOn, ')
-          ..write('shouldStartDnd: $shouldStartDnd, ')
-          ..write('distractingApps: $distractingApps')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-      id,
-      scheduleStartTime,
-      scheduleEndTime,
-      scheduleDurationInMins,
-      scheduleDays,
-      isScheduleOn,
-      shouldStartDnd,
-      distractingApps);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is BedtimeSchedule &&
-          other.id == this.id &&
-          other.scheduleStartTime == this.scheduleStartTime &&
-          other.scheduleEndTime == this.scheduleEndTime &&
-          other.scheduleDurationInMins == this.scheduleDurationInMins &&
-          other.scheduleDays == this.scheduleDays &&
-          other.isScheduleOn == this.isScheduleOn &&
-          other.shouldStartDnd == this.shouldStartDnd &&
-          other.distractingApps == this.distractingApps);
-}
-
-class BedtimeScheduleTableCompanion extends UpdateCompanion<BedtimeSchedule> {
-  final Value<int> id;
-  final Value<TimeOfDayAdapter> scheduleStartTime;
-  final Value<TimeOfDayAdapter> scheduleEndTime;
-  final Value<int> scheduleDurationInMins;
-  final Value<List<bool>> scheduleDays;
-  final Value<bool> isScheduleOn;
-  final Value<bool> shouldStartDnd;
-  final Value<List<String>> distractingApps;
-  const BedtimeScheduleTableCompanion({
-    this.id = const Value.absent(),
-    this.scheduleStartTime = const Value.absent(),
-    this.scheduleEndTime = const Value.absent(),
-    this.scheduleDurationInMins = const Value.absent(),
-    this.scheduleDays = const Value.absent(),
-    this.isScheduleOn = const Value.absent(),
-    this.shouldStartDnd = const Value.absent(),
-    this.distractingApps = const Value.absent(),
-  });
-  BedtimeScheduleTableCompanion.insert({
-    this.id = const Value.absent(),
-    this.scheduleStartTime = const Value.absent(),
-    this.scheduleEndTime = const Value.absent(),
-    this.scheduleDurationInMins = const Value.absent(),
-    this.scheduleDays = const Value.absent(),
-    this.isScheduleOn = const Value.absent(),
-    this.shouldStartDnd = const Value.absent(),
-    this.distractingApps = const Value.absent(),
-  });
-  static Insertable<BedtimeSchedule> custom({
-    Expression<int>? id,
-    Expression<int>? scheduleStartTime,
-    Expression<int>? scheduleEndTime,
-    Expression<int>? scheduleDurationInMins,
-    Expression<String>? scheduleDays,
-    Expression<bool>? isScheduleOn,
-    Expression<bool>? shouldStartDnd,
-    Expression<String>? distractingApps,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (scheduleStartTime != null) 'schedule_start_time': scheduleStartTime,
-      if (scheduleEndTime != null) 'schedule_end_time': scheduleEndTime,
-      if (scheduleDurationInMins != null)
-        'schedule_duration_in_mins': scheduleDurationInMins,
-      if (scheduleDays != null) 'schedule_days': scheduleDays,
-      if (isScheduleOn != null) 'is_schedule_on': isScheduleOn,
-      if (shouldStartDnd != null) 'should_start_dnd': shouldStartDnd,
-      if (distractingApps != null) 'distracting_apps': distractingApps,
-    });
-  }
-
-  BedtimeScheduleTableCompanion copyWith(
-      {Value<int>? id,
-      Value<TimeOfDayAdapter>? scheduleStartTime,
-      Value<TimeOfDayAdapter>? scheduleEndTime,
-      Value<int>? scheduleDurationInMins,
-      Value<List<bool>>? scheduleDays,
-      Value<bool>? isScheduleOn,
-      Value<bool>? shouldStartDnd,
-      Value<List<String>>? distractingApps}) {
-    return BedtimeScheduleTableCompanion(
-      id: id ?? this.id,
-      scheduleStartTime: scheduleStartTime ?? this.scheduleStartTime,
-      scheduleEndTime: scheduleEndTime ?? this.scheduleEndTime,
-      scheduleDurationInMins:
-          scheduleDurationInMins ?? this.scheduleDurationInMins,
-      scheduleDays: scheduleDays ?? this.scheduleDays,
-      isScheduleOn: isScheduleOn ?? this.isScheduleOn,
-      shouldStartDnd: shouldStartDnd ?? this.shouldStartDnd,
-      distractingApps: distractingApps ?? this.distractingApps,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (scheduleStartTime.present) {
-      map['schedule_start_time'] = Variable<int>($BedtimeScheduleTableTable
-          .$converterscheduleStartTime
-          .toSql(scheduleStartTime.value));
-    }
-    if (scheduleEndTime.present) {
-      map['schedule_end_time'] = Variable<int>($BedtimeScheduleTableTable
-          .$converterscheduleEndTime
-          .toSql(scheduleEndTime.value));
-    }
-    if (scheduleDurationInMins.present) {
-      map['schedule_duration_in_mins'] =
-          Variable<int>(scheduleDurationInMins.value);
-    }
-    if (scheduleDays.present) {
-      map['schedule_days'] = Variable<String>($BedtimeScheduleTableTable
-          .$converterscheduleDays
-          .toSql(scheduleDays.value));
-    }
-    if (isScheduleOn.present) {
-      map['is_schedule_on'] = Variable<bool>(isScheduleOn.value);
-    }
-    if (shouldStartDnd.present) {
-      map['should_start_dnd'] = Variable<bool>(shouldStartDnd.value);
-    }
-    if (distractingApps.present) {
-      map['distracting_apps'] = Variable<String>($BedtimeScheduleTableTable
-          .$converterdistractingApps
-          .toSql(distractingApps.value));
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('BedtimeScheduleTableCompanion(')
-          ..write('id: $id, ')
-          ..write('scheduleStartTime: $scheduleStartTime, ')
-          ..write('scheduleEndTime: $scheduleEndTime, ')
-          ..write('scheduleDurationInMins: $scheduleDurationInMins, ')
-          ..write('scheduleDays: $scheduleDays, ')
-          ..write('isScheduleOn: $isScheduleOn, ')
-          ..write('shouldStartDnd: $shouldStartDnd, ')
-          ..write('distractingApps: $distractingApps')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $CrashLogsTableTable extends CrashLogsTable
     with TableInfo<$CrashLogsTableTable, CrashLog> {
   @override
@@ -2130,6 +1628,744 @@ class FocusProfileTableCompanion extends UpdateCompanion<FocusProfile> {
           ..write('sessionDuration: $sessionDuration, ')
           ..write('enforceSession: $enforceSession, ')
           ..write('shouldStartDnd: $shouldStartDnd, ')
+          ..write('distractingApps: $distractingApps')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FocusSchedulesTableTable extends FocusSchedulesTable
+    with TableInfo<$FocusSchedulesTableTable, FocusSchedule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FocusSchedulesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant("Focus Schedule"));
+  @override
+  late final GeneratedColumnWithTypeConverter<SessionType, int> sessionType =
+      GeneratedColumn<int>('session_type', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultValue: const Constant(0))
+          .withConverter<SessionType>(
+              $FocusSchedulesTableTable.$convertersessionType);
+  @override
+  late final GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int> startTime =
+      GeneratedColumn<int>('start_time', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultValue: const Constant(360))
+          .withConverter<TimeOfDayAdapter>(
+              $FocusSchedulesTableTable.$converterstartTime);
+  @override
+  late final GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int> endTime =
+      GeneratedColumn<int>('end_time', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultValue: const Constant(480))
+          .withConverter<TimeOfDayAdapter>(
+              $FocusSchedulesTableTable.$converterendTime);
+  static const VerificationMeta _durationInMinsMeta =
+      const VerificationMeta('durationInMins');
+  @override
+  late final GeneratedColumn<int> durationInMins = GeneratedColumn<int>(
+      'duration_in_mins', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(120));
+  @override
+  late final GeneratedColumnWithTypeConverter<List<bool>, String> days =
+      GeneratedColumn<String>('days', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: Constant(
+                  jsonEncode([true, true, true, true, true, false, false])))
+          .withConverter<List<bool>>($FocusSchedulesTableTable.$converterdays);
+  static const VerificationMeta _isEnabledMeta =
+      const VerificationMeta('isEnabled');
+  @override
+  late final GeneratedColumn<bool> isEnabled = GeneratedColumn<bool>(
+      'is_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_enabled" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _shouldStartDndMeta =
+      const VerificationMeta('shouldStartDnd');
+  @override
+  late final GeneratedColumn<bool> shouldStartDnd = GeneratedColumn<bool>(
+      'should_start_dnd', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("should_start_dnd" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _enforceSessionMeta =
+      const VerificationMeta('enforceSession');
+  @override
+  late final GeneratedColumn<bool> enforceSession = GeneratedColumn<bool>(
+      'enforce_session', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("enforce_session" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  @override
+  late final GeneratedColumnWithTypeConverter<ScheduleAlarmMode, int>
+      alarmMode = GeneratedColumn<int>('alarm_mode', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultValue: const Constant(0))
+          .withConverter<ScheduleAlarmMode>(
+              $FocusSchedulesTableTable.$converteralarmMode);
+  static const VerificationMeta _reminderMinsBeforeMeta =
+      const VerificationMeta('reminderMinsBefore');
+  @override
+  late final GeneratedColumn<int> reminderMinsBefore = GeneratedColumn<int>(
+      'reminder_mins_before', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(15));
+  static const VerificationMeta _syncFocusAppsMeta =
+      const VerificationMeta('syncFocusApps');
+  @override
+  late final GeneratedColumn<bool> syncFocusApps = GeneratedColumn<bool>(
+      'sync_focus_apps', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("sync_focus_apps" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+      distractingApps = GeneratedColumn<String>(
+              'distracting_apps', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: Constant(jsonEncode([])))
+          .withConverter<List<String>>(
+              $FocusSchedulesTableTable.$converterdistractingApps);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        title,
+        sessionType,
+        startTime,
+        endTime,
+        durationInMins,
+        days,
+        isEnabled,
+        shouldStartDnd,
+        enforceSession,
+        alarmMode,
+        reminderMinsBefore,
+        syncFocusApps,
+        distractingApps
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'focus_schedules_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<FocusSchedule> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('duration_in_mins')) {
+      context.handle(
+          _durationInMinsMeta,
+          durationInMins.isAcceptableOrUnknown(
+              data['duration_in_mins']!, _durationInMinsMeta));
+    }
+    if (data.containsKey('is_enabled')) {
+      context.handle(_isEnabledMeta,
+          isEnabled.isAcceptableOrUnknown(data['is_enabled']!, _isEnabledMeta));
+    }
+    if (data.containsKey('should_start_dnd')) {
+      context.handle(
+          _shouldStartDndMeta,
+          shouldStartDnd.isAcceptableOrUnknown(
+              data['should_start_dnd']!, _shouldStartDndMeta));
+    }
+    if (data.containsKey('enforce_session')) {
+      context.handle(
+          _enforceSessionMeta,
+          enforceSession.isAcceptableOrUnknown(
+              data['enforce_session']!, _enforceSessionMeta));
+    }
+    if (data.containsKey('reminder_mins_before')) {
+      context.handle(
+          _reminderMinsBeforeMeta,
+          reminderMinsBefore.isAcceptableOrUnknown(
+              data['reminder_mins_before']!, _reminderMinsBeforeMeta));
+    }
+    if (data.containsKey('sync_focus_apps')) {
+      context.handle(
+          _syncFocusAppsMeta,
+          syncFocusApps.isAcceptableOrUnknown(
+              data['sync_focus_apps']!, _syncFocusAppsMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FocusSchedule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FocusSchedule(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      sessionType: $FocusSchedulesTableTable.$convertersessionType.fromSql(
+          attachedDatabase.typeMapping
+              .read(DriftSqlType.int, data['${effectivePrefix}session_type'])!),
+      startTime: $FocusSchedulesTableTable.$converterstartTime.fromSql(
+          attachedDatabase.typeMapping
+              .read(DriftSqlType.int, data['${effectivePrefix}start_time'])!),
+      endTime: $FocusSchedulesTableTable.$converterendTime.fromSql(
+          attachedDatabase.typeMapping
+              .read(DriftSqlType.int, data['${effectivePrefix}end_time'])!),
+      durationInMins: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}duration_in_mins'])!,
+      days: $FocusSchedulesTableTable.$converterdays.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}days'])!),
+      isEnabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_enabled'])!,
+      shouldStartDnd: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}should_start_dnd'])!,
+      enforceSession: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}enforce_session'])!,
+      alarmMode: $FocusSchedulesTableTable.$converteralarmMode.fromSql(
+          attachedDatabase.typeMapping
+              .read(DriftSqlType.int, data['${effectivePrefix}alarm_mode'])!),
+      reminderMinsBefore: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}reminder_mins_before'])!,
+      syncFocusApps: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}sync_focus_apps'])!,
+      distractingApps: $FocusSchedulesTableTable.$converterdistractingApps
+          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
+              data['${effectivePrefix}distracting_apps'])!),
+    );
+  }
+
+  @override
+  $FocusSchedulesTableTable createAlias(String alias) {
+    return $FocusSchedulesTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SessionType, int, int> $convertersessionType =
+      const EnumIndexConverter<SessionType>(SessionType.values);
+  static JsonTypeConverter2<TimeOfDayAdapter, int, dynamic>
+      $converterstartTime = const TimeOfDayAdapterConverter();
+  static JsonTypeConverter2<TimeOfDayAdapter, int, dynamic> $converterendTime =
+      const TimeOfDayAdapterConverter();
+  static TypeConverter<List<bool>, String> $converterdays =
+      const BoolListConverter();
+  static JsonTypeConverter2<ScheduleAlarmMode, int, int> $converteralarmMode =
+      const EnumIndexConverter<ScheduleAlarmMode>(ScheduleAlarmMode.values);
+  static TypeConverter<List<String>, String> $converterdistractingApps =
+      const StringListConverter();
+}
+
+class FocusSchedule extends DataClass implements Insertable<FocusSchedule> {
+  /// Auto-incrementing unique ID used as native alarm request key.
+  final int id;
+
+  /// User-facing schedule title (e.g., "Morning Focus").
+  final String title;
+
+  /// Focus session profile category recorded in Focus History.
+  final SessionType sessionType;
+
+  /// Start time in minutes from midnight (00:00).
+  final TimeOfDayAdapter startTime;
+
+  /// End time in minutes from midnight (00:00).
+  final TimeOfDayAdapter endTime;
+
+  /// Schedule window duration from [startTime] to [endTime] in minutes.
+  final int durationInMins;
+
+  /// Active weekdays indexed Monday (0) through Sunday (6).
+  final List<bool> days;
+
+  /// Whether this schedule is enabled and armed.
+  final bool isEnabled;
+
+  /// Whether Do Not Disturb should activate automatically during this schedule.
+  final bool shouldStartDnd;
+
+  /// Whether ending Focus Mode early is blocked while this schedule runs.
+  final bool enforceSession;
+
+  /// Start/end alert mode: notification, chime, or full alarm sound.
+  final ScheduleAlarmMode alarmMode;
+
+  /// Minutes before [startTime] to push an upcoming reminder (0 = disabled).
+  final int reminderMinsBefore;
+
+  /// When true, blocks Focus Mode's global distracting apps; when false, uses [distractingApps].
+  final bool syncFocusApps;
+
+  /// Custom per-schedule package list when [syncFocusApps] is false.
+  final List<String> distractingApps;
+  const FocusSchedule(
+      {required this.id,
+      required this.title,
+      required this.sessionType,
+      required this.startTime,
+      required this.endTime,
+      required this.durationInMins,
+      required this.days,
+      required this.isEnabled,
+      required this.shouldStartDnd,
+      required this.enforceSession,
+      required this.alarmMode,
+      required this.reminderMinsBefore,
+      required this.syncFocusApps,
+      required this.distractingApps});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    {
+      map['session_type'] = Variable<int>(
+          $FocusSchedulesTableTable.$convertersessionType.toSql(sessionType));
+    }
+    {
+      map['start_time'] = Variable<int>(
+          $FocusSchedulesTableTable.$converterstartTime.toSql(startTime));
+    }
+    {
+      map['end_time'] = Variable<int>(
+          $FocusSchedulesTableTable.$converterendTime.toSql(endTime));
+    }
+    map['duration_in_mins'] = Variable<int>(durationInMins);
+    {
+      map['days'] = Variable<String>(
+          $FocusSchedulesTableTable.$converterdays.toSql(days));
+    }
+    map['is_enabled'] = Variable<bool>(isEnabled);
+    map['should_start_dnd'] = Variable<bool>(shouldStartDnd);
+    map['enforce_session'] = Variable<bool>(enforceSession);
+    {
+      map['alarm_mode'] = Variable<int>(
+          $FocusSchedulesTableTable.$converteralarmMode.toSql(alarmMode));
+    }
+    map['reminder_mins_before'] = Variable<int>(reminderMinsBefore);
+    map['sync_focus_apps'] = Variable<bool>(syncFocusApps);
+    {
+      map['distracting_apps'] = Variable<String>($FocusSchedulesTableTable
+          .$converterdistractingApps
+          .toSql(distractingApps));
+    }
+    return map;
+  }
+
+  FocusSchedulesTableCompanion toCompanion(bool nullToAbsent) {
+    return FocusSchedulesTableCompanion(
+      id: Value(id),
+      title: Value(title),
+      sessionType: Value(sessionType),
+      startTime: Value(startTime),
+      endTime: Value(endTime),
+      durationInMins: Value(durationInMins),
+      days: Value(days),
+      isEnabled: Value(isEnabled),
+      shouldStartDnd: Value(shouldStartDnd),
+      enforceSession: Value(enforceSession),
+      alarmMode: Value(alarmMode),
+      reminderMinsBefore: Value(reminderMinsBefore),
+      syncFocusApps: Value(syncFocusApps),
+      distractingApps: Value(distractingApps),
+    );
+  }
+
+  factory FocusSchedule.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FocusSchedule(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      sessionType: $FocusSchedulesTableTable.$convertersessionType
+          .fromJson(serializer.fromJson<int>(json['sessionType'])),
+      startTime: $FocusSchedulesTableTable.$converterstartTime
+          .fromJson(serializer.fromJson<dynamic>(json['startTime'])),
+      endTime: $FocusSchedulesTableTable.$converterendTime
+          .fromJson(serializer.fromJson<dynamic>(json['endTime'])),
+      durationInMins: serializer.fromJson<int>(json['durationInMins']),
+      days: serializer.fromJson<List<bool>>(json['days']),
+      isEnabled: serializer.fromJson<bool>(json['isEnabled']),
+      shouldStartDnd: serializer.fromJson<bool>(json['shouldStartDnd']),
+      enforceSession: serializer.fromJson<bool>(json['enforceSession']),
+      alarmMode: $FocusSchedulesTableTable.$converteralarmMode
+          .fromJson(serializer.fromJson<int>(json['alarmMode'])),
+      reminderMinsBefore: serializer.fromJson<int>(json['reminderMinsBefore']),
+      syncFocusApps: serializer.fromJson<bool>(json['syncFocusApps']),
+      distractingApps:
+          serializer.fromJson<List<String>>(json['distractingApps']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'sessionType': serializer.toJson<int>(
+          $FocusSchedulesTableTable.$convertersessionType.toJson(sessionType)),
+      'startTime': serializer.toJson<dynamic>(
+          $FocusSchedulesTableTable.$converterstartTime.toJson(startTime)),
+      'endTime': serializer.toJson<dynamic>(
+          $FocusSchedulesTableTable.$converterendTime.toJson(endTime)),
+      'durationInMins': serializer.toJson<int>(durationInMins),
+      'days': serializer.toJson<List<bool>>(days),
+      'isEnabled': serializer.toJson<bool>(isEnabled),
+      'shouldStartDnd': serializer.toJson<bool>(shouldStartDnd),
+      'enforceSession': serializer.toJson<bool>(enforceSession),
+      'alarmMode': serializer.toJson<int>(
+          $FocusSchedulesTableTable.$converteralarmMode.toJson(alarmMode)),
+      'reminderMinsBefore': serializer.toJson<int>(reminderMinsBefore),
+      'syncFocusApps': serializer.toJson<bool>(syncFocusApps),
+      'distractingApps': serializer.toJson<List<String>>(distractingApps),
+    };
+  }
+
+  FocusSchedule copyWith(
+          {int? id,
+          String? title,
+          SessionType? sessionType,
+          TimeOfDayAdapter? startTime,
+          TimeOfDayAdapter? endTime,
+          int? durationInMins,
+          List<bool>? days,
+          bool? isEnabled,
+          bool? shouldStartDnd,
+          bool? enforceSession,
+          ScheduleAlarmMode? alarmMode,
+          int? reminderMinsBefore,
+          bool? syncFocusApps,
+          List<String>? distractingApps}) =>
+      FocusSchedule(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        sessionType: sessionType ?? this.sessionType,
+        startTime: startTime ?? this.startTime,
+        endTime: endTime ?? this.endTime,
+        durationInMins: durationInMins ?? this.durationInMins,
+        days: days ?? this.days,
+        isEnabled: isEnabled ?? this.isEnabled,
+        shouldStartDnd: shouldStartDnd ?? this.shouldStartDnd,
+        enforceSession: enforceSession ?? this.enforceSession,
+        alarmMode: alarmMode ?? this.alarmMode,
+        reminderMinsBefore: reminderMinsBefore ?? this.reminderMinsBefore,
+        syncFocusApps: syncFocusApps ?? this.syncFocusApps,
+        distractingApps: distractingApps ?? this.distractingApps,
+      );
+  FocusSchedule copyWithCompanion(FocusSchedulesTableCompanion data) {
+    return FocusSchedule(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      sessionType:
+          data.sessionType.present ? data.sessionType.value : this.sessionType,
+      startTime: data.startTime.present ? data.startTime.value : this.startTime,
+      endTime: data.endTime.present ? data.endTime.value : this.endTime,
+      durationInMins: data.durationInMins.present
+          ? data.durationInMins.value
+          : this.durationInMins,
+      days: data.days.present ? data.days.value : this.days,
+      isEnabled: data.isEnabled.present ? data.isEnabled.value : this.isEnabled,
+      shouldStartDnd: data.shouldStartDnd.present
+          ? data.shouldStartDnd.value
+          : this.shouldStartDnd,
+      enforceSession: data.enforceSession.present
+          ? data.enforceSession.value
+          : this.enforceSession,
+      alarmMode: data.alarmMode.present ? data.alarmMode.value : this.alarmMode,
+      reminderMinsBefore: data.reminderMinsBefore.present
+          ? data.reminderMinsBefore.value
+          : this.reminderMinsBefore,
+      syncFocusApps: data.syncFocusApps.present
+          ? data.syncFocusApps.value
+          : this.syncFocusApps,
+      distractingApps: data.distractingApps.present
+          ? data.distractingApps.value
+          : this.distractingApps,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FocusSchedule(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('sessionType: $sessionType, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('durationInMins: $durationInMins, ')
+          ..write('days: $days, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('shouldStartDnd: $shouldStartDnd, ')
+          ..write('enforceSession: $enforceSession, ')
+          ..write('alarmMode: $alarmMode, ')
+          ..write('reminderMinsBefore: $reminderMinsBefore, ')
+          ..write('syncFocusApps: $syncFocusApps, ')
+          ..write('distractingApps: $distractingApps')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      title,
+      sessionType,
+      startTime,
+      endTime,
+      durationInMins,
+      days,
+      isEnabled,
+      shouldStartDnd,
+      enforceSession,
+      alarmMode,
+      reminderMinsBefore,
+      syncFocusApps,
+      distractingApps);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FocusSchedule &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.sessionType == this.sessionType &&
+          other.startTime == this.startTime &&
+          other.endTime == this.endTime &&
+          other.durationInMins == this.durationInMins &&
+          other.days == this.days &&
+          other.isEnabled == this.isEnabled &&
+          other.shouldStartDnd == this.shouldStartDnd &&
+          other.enforceSession == this.enforceSession &&
+          other.alarmMode == this.alarmMode &&
+          other.reminderMinsBefore == this.reminderMinsBefore &&
+          other.syncFocusApps == this.syncFocusApps &&
+          other.distractingApps == this.distractingApps);
+}
+
+class FocusSchedulesTableCompanion extends UpdateCompanion<FocusSchedule> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<SessionType> sessionType;
+  final Value<TimeOfDayAdapter> startTime;
+  final Value<TimeOfDayAdapter> endTime;
+  final Value<int> durationInMins;
+  final Value<List<bool>> days;
+  final Value<bool> isEnabled;
+  final Value<bool> shouldStartDnd;
+  final Value<bool> enforceSession;
+  final Value<ScheduleAlarmMode> alarmMode;
+  final Value<int> reminderMinsBefore;
+  final Value<bool> syncFocusApps;
+  final Value<List<String>> distractingApps;
+  const FocusSchedulesTableCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.sessionType = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
+    this.durationInMins = const Value.absent(),
+    this.days = const Value.absent(),
+    this.isEnabled = const Value.absent(),
+    this.shouldStartDnd = const Value.absent(),
+    this.enforceSession = const Value.absent(),
+    this.alarmMode = const Value.absent(),
+    this.reminderMinsBefore = const Value.absent(),
+    this.syncFocusApps = const Value.absent(),
+    this.distractingApps = const Value.absent(),
+  });
+  FocusSchedulesTableCompanion.insert({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.sessionType = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
+    this.durationInMins = const Value.absent(),
+    this.days = const Value.absent(),
+    this.isEnabled = const Value.absent(),
+    this.shouldStartDnd = const Value.absent(),
+    this.enforceSession = const Value.absent(),
+    this.alarmMode = const Value.absent(),
+    this.reminderMinsBefore = const Value.absent(),
+    this.syncFocusApps = const Value.absent(),
+    this.distractingApps = const Value.absent(),
+  });
+  static Insertable<FocusSchedule> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<int>? sessionType,
+    Expression<int>? startTime,
+    Expression<int>? endTime,
+    Expression<int>? durationInMins,
+    Expression<String>? days,
+    Expression<bool>? isEnabled,
+    Expression<bool>? shouldStartDnd,
+    Expression<bool>? enforceSession,
+    Expression<int>? alarmMode,
+    Expression<int>? reminderMinsBefore,
+    Expression<bool>? syncFocusApps,
+    Expression<String>? distractingApps,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (sessionType != null) 'session_type': sessionType,
+      if (startTime != null) 'start_time': startTime,
+      if (endTime != null) 'end_time': endTime,
+      if (durationInMins != null) 'duration_in_mins': durationInMins,
+      if (days != null) 'days': days,
+      if (isEnabled != null) 'is_enabled': isEnabled,
+      if (shouldStartDnd != null) 'should_start_dnd': shouldStartDnd,
+      if (enforceSession != null) 'enforce_session': enforceSession,
+      if (alarmMode != null) 'alarm_mode': alarmMode,
+      if (reminderMinsBefore != null)
+        'reminder_mins_before': reminderMinsBefore,
+      if (syncFocusApps != null) 'sync_focus_apps': syncFocusApps,
+      if (distractingApps != null) 'distracting_apps': distractingApps,
+    });
+  }
+
+  FocusSchedulesTableCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? title,
+      Value<SessionType>? sessionType,
+      Value<TimeOfDayAdapter>? startTime,
+      Value<TimeOfDayAdapter>? endTime,
+      Value<int>? durationInMins,
+      Value<List<bool>>? days,
+      Value<bool>? isEnabled,
+      Value<bool>? shouldStartDnd,
+      Value<bool>? enforceSession,
+      Value<ScheduleAlarmMode>? alarmMode,
+      Value<int>? reminderMinsBefore,
+      Value<bool>? syncFocusApps,
+      Value<List<String>>? distractingApps}) {
+    return FocusSchedulesTableCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      sessionType: sessionType ?? this.sessionType,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      durationInMins: durationInMins ?? this.durationInMins,
+      days: days ?? this.days,
+      isEnabled: isEnabled ?? this.isEnabled,
+      shouldStartDnd: shouldStartDnd ?? this.shouldStartDnd,
+      enforceSession: enforceSession ?? this.enforceSession,
+      alarmMode: alarmMode ?? this.alarmMode,
+      reminderMinsBefore: reminderMinsBefore ?? this.reminderMinsBefore,
+      syncFocusApps: syncFocusApps ?? this.syncFocusApps,
+      distractingApps: distractingApps ?? this.distractingApps,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (sessionType.present) {
+      map['session_type'] = Variable<int>($FocusSchedulesTableTable
+          .$convertersessionType
+          .toSql(sessionType.value));
+    }
+    if (startTime.present) {
+      map['start_time'] = Variable<int>(
+          $FocusSchedulesTableTable.$converterstartTime.toSql(startTime.value));
+    }
+    if (endTime.present) {
+      map['end_time'] = Variable<int>(
+          $FocusSchedulesTableTable.$converterendTime.toSql(endTime.value));
+    }
+    if (durationInMins.present) {
+      map['duration_in_mins'] = Variable<int>(durationInMins.value);
+    }
+    if (days.present) {
+      map['days'] = Variable<String>(
+          $FocusSchedulesTableTable.$converterdays.toSql(days.value));
+    }
+    if (isEnabled.present) {
+      map['is_enabled'] = Variable<bool>(isEnabled.value);
+    }
+    if (shouldStartDnd.present) {
+      map['should_start_dnd'] = Variable<bool>(shouldStartDnd.value);
+    }
+    if (enforceSession.present) {
+      map['enforce_session'] = Variable<bool>(enforceSession.value);
+    }
+    if (alarmMode.present) {
+      map['alarm_mode'] = Variable<int>(
+          $FocusSchedulesTableTable.$converteralarmMode.toSql(alarmMode.value));
+    }
+    if (reminderMinsBefore.present) {
+      map['reminder_mins_before'] = Variable<int>(reminderMinsBefore.value);
+    }
+    if (syncFocusApps.present) {
+      map['sync_focus_apps'] = Variable<bool>(syncFocusApps.value);
+    }
+    if (distractingApps.present) {
+      map['distracting_apps'] = Variable<String>($FocusSchedulesTableTable
+          .$converterdistractingApps
+          .toSql(distractingApps.value));
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FocusSchedulesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('sessionType: $sessionType, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('durationInMins: $durationInMins, ')
+          ..write('days: $days, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('shouldStartDnd: $shouldStartDnd, ')
+          ..write('enforceSession: $enforceSession, ')
+          ..write('alarmMode: $alarmMode, ')
+          ..write('reminderMinsBefore: $reminderMinsBefore, ')
+          ..write('syncFocusApps: $syncFocusApps, ')
           ..write('distractingApps: $distractingApps')
           ..write(')'))
         .toString();
@@ -3310,15 +3546,15 @@ class $ParentalControlsTableTable extends ParentalControlsTable
       defaultConstraints: GeneratedColumn.constraintIsAlways(
           'CHECK ("include_shorts_timer" IN (0, 1))'),
       defaultValue: const Constant(false));
-  static const VerificationMeta _includeBedtimeScheduleMeta =
-      const VerificationMeta('includeBedtimeSchedule');
+  static const VerificationMeta _includeFocusSchedulesMeta =
+      const VerificationMeta('includeFocusSchedules');
   @override
-  late final GeneratedColumn<bool> includeBedtimeSchedule =
-      GeneratedColumn<bool>('include_bedtime_schedule', aliasedName, false,
+  late final GeneratedColumn<bool> includeFocusSchedules =
+      GeneratedColumn<bool>('include_focus_schedules', aliasedName, false,
           type: DriftSqlType.bool,
           requiredDuringInsert: false,
           defaultConstraints: GeneratedColumn.constraintIsAlways(
-              'CHECK ("include_bedtime_schedule" IN (0, 1))'),
+              'CHECK ("include_focus_schedules" IN (0, 1))'),
           defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns => [
@@ -3333,7 +3569,7 @@ class $ParentalControlsTableTable extends ParentalControlsTable
         includeGroupsTimer,
         includeGroupsActivePeriod,
         includeShortsTimer,
-        includeBedtimeSchedule
+        includeFocusSchedules
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3398,11 +3634,11 @@ class $ParentalControlsTableTable extends ParentalControlsTable
           includeShortsTimer.isAcceptableOrUnknown(
               data['include_shorts_timer']!, _includeShortsTimerMeta));
     }
-    if (data.containsKey('include_bedtime_schedule')) {
+    if (data.containsKey('include_focus_schedules')) {
       context.handle(
-          _includeBedtimeScheduleMeta,
-          includeBedtimeSchedule.isAcceptableOrUnknown(
-              data['include_bedtime_schedule']!, _includeBedtimeScheduleMeta));
+          _includeFocusSchedulesMeta,
+          includeFocusSchedules.isAcceptableOrUnknown(
+              data['include_focus_schedules']!, _includeFocusSchedulesMeta));
     }
     return context;
   }
@@ -3442,9 +3678,9 @@ class $ParentalControlsTableTable extends ParentalControlsTable
           data['${effectivePrefix}include_groups_active_period'])!,
       includeShortsTimer: attachedDatabase.typeMapping.read(
           DriftSqlType.bool, data['${effectivePrefix}include_shorts_timer'])!,
-      includeBedtimeSchedule: attachedDatabase.typeMapping.read(
+      includeFocusSchedules: attachedDatabase.typeMapping.read(
           DriftSqlType.bool,
-          data['${effectivePrefix}include_bedtime_schedule'])!,
+          data['${effectivePrefix}include_focus_schedules'])!,
     );
   }
 
@@ -3506,10 +3742,10 @@ class ParentalControls extends DataClass
   /// If included user cannot modify short content timer if it is already ran out
   final bool includeShortsTimer;
 
-  /// Flag indicating if bedtime schedule is included in the invincible mode
+  /// Flag indicating if active focus schedules are included in the invincible mode
   ///
-  /// If included user cannot modify bedtime schedule during the active period
-  final bool includeBedtimeSchedule;
+  /// If included user cannot modify focus schedules during their active period
+  final bool includeFocusSchedules;
   const ParentalControls(
       {required this.id,
       required this.protectedAccess,
@@ -3522,7 +3758,7 @@ class ParentalControls extends DataClass
       required this.includeGroupsTimer,
       required this.includeGroupsActivePeriod,
       required this.includeShortsTimer,
-      required this.includeBedtimeSchedule});
+      required this.includeFocusSchedules});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3546,7 +3782,7 @@ class ParentalControls extends DataClass
     map['include_groups_active_period'] =
         Variable<bool>(includeGroupsActivePeriod);
     map['include_shorts_timer'] = Variable<bool>(includeShortsTimer);
-    map['include_bedtime_schedule'] = Variable<bool>(includeBedtimeSchedule);
+    map['include_focus_schedules'] = Variable<bool>(includeFocusSchedules);
     return map;
   }
 
@@ -3563,7 +3799,7 @@ class ParentalControls extends DataClass
       includeGroupsTimer: Value(includeGroupsTimer),
       includeGroupsActivePeriod: Value(includeGroupsActivePeriod),
       includeShortsTimer: Value(includeShortsTimer),
-      includeBedtimeSchedule: Value(includeBedtimeSchedule),
+      includeFocusSchedules: Value(includeFocusSchedules),
     );
   }
 
@@ -3589,8 +3825,8 @@ class ParentalControls extends DataClass
       includeGroupsActivePeriod:
           serializer.fromJson<bool>(json['includeGroupsActivePeriod']),
       includeShortsTimer: serializer.fromJson<bool>(json['includeShortsTimer']),
-      includeBedtimeSchedule:
-          serializer.fromJson<bool>(json['includeBedtimeSchedule']),
+      includeFocusSchedules:
+          serializer.fromJson<bool>(json['includeFocusSchedules']),
     );
   }
   @override
@@ -3614,7 +3850,7 @@ class ParentalControls extends DataClass
       'includeGroupsActivePeriod':
           serializer.toJson<bool>(includeGroupsActivePeriod),
       'includeShortsTimer': serializer.toJson<bool>(includeShortsTimer),
-      'includeBedtimeSchedule': serializer.toJson<bool>(includeBedtimeSchedule),
+      'includeFocusSchedules': serializer.toJson<bool>(includeFocusSchedules),
     };
   }
 
@@ -3630,7 +3866,7 @@ class ParentalControls extends DataClass
           bool? includeGroupsTimer,
           bool? includeGroupsActivePeriod,
           bool? includeShortsTimer,
-          bool? includeBedtimeSchedule}) =>
+          bool? includeFocusSchedules}) =>
       ParentalControls(
         id: id ?? this.id,
         protectedAccess: protectedAccess ?? this.protectedAccess,
@@ -3646,8 +3882,8 @@ class ParentalControls extends DataClass
         includeGroupsActivePeriod:
             includeGroupsActivePeriod ?? this.includeGroupsActivePeriod,
         includeShortsTimer: includeShortsTimer ?? this.includeShortsTimer,
-        includeBedtimeSchedule:
-            includeBedtimeSchedule ?? this.includeBedtimeSchedule,
+        includeFocusSchedules:
+            includeFocusSchedules ?? this.includeFocusSchedules,
       );
   ParentalControls copyWithCompanion(ParentalControlsTableCompanion data) {
     return ParentalControls(
@@ -3682,9 +3918,9 @@ class ParentalControls extends DataClass
       includeShortsTimer: data.includeShortsTimer.present
           ? data.includeShortsTimer.value
           : this.includeShortsTimer,
-      includeBedtimeSchedule: data.includeBedtimeSchedule.present
-          ? data.includeBedtimeSchedule.value
-          : this.includeBedtimeSchedule,
+      includeFocusSchedules: data.includeFocusSchedules.present
+          ? data.includeFocusSchedules.value
+          : this.includeFocusSchedules,
     );
   }
 
@@ -3702,7 +3938,7 @@ class ParentalControls extends DataClass
           ..write('includeGroupsTimer: $includeGroupsTimer, ')
           ..write('includeGroupsActivePeriod: $includeGroupsActivePeriod, ')
           ..write('includeShortsTimer: $includeShortsTimer, ')
-          ..write('includeBedtimeSchedule: $includeBedtimeSchedule')
+          ..write('includeFocusSchedules: $includeFocusSchedules')
           ..write(')'))
         .toString();
   }
@@ -3720,7 +3956,7 @@ class ParentalControls extends DataClass
       includeGroupsTimer,
       includeGroupsActivePeriod,
       includeShortsTimer,
-      includeBedtimeSchedule);
+      includeFocusSchedules);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3736,7 +3972,7 @@ class ParentalControls extends DataClass
           other.includeGroupsTimer == this.includeGroupsTimer &&
           other.includeGroupsActivePeriod == this.includeGroupsActivePeriod &&
           other.includeShortsTimer == this.includeShortsTimer &&
-          other.includeBedtimeSchedule == this.includeBedtimeSchedule);
+          other.includeFocusSchedules == this.includeFocusSchedules);
 }
 
 class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
@@ -3751,7 +3987,7 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
   final Value<bool> includeGroupsTimer;
   final Value<bool> includeGroupsActivePeriod;
   final Value<bool> includeShortsTimer;
-  final Value<bool> includeBedtimeSchedule;
+  final Value<bool> includeFocusSchedules;
   const ParentalControlsTableCompanion({
     this.id = const Value.absent(),
     this.protectedAccess = const Value.absent(),
@@ -3764,7 +4000,7 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
     this.includeGroupsTimer = const Value.absent(),
     this.includeGroupsActivePeriod = const Value.absent(),
     this.includeShortsTimer = const Value.absent(),
-    this.includeBedtimeSchedule = const Value.absent(),
+    this.includeFocusSchedules = const Value.absent(),
   });
   ParentalControlsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -3778,7 +4014,7 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
     this.includeGroupsTimer = const Value.absent(),
     this.includeGroupsActivePeriod = const Value.absent(),
     this.includeShortsTimer = const Value.absent(),
-    this.includeBedtimeSchedule = const Value.absent(),
+    this.includeFocusSchedules = const Value.absent(),
   });
   static Insertable<ParentalControls> custom({
     Expression<int>? id,
@@ -3792,7 +4028,7 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
     Expression<bool>? includeGroupsTimer,
     Expression<bool>? includeGroupsActivePeriod,
     Expression<bool>? includeShortsTimer,
-    Expression<bool>? includeBedtimeSchedule,
+    Expression<bool>? includeFocusSchedules,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3814,8 +4050,8 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
         'include_groups_active_period': includeGroupsActivePeriod,
       if (includeShortsTimer != null)
         'include_shorts_timer': includeShortsTimer,
-      if (includeBedtimeSchedule != null)
-        'include_bedtime_schedule': includeBedtimeSchedule,
+      if (includeFocusSchedules != null)
+        'include_focus_schedules': includeFocusSchedules,
     });
   }
 
@@ -3831,7 +4067,7 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
       Value<bool>? includeGroupsTimer,
       Value<bool>? includeGroupsActivePeriod,
       Value<bool>? includeShortsTimer,
-      Value<bool>? includeBedtimeSchedule}) {
+      Value<bool>? includeFocusSchedules}) {
     return ParentalControlsTableCompanion(
       id: id ?? this.id,
       protectedAccess: protectedAccess ?? this.protectedAccess,
@@ -3847,8 +4083,8 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
       includeGroupsActivePeriod:
           includeGroupsActivePeriod ?? this.includeGroupsActivePeriod,
       includeShortsTimer: includeShortsTimer ?? this.includeShortsTimer,
-      includeBedtimeSchedule:
-          includeBedtimeSchedule ?? this.includeBedtimeSchedule,
+      includeFocusSchedules:
+          includeFocusSchedules ?? this.includeFocusSchedules,
     );
   }
 
@@ -3895,9 +4131,9 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
     if (includeShortsTimer.present) {
       map['include_shorts_timer'] = Variable<bool>(includeShortsTimer.value);
     }
-    if (includeBedtimeSchedule.present) {
-      map['include_bedtime_schedule'] =
-          Variable<bool>(includeBedtimeSchedule.value);
+    if (includeFocusSchedules.present) {
+      map['include_focus_schedules'] =
+          Variable<bool>(includeFocusSchedules.value);
     }
     return map;
   }
@@ -3916,7 +4152,7 @@ class ParentalControlsTableCompanion extends UpdateCompanion<ParentalControls> {
           ..write('includeGroupsTimer: $includeGroupsTimer, ')
           ..write('includeGroupsActivePeriod: $includeGroupsActivePeriod, ')
           ..write('includeShortsTimer: $includeShortsTimer, ')
-          ..write('includeBedtimeSchedule: $includeBedtimeSchedule')
+          ..write('includeFocusSchedules: $includeFocusSchedules')
           ..write(')'))
         .toString();
   }
@@ -6085,12 +6321,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $AppRestrictionTableTable appRestrictionTable =
       $AppRestrictionTableTable(this);
-  late final $BedtimeScheduleTableTable bedtimeScheduleTable =
-      $BedtimeScheduleTableTable(this);
   late final $CrashLogsTableTable crashLogsTable = $CrashLogsTableTable(this);
   late final $FocusModeTableTable focusModeTable = $FocusModeTableTable(this);
   late final $FocusProfileTableTable focusProfileTable =
       $FocusProfileTableTable(this);
+  late final $FocusSchedulesTableTable focusSchedulesTable =
+      $FocusSchedulesTableTable(this);
   late final $FocusSessionsTableTable focusSessionsTable =
       $FocusSessionsTableTable(this);
   late final $MindfulSettingsTableTable mindfulSettingsTable =
@@ -6117,10 +6353,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
         appRestrictionTable,
-        bedtimeScheduleTable,
         crashLogsTable,
         focusModeTable,
         focusProfileTable,
+        focusSchedulesTable,
         focusSessionsTable,
         mindfulSettingsTable,
         parentalControlsTable,
@@ -6404,244 +6640,6 @@ typedef $$AppRestrictionTableTableProcessedTableManager = ProcessedTableManager<
     ),
     AppRestriction,
     PrefetchHooks Function()>;
-typedef $$BedtimeScheduleTableTableCreateCompanionBuilder
-    = BedtimeScheduleTableCompanion Function({
-  Value<int> id,
-  Value<TimeOfDayAdapter> scheduleStartTime,
-  Value<TimeOfDayAdapter> scheduleEndTime,
-  Value<int> scheduleDurationInMins,
-  Value<List<bool>> scheduleDays,
-  Value<bool> isScheduleOn,
-  Value<bool> shouldStartDnd,
-  Value<List<String>> distractingApps,
-});
-typedef $$BedtimeScheduleTableTableUpdateCompanionBuilder
-    = BedtimeScheduleTableCompanion Function({
-  Value<int> id,
-  Value<TimeOfDayAdapter> scheduleStartTime,
-  Value<TimeOfDayAdapter> scheduleEndTime,
-  Value<int> scheduleDurationInMins,
-  Value<List<bool>> scheduleDays,
-  Value<bool> isScheduleOn,
-  Value<bool> shouldStartDnd,
-  Value<List<String>> distractingApps,
-});
-
-class $$BedtimeScheduleTableTableFilterComposer
-    extends Composer<_$AppDatabase, $BedtimeScheduleTableTable> {
-  $$BedtimeScheduleTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
-
-  ColumnWithTypeConverterFilters<TimeOfDayAdapter, TimeOfDayAdapter, int>
-      get scheduleStartTime => $composableBuilder(
-          column: $table.scheduleStartTime,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
-
-  ColumnWithTypeConverterFilters<TimeOfDayAdapter, TimeOfDayAdapter, int>
-      get scheduleEndTime => $composableBuilder(
-          column: $table.scheduleEndTime,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
-
-  ColumnFilters<int> get scheduleDurationInMins => $composableBuilder(
-      column: $table.scheduleDurationInMins,
-      builder: (column) => ColumnFilters(column));
-
-  ColumnWithTypeConverterFilters<List<bool>, List<bool>, String>
-      get scheduleDays => $composableBuilder(
-          column: $table.scheduleDays,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
-
-  ColumnFilters<bool> get isScheduleOn => $composableBuilder(
-      column: $table.isScheduleOn, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<bool> get shouldStartDnd => $composableBuilder(
-      column: $table.shouldStartDnd,
-      builder: (column) => ColumnFilters(column));
-
-  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
-      get distractingApps => $composableBuilder(
-          column: $table.distractingApps,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
-}
-
-class $$BedtimeScheduleTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $BedtimeScheduleTableTable> {
-  $$BedtimeScheduleTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get scheduleStartTime => $composableBuilder(
-      column: $table.scheduleStartTime,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get scheduleEndTime => $composableBuilder(
-      column: $table.scheduleEndTime,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<int> get scheduleDurationInMins => $composableBuilder(
-      column: $table.scheduleDurationInMins,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get scheduleDays => $composableBuilder(
-      column: $table.scheduleDays,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<bool> get isScheduleOn => $composableBuilder(
-      column: $table.isScheduleOn,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<bool> get shouldStartDnd => $composableBuilder(
-      column: $table.shouldStartDnd,
-      builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get distractingApps => $composableBuilder(
-      column: $table.distractingApps,
-      builder: (column) => ColumnOrderings(column));
-}
-
-class $$BedtimeScheduleTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $BedtimeScheduleTableTable> {
-  $$BedtimeScheduleTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int>
-      get scheduleStartTime => $composableBuilder(
-          column: $table.scheduleStartTime, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int> get scheduleEndTime =>
-      $composableBuilder(
-          column: $table.scheduleEndTime, builder: (column) => column);
-
-  GeneratedColumn<int> get scheduleDurationInMins => $composableBuilder(
-      column: $table.scheduleDurationInMins, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<List<bool>, String> get scheduleDays =>
-      $composableBuilder(
-          column: $table.scheduleDays, builder: (column) => column);
-
-  GeneratedColumn<bool> get isScheduleOn => $composableBuilder(
-      column: $table.isScheduleOn, builder: (column) => column);
-
-  GeneratedColumn<bool> get shouldStartDnd => $composableBuilder(
-      column: $table.shouldStartDnd, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<List<String>, String> get distractingApps =>
-      $composableBuilder(
-          column: $table.distractingApps, builder: (column) => column);
-}
-
-class $$BedtimeScheduleTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $BedtimeScheduleTableTable,
-    BedtimeSchedule,
-    $$BedtimeScheduleTableTableFilterComposer,
-    $$BedtimeScheduleTableTableOrderingComposer,
-    $$BedtimeScheduleTableTableAnnotationComposer,
-    $$BedtimeScheduleTableTableCreateCompanionBuilder,
-    $$BedtimeScheduleTableTableUpdateCompanionBuilder,
-    (
-      BedtimeSchedule,
-      BaseReferences<_$AppDatabase, $BedtimeScheduleTableTable, BedtimeSchedule>
-    ),
-    BedtimeSchedule,
-    PrefetchHooks Function()> {
-  $$BedtimeScheduleTableTableTableManager(
-      _$AppDatabase db, $BedtimeScheduleTableTable table)
-      : super(TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$BedtimeScheduleTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$BedtimeScheduleTableTableOrderingComposer(
-                  $db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$BedtimeScheduleTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<TimeOfDayAdapter> scheduleStartTime = const Value.absent(),
-            Value<TimeOfDayAdapter> scheduleEndTime = const Value.absent(),
-            Value<int> scheduleDurationInMins = const Value.absent(),
-            Value<List<bool>> scheduleDays = const Value.absent(),
-            Value<bool> isScheduleOn = const Value.absent(),
-            Value<bool> shouldStartDnd = const Value.absent(),
-            Value<List<String>> distractingApps = const Value.absent(),
-          }) =>
-              BedtimeScheduleTableCompanion(
-            id: id,
-            scheduleStartTime: scheduleStartTime,
-            scheduleEndTime: scheduleEndTime,
-            scheduleDurationInMins: scheduleDurationInMins,
-            scheduleDays: scheduleDays,
-            isScheduleOn: isScheduleOn,
-            shouldStartDnd: shouldStartDnd,
-            distractingApps: distractingApps,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<TimeOfDayAdapter> scheduleStartTime = const Value.absent(),
-            Value<TimeOfDayAdapter> scheduleEndTime = const Value.absent(),
-            Value<int> scheduleDurationInMins = const Value.absent(),
-            Value<List<bool>> scheduleDays = const Value.absent(),
-            Value<bool> isScheduleOn = const Value.absent(),
-            Value<bool> shouldStartDnd = const Value.absent(),
-            Value<List<String>> distractingApps = const Value.absent(),
-          }) =>
-              BedtimeScheduleTableCompanion.insert(
-            id: id,
-            scheduleStartTime: scheduleStartTime,
-            scheduleEndTime: scheduleEndTime,
-            scheduleDurationInMins: scheduleDurationInMins,
-            scheduleDays: scheduleDays,
-            isScheduleOn: isScheduleOn,
-            shouldStartDnd: shouldStartDnd,
-            distractingApps: distractingApps,
-          ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ));
-}
-
-typedef $$BedtimeScheduleTableTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $BedtimeScheduleTableTable,
-        BedtimeSchedule,
-        $$BedtimeScheduleTableTableFilterComposer,
-        $$BedtimeScheduleTableTableOrderingComposer,
-        $$BedtimeScheduleTableTableAnnotationComposer,
-        $$BedtimeScheduleTableTableCreateCompanionBuilder,
-        $$BedtimeScheduleTableTableUpdateCompanionBuilder,
-        (
-          BedtimeSchedule,
-          BaseReferences<_$AppDatabase, $BedtimeScheduleTableTable,
-              BedtimeSchedule>
-        ),
-        BedtimeSchedule,
-        PrefetchHooks Function()>;
 typedef $$CrashLogsTableTableCreateCompanionBuilder = CrashLogsTableCompanion
     Function({
   Value<int> id,
@@ -7172,6 +7170,335 @@ typedef $$FocusProfileTableTableProcessedTableManager = ProcessedTableManager<
     ),
     FocusProfile,
     PrefetchHooks Function()>;
+typedef $$FocusSchedulesTableTableCreateCompanionBuilder
+    = FocusSchedulesTableCompanion Function({
+  Value<int> id,
+  Value<String> title,
+  Value<SessionType> sessionType,
+  Value<TimeOfDayAdapter> startTime,
+  Value<TimeOfDayAdapter> endTime,
+  Value<int> durationInMins,
+  Value<List<bool>> days,
+  Value<bool> isEnabled,
+  Value<bool> shouldStartDnd,
+  Value<bool> enforceSession,
+  Value<ScheduleAlarmMode> alarmMode,
+  Value<int> reminderMinsBefore,
+  Value<bool> syncFocusApps,
+  Value<List<String>> distractingApps,
+});
+typedef $$FocusSchedulesTableTableUpdateCompanionBuilder
+    = FocusSchedulesTableCompanion Function({
+  Value<int> id,
+  Value<String> title,
+  Value<SessionType> sessionType,
+  Value<TimeOfDayAdapter> startTime,
+  Value<TimeOfDayAdapter> endTime,
+  Value<int> durationInMins,
+  Value<List<bool>> days,
+  Value<bool> isEnabled,
+  Value<bool> shouldStartDnd,
+  Value<bool> enforceSession,
+  Value<ScheduleAlarmMode> alarmMode,
+  Value<int> reminderMinsBefore,
+  Value<bool> syncFocusApps,
+  Value<List<String>> distractingApps,
+});
+
+class $$FocusSchedulesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $FocusSchedulesTableTable> {
+  $$FocusSchedulesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<SessionType, SessionType, int>
+      get sessionType => $composableBuilder(
+          column: $table.sessionType,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<TimeOfDayAdapter, TimeOfDayAdapter, int>
+      get startTime => $composableBuilder(
+          column: $table.startTime,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<TimeOfDayAdapter, TimeOfDayAdapter, int>
+      get endTime => $composableBuilder(
+          column: $table.endTime,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get durationInMins => $composableBuilder(
+      column: $table.durationInMins,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<bool>, List<bool>, String> get days =>
+      $composableBuilder(
+          column: $table.days,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<bool> get isEnabled => $composableBuilder(
+      column: $table.isEnabled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get shouldStartDnd => $composableBuilder(
+      column: $table.shouldStartDnd,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get enforceSession => $composableBuilder(
+      column: $table.enforceSession,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<ScheduleAlarmMode, ScheduleAlarmMode, int>
+      get alarmMode => $composableBuilder(
+          column: $table.alarmMode,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get reminderMinsBefore => $composableBuilder(
+      column: $table.reminderMinsBefore,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get syncFocusApps => $composableBuilder(
+      column: $table.syncFocusApps, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+      get distractingApps => $composableBuilder(
+          column: $table.distractingApps,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+}
+
+class $$FocusSchedulesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $FocusSchedulesTableTable> {
+  $$FocusSchedulesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sessionType => $composableBuilder(
+      column: $table.sessionType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get startTime => $composableBuilder(
+      column: $table.startTime, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get endTime => $composableBuilder(
+      column: $table.endTime, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get durationInMins => $composableBuilder(
+      column: $table.durationInMins,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get days => $composableBuilder(
+      column: $table.days, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isEnabled => $composableBuilder(
+      column: $table.isEnabled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get shouldStartDnd => $composableBuilder(
+      column: $table.shouldStartDnd,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get enforceSession => $composableBuilder(
+      column: $table.enforceSession,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get alarmMode => $composableBuilder(
+      column: $table.alarmMode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get reminderMinsBefore => $composableBuilder(
+      column: $table.reminderMinsBefore,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get syncFocusApps => $composableBuilder(
+      column: $table.syncFocusApps,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get distractingApps => $composableBuilder(
+      column: $table.distractingApps,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$FocusSchedulesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FocusSchedulesTableTable> {
+  $$FocusSchedulesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SessionType, int> get sessionType =>
+      $composableBuilder(
+          column: $table.sessionType, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int> get startTime =>
+      $composableBuilder(column: $table.startTime, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TimeOfDayAdapter, int> get endTime =>
+      $composableBuilder(column: $table.endTime, builder: (column) => column);
+
+  GeneratedColumn<int> get durationInMins => $composableBuilder(
+      column: $table.durationInMins, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<bool>, String> get days =>
+      $composableBuilder(column: $table.days, builder: (column) => column);
+
+  GeneratedColumn<bool> get isEnabled =>
+      $composableBuilder(column: $table.isEnabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get shouldStartDnd => $composableBuilder(
+      column: $table.shouldStartDnd, builder: (column) => column);
+
+  GeneratedColumn<bool> get enforceSession => $composableBuilder(
+      column: $table.enforceSession, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ScheduleAlarmMode, int> get alarmMode =>
+      $composableBuilder(column: $table.alarmMode, builder: (column) => column);
+
+  GeneratedColumn<int> get reminderMinsBefore => $composableBuilder(
+      column: $table.reminderMinsBefore, builder: (column) => column);
+
+  GeneratedColumn<bool> get syncFocusApps => $composableBuilder(
+      column: $table.syncFocusApps, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get distractingApps =>
+      $composableBuilder(
+          column: $table.distractingApps, builder: (column) => column);
+}
+
+class $$FocusSchedulesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $FocusSchedulesTableTable,
+    FocusSchedule,
+    $$FocusSchedulesTableTableFilterComposer,
+    $$FocusSchedulesTableTableOrderingComposer,
+    $$FocusSchedulesTableTableAnnotationComposer,
+    $$FocusSchedulesTableTableCreateCompanionBuilder,
+    $$FocusSchedulesTableTableUpdateCompanionBuilder,
+    (
+      FocusSchedule,
+      BaseReferences<_$AppDatabase, $FocusSchedulesTableTable, FocusSchedule>
+    ),
+    FocusSchedule,
+    PrefetchHooks Function()> {
+  $$FocusSchedulesTableTableTableManager(
+      _$AppDatabase db, $FocusSchedulesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FocusSchedulesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FocusSchedulesTableTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FocusSchedulesTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<SessionType> sessionType = const Value.absent(),
+            Value<TimeOfDayAdapter> startTime = const Value.absent(),
+            Value<TimeOfDayAdapter> endTime = const Value.absent(),
+            Value<int> durationInMins = const Value.absent(),
+            Value<List<bool>> days = const Value.absent(),
+            Value<bool> isEnabled = const Value.absent(),
+            Value<bool> shouldStartDnd = const Value.absent(),
+            Value<bool> enforceSession = const Value.absent(),
+            Value<ScheduleAlarmMode> alarmMode = const Value.absent(),
+            Value<int> reminderMinsBefore = const Value.absent(),
+            Value<bool> syncFocusApps = const Value.absent(),
+            Value<List<String>> distractingApps = const Value.absent(),
+          }) =>
+              FocusSchedulesTableCompanion(
+            id: id,
+            title: title,
+            sessionType: sessionType,
+            startTime: startTime,
+            endTime: endTime,
+            durationInMins: durationInMins,
+            days: days,
+            isEnabled: isEnabled,
+            shouldStartDnd: shouldStartDnd,
+            enforceSession: enforceSession,
+            alarmMode: alarmMode,
+            reminderMinsBefore: reminderMinsBefore,
+            syncFocusApps: syncFocusApps,
+            distractingApps: distractingApps,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<SessionType> sessionType = const Value.absent(),
+            Value<TimeOfDayAdapter> startTime = const Value.absent(),
+            Value<TimeOfDayAdapter> endTime = const Value.absent(),
+            Value<int> durationInMins = const Value.absent(),
+            Value<List<bool>> days = const Value.absent(),
+            Value<bool> isEnabled = const Value.absent(),
+            Value<bool> shouldStartDnd = const Value.absent(),
+            Value<bool> enforceSession = const Value.absent(),
+            Value<ScheduleAlarmMode> alarmMode = const Value.absent(),
+            Value<int> reminderMinsBefore = const Value.absent(),
+            Value<bool> syncFocusApps = const Value.absent(),
+            Value<List<String>> distractingApps = const Value.absent(),
+          }) =>
+              FocusSchedulesTableCompanion.insert(
+            id: id,
+            title: title,
+            sessionType: sessionType,
+            startTime: startTime,
+            endTime: endTime,
+            durationInMins: durationInMins,
+            days: days,
+            isEnabled: isEnabled,
+            shouldStartDnd: shouldStartDnd,
+            enforceSession: enforceSession,
+            alarmMode: alarmMode,
+            reminderMinsBefore: reminderMinsBefore,
+            syncFocusApps: syncFocusApps,
+            distractingApps: distractingApps,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$FocusSchedulesTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $FocusSchedulesTableTable,
+    FocusSchedule,
+    $$FocusSchedulesTableTableFilterComposer,
+    $$FocusSchedulesTableTableOrderingComposer,
+    $$FocusSchedulesTableTableAnnotationComposer,
+    $$FocusSchedulesTableTableCreateCompanionBuilder,
+    $$FocusSchedulesTableTableUpdateCompanionBuilder,
+    (
+      FocusSchedule,
+      BaseReferences<_$AppDatabase, $FocusSchedulesTableTable, FocusSchedule>
+    ),
+    FocusSchedule,
+    PrefetchHooks Function()>;
 typedef $$FocusSessionsTableTableCreateCompanionBuilder
     = FocusSessionsTableCompanion Function({
   Value<int> id,
@@ -7684,7 +8011,7 @@ typedef $$ParentalControlsTableTableCreateCompanionBuilder
   Value<bool> includeGroupsTimer,
   Value<bool> includeGroupsActivePeriod,
   Value<bool> includeShortsTimer,
-  Value<bool> includeBedtimeSchedule,
+  Value<bool> includeFocusSchedules,
 });
 typedef $$ParentalControlsTableTableUpdateCompanionBuilder
     = ParentalControlsTableCompanion Function({
@@ -7699,7 +8026,7 @@ typedef $$ParentalControlsTableTableUpdateCompanionBuilder
   Value<bool> includeGroupsTimer,
   Value<bool> includeGroupsActivePeriod,
   Value<bool> includeShortsTimer,
-  Value<bool> includeBedtimeSchedule,
+  Value<bool> includeFocusSchedules,
 });
 
 class $$ParentalControlsTableTableFilterComposer
@@ -7756,8 +8083,8 @@ class $$ParentalControlsTableTableFilterComposer
       column: $table.includeShortsTimer,
       builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get includeBedtimeSchedule => $composableBuilder(
-      column: $table.includeBedtimeSchedule,
+  ColumnFilters<bool> get includeFocusSchedules => $composableBuilder(
+      column: $table.includeFocusSchedules,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -7813,8 +8140,8 @@ class $$ParentalControlsTableTableOrderingComposer
       column: $table.includeShortsTimer,
       builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get includeBedtimeSchedule => $composableBuilder(
-      column: $table.includeBedtimeSchedule,
+  ColumnOrderings<bool> get includeFocusSchedules => $composableBuilder(
+      column: $table.includeFocusSchedules,
       builder: (column) => ColumnOrderings(column));
 }
 
@@ -7862,8 +8189,8 @@ class $$ParentalControlsTableTableAnnotationComposer
   GeneratedColumn<bool> get includeShortsTimer => $composableBuilder(
       column: $table.includeShortsTimer, builder: (column) => column);
 
-  GeneratedColumn<bool> get includeBedtimeSchedule => $composableBuilder(
-      column: $table.includeBedtimeSchedule, builder: (column) => column);
+  GeneratedColumn<bool> get includeFocusSchedules => $composableBuilder(
+      column: $table.includeFocusSchedules, builder: (column) => column);
 }
 
 class $$ParentalControlsTableTableTableManager extends RootTableManager<
@@ -7908,7 +8235,7 @@ class $$ParentalControlsTableTableTableManager extends RootTableManager<
             Value<bool> includeGroupsTimer = const Value.absent(),
             Value<bool> includeGroupsActivePeriod = const Value.absent(),
             Value<bool> includeShortsTimer = const Value.absent(),
-            Value<bool> includeBedtimeSchedule = const Value.absent(),
+            Value<bool> includeFocusSchedules = const Value.absent(),
           }) =>
               ParentalControlsTableCompanion(
             id: id,
@@ -7922,7 +8249,7 @@ class $$ParentalControlsTableTableTableManager extends RootTableManager<
             includeGroupsTimer: includeGroupsTimer,
             includeGroupsActivePeriod: includeGroupsActivePeriod,
             includeShortsTimer: includeShortsTimer,
-            includeBedtimeSchedule: includeBedtimeSchedule,
+            includeFocusSchedules: includeFocusSchedules,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -7936,7 +8263,7 @@ class $$ParentalControlsTableTableTableManager extends RootTableManager<
             Value<bool> includeGroupsTimer = const Value.absent(),
             Value<bool> includeGroupsActivePeriod = const Value.absent(),
             Value<bool> includeShortsTimer = const Value.absent(),
-            Value<bool> includeBedtimeSchedule = const Value.absent(),
+            Value<bool> includeFocusSchedules = const Value.absent(),
           }) =>
               ParentalControlsTableCompanion.insert(
             id: id,
@@ -7950,7 +8277,7 @@ class $$ParentalControlsTableTableTableManager extends RootTableManager<
             includeGroupsTimer: includeGroupsTimer,
             includeGroupsActivePeriod: includeGroupsActivePeriod,
             includeShortsTimer: includeShortsTimer,
-            includeBedtimeSchedule: includeBedtimeSchedule,
+            includeFocusSchedules: includeFocusSchedules,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -9112,14 +9439,14 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$AppRestrictionTableTableTableManager get appRestrictionTable =>
       $$AppRestrictionTableTableTableManager(_db, _db.appRestrictionTable);
-  $$BedtimeScheduleTableTableTableManager get bedtimeScheduleTable =>
-      $$BedtimeScheduleTableTableTableManager(_db, _db.bedtimeScheduleTable);
   $$CrashLogsTableTableTableManager get crashLogsTable =>
       $$CrashLogsTableTableTableManager(_db, _db.crashLogsTable);
   $$FocusModeTableTableTableManager get focusModeTable =>
       $$FocusModeTableTableTableManager(_db, _db.focusModeTable);
   $$FocusProfileTableTableTableManager get focusProfileTable =>
       $$FocusProfileTableTableTableManager(_db, _db.focusProfileTable);
+  $$FocusSchedulesTableTableTableManager get focusSchedulesTable =>
+      $$FocusSchedulesTableTableTableManager(_db, _db.focusSchedulesTable);
   $$FocusSessionsTableTableTableManager get focusSessionsTable =>
       $$FocusSessionsTableTableTableManager(_db, _db.focusSessionsTable);
   $$MindfulSettingsTableTableTableManager get mindfulSettingsTable =>

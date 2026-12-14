@@ -83,6 +83,7 @@ class FocusSessionService : Service() {
                 service.getRestrictionManager.updateFocusedApps(
                     focusSession.distractingApps
                 )
+                service.getLaunchTrackingManager.detectActiveAppForFocus()
             }
             mTrackerServiceConn.startAndBind()
 

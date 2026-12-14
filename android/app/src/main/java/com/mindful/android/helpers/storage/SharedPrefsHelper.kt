@@ -34,6 +34,9 @@ object SharedPrefsHelper {
     private const val PREF_KEY_DND_WAKE_LOCK = "dndWakeLock"
     private const val PREF_KEY_EXCLUDED_APPS = "excludedApps"
     private const val PREF_KEY_ACCESSIBILITY_HEARTBEAT = "accessibilityHeartbeat"
+    private const val PREF_KEY_FOCUS_SCHEDULES = "focusSchedules"
+    private const val PREF_KEY_ACTIVE_SCHEDULE_SESSION = "activeScheduleSession"
+    private const val PREF_KEY_COMPLETED_SCHEDULE_SESSIONS = "completedScheduleSessions"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -201,6 +204,70 @@ object SharedPrefsHelper {
         }
 
         return mUniquePrefs!!.getLong(PREF_KEY_ACCESSIBILITY_HEARTBEAT, 0L)
+    }
+
+    /** Get or store the synced JSON array of focus schedules. */
+    fun getSetFocusSchedulesJson(context: Context, json: String?): String {
+        checkAndInitializeUniquePrefs(context)
+        json?.let {
+            mUniquePrefs!!.edit().putString(PREF_KEY_FOCUS_SCHEDULES, it).apply()
+            return it
+        }
+        return mUniquePrefs!!.getString(PREF_KEY_FOCUS_SCHEDULES, "[]") ?: "[]"
+    }
+
+    /** Store or clear the active schedule-triggered focus session payload. */
+    fun setActiveScheduledSessionJson(context: Context, json: String?) {
+        checkAndInitializeUniquePrefs(context)
+        mUniquePrefs!!.edit().apply {
+            if (json == null) remove(PREF_KEY_ACTIVE_SCHEDULE_SESSION)
+            else putString(PREF_KEY_ACTIVE_SCHEDULE_SESSION, json)
+        }.apply()
+    }
+
+    /** Returns the active schedule-triggered focus session metadata without clearing completed events. */
+    fun getActiveScheduledSessionJson(context: Context): JSONObject? {
+        checkAndInitializeUniquePrefs(context)
+        val activeStr =
+            mUniquePrefs!!.getString(PREF_KEY_ACTIVE_SCHEDULE_SESSION, null) ?: return null
+        return try {
+            JSONObject(activeStr)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Appends a completed schedule-triggered focus session entry for Flutter sync. */
+    fun appendCompletedScheduledSession(context: Context, entry: JSONObject) {
+        checkAndInitializeUniquePrefs(context)
+        val raw = mUniquePrefs!!.getString(PREF_KEY_COMPLETED_SCHEDULE_SESSIONS, "[]")
+        val arr = try {
+            JSONArray(raw)
+        } catch (_: Exception) {
+            JSONArray()
+        }
+        arr.put(entry)
+        mUniquePrefs!!.edit().putString(PREF_KEY_COMPLETED_SCHEDULE_SESSIONS, arr.toString()).apply()
+    }
+
+    /** Returns pending active/completed schedule session events as JSON and clears completed list. */
+    fun consumeScheduledSessionEventsJson(context: Context): String {
+        checkAndInitializeUniquePrefs(context)
+        val result = JSONObject()
+        mUniquePrefs!!.getString(PREF_KEY_ACTIVE_SCHEDULE_SESSION, null)?.let { activeStr ->
+            try {
+                result.put("active", JSONObject(activeStr))
+            } catch (_: Exception) {
+            }
+        }
+        val completedRaw = mUniquePrefs!!.getString(PREF_KEY_COMPLETED_SCHEDULE_SESSIONS, "[]")
+        try {
+            result.put("completed", JSONArray(completedRaw))
+        } catch (_: Exception) {
+            result.put("completed", JSONArray())
+        }
+        mUniquePrefs!!.edit().putString(PREF_KEY_COMPLETED_SCHEDULE_SESSIONS, "[]").apply()
+        return result.toString()
     }
 
 

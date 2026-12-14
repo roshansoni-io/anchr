@@ -9,8 +9,10 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
+import 'package:mindful/core/utils/schedule_utils.dart';
 import 'package:mindful/ui/onboarding/onboarding_screen.dart';
 import 'package:mindful/ui/screens/active_session/active_session_screen.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_dashboard_screen.dart';
@@ -20,6 +22,7 @@ import 'package:mindful/ui/screens/focus/focus_screen.dart';
 import 'package:mindful/ui/screens/home/home_screen.dart';
 import 'package:mindful/ui/screens/parental_controls/parental_controls_screen.dart';
 import 'package:mindful/ui/screens/restriction_groups/restriction_groups_screen.dart';
+import 'package:mindful/ui/screens/schedule/schedule_dashboard_screen.dart';
 import 'package:mindful/ui/screens/settings/settings_screen.dart';
 import 'package:mindful/ui/screens/shorts_blocking/shorts_blocking_screen.dart';
 import 'package:mindful/ui/screens/notifications/notifications_screen.dart';
@@ -36,6 +39,7 @@ class AppRoutes {
   static const String activeSessionPath = '/activeSession';
   static const String focusModePath = '/focus';
   static const String focusHistoryPath = '/focusHistory';
+  static const String scheduleDashboardPath = '/scheduleDashboard';
 
   static const String parentalControlsPath = '/parentalControls';
   static const String restrictionGroupsPath = '/restrictionGroups';
@@ -93,6 +97,12 @@ class AppRoutes {
 
     /// Active focus session screen
     activeSessionPath: (context) => const ActiveSessionScreen(),
+
+    /// Schedule dashboard screen
+    scheduleDashboardPath: (context) => ScheduleDashboardScreen(
+          schedule: context.resolveParam<FocusSchedule>("schedule"),
+          preset: context.resolveParam<SuggestedSchedulePreset>("preset"),
+        ),
 
     /// App dashboard screen
     appDashboardPath: (context) => AppDashboardScreen(

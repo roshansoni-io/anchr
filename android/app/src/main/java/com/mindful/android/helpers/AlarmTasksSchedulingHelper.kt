@@ -19,28 +19,33 @@ import android.os.Build
 import android.util.Log
 import com.mindful.android.AppConstants
 import com.mindful.android.generics.SafeServiceConnection
-import com.mindful.android.models.BedtimeSchedule
+import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.models.FocusSchedule
 import com.mindful.android.models.NotificationSettings
-import com.mindful.android.receivers.alarm.BedtimeRoutineReceiver
-import com.mindful.android.receivers.alarm.BedtimeRoutineReceiver.Companion.EXTRA_BEDTIME_SETTINGS_JSON
+import com.mindful.android.receivers.alarm.FocusScheduleReceiver
+import com.mindful.android.receivers.alarm.FocusScheduleReceiver.Companion.EXTRA_FOCUS_SCHEDULE_JSON
 import com.mindful.android.receivers.alarm.MidnightResetReceiver
 import com.mindful.android.receivers.alarm.NotificationBatchReceiver
 import com.mindful.android.receivers.alarm.NotificationBatchReceiver.Companion.EXTRA_NOTIFICATION_SETTINGS_JSON
 import com.mindful.android.receivers.alarm.NotificationBatchReceiver.NotificationBatchWorker
 import com.mindful.android.services.tracking.MindfulTrackerService
+import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.DateTimeUtils.todToTodayCal
 import com.mindful.android.utils.Utils
 import java.util.Calendar
 import java.util.Date
 
 /**
- * Helper class for scheduling alarm tasks related to bedtime routines and midnight resets.
+ * Helper class for scheduling alarm tasks related to focus schedules, notification batching, and midnight resets.
  */
 object AlarmTasksSchedulingHelper {
     private const val TAG = "Mindful.AlarmTasksSchedulingHelper"
     private const val MIDNIGHT_RESET_ALARM_ID = 101
-    private const val BEDTIME_ROUTINE_ALARM_ID = 102
     private const val NOTIFICATION_BATCH_ALARM_ID = 103
+    private const val FOCUS_SCHEDULE_ALARM_ID_BASE = 2000
+
+    private fun scheduleRequestCode(scheduleId: Int, slot: Int): Int =
+        FOCUS_SCHEDULE_ALARM_ID_BASE + scheduleId * 10 + slot
 
 
     /**
@@ -89,102 +94,129 @@ object AlarmTasksSchedulingHelper {
     }
 
     /**
-     * Schedules the bedtime alert, start, and stop tasks based on the bedtime settings.
-     *
-     * @param context         The application context.
-     * @param jsonBedtimeSettings The json string representation of Bedtime settings object used for scheduling.
+     * Cancels previously armed alarms and schedules all enabled [FocusSchedule] entries.
      */
-    fun scheduleBedtimeRoutineTasks(context: Context, jsonBedtimeSettings: String) {
-        val bedtimeSchedule = BedtimeSchedule.fromJson(jsonBedtimeSettings)
-        val extraMap = mapOf(
-            EXTRA_BEDTIME_SETTINGS_JSON to jsonBedtimeSettings
+    fun syncFocusSchedules(context: Context, schedulesJsonArray: String) {
+        val oldSchedules = FocusSchedule.listFromJson(
+            SharedPrefsHelper.getSetFocusSchedulesJson(context, null)
         )
+        oldSchedules.forEach { cancelFocusScheduleTasks(context, it.id) }
 
-        val nowInMs = System.currentTimeMillis()
-        var alertTimeMs = todToTodayCal(bedtimeSchedule.scheduleStartTime - 30).timeInMillis
-        var startTimeMs = todToTodayCal(bedtimeSchedule.scheduleStartTime).timeInMillis
-        var endTimeMs =
-            todToTodayCal(bedtimeSchedule.scheduleStartTime + bedtimeSchedule.scheduleDurationInMins).timeInMillis
-
-        // Bedtime is already ended then reschedule for the next day
-        if (endTimeMs < nowInMs) {
-            alertTimeMs += AppConstants.ONE_DAY_IN_MS
-            startTimeMs += AppConstants.ONE_DAY_IN_MS
-            endTimeMs += AppConstants.ONE_DAY_IN_MS
-        }
-
-        // If alert time is in future
-        if (alertTimeMs > nowInMs) {
-            scheduleOrUpdateExactAlarmTask(
-                context = context,
-                receiverClass = BedtimeRoutineReceiver::class.java,
-                intentAction = BedtimeRoutineReceiver.ACTION_ALERT_BEDTIME,
-                epochTimeMs = alertTimeMs,
-                requestCode = BEDTIME_ROUTINE_ALARM_ID,
-                extraMap = extraMap,
-            )
-        }
-
-        // Bedtime start and stop tasks
-        scheduleOrUpdateExactAlarmTask(
-            context = context,
-            receiverClass = BedtimeRoutineReceiver::class.java,
-            intentAction = BedtimeRoutineReceiver.ACTION_START_BEDTIME,
-            epochTimeMs = startTimeMs,
-            requestCode = BEDTIME_ROUTINE_ALARM_ID,
-            extraMap = extraMap,
-        )
-        scheduleOrUpdateExactAlarmTask(
-            context = context,
-            receiverClass = BedtimeRoutineReceiver::class.java,
-            intentAction = BedtimeRoutineReceiver.ACTION_STOP_BEDTIME,
-            epochTimeMs = endTimeMs,
-            requestCode = BEDTIME_ROUTINE_ALARM_ID,
-            extraMap = extraMap,
-        )
-        Log.d(
-            TAG, """
-                 scheduleBedtimeStartTask: Bedtime routine tasks scheduled successfully for - 
-                 alert: ${if (alertTimeMs > nowInMs) "" else "(skipping) "}${Date(alertTimeMs)}
-                 start: ${Date(startTimeMs)}
-                 end: ${Date(endTimeMs)}
-                 """.trimIndent()
-        )
-    }
-
-
-    /**
-     * Cancels both scheduled start and stop bedtime routine tasks.
-     *
-     * @param context The application context.
-     */
-    fun cancelBedtimeRoutineTasks(context: Context) {
-        // Cancel the alarms
-        cancelExactAlarmTasks(
-            context = context,
-            receiverClass = BedtimeRoutineReceiver::class.java,
-            requestCode = BEDTIME_ROUTINE_ALARM_ID,
-            intentActions = listOf(
-                BedtimeRoutineReceiver.ACTION_ALERT_BEDTIME,
-                BedtimeRoutineReceiver.ACTION_START_BEDTIME,
-                BedtimeRoutineReceiver.ACTION_STOP_BEDTIME
-            ),
-        )
-
-        // Let service know
-        runCatching {
-            if (Utils.isServiceRunning(context, MindfulTrackerService::class.java)) {
-                val conn = SafeServiceConnection(context, MindfulTrackerService::class.java)
-                conn.setOnConnectedCallback { service ->
-                    service.getRestrictionManager.updateBedtimeApps(
-                        null
-                    )
-                }
-                conn.bindService()
-                conn.unBindService()
+        SharedPrefsHelper.getSetFocusSchedulesJson(context, schedulesJsonArray)
+        val newSchedules = FocusSchedule.listFromJson(schedulesJsonArray)
+        newSchedules.forEach { schedule ->
+            if (schedule.isEnabled &&
+                schedule.durationInMins > 0 &&
+                schedule.distractingApps.isNotEmpty() &&
+                schedule.days.any { it }
+            ) {
+                scheduleSingleFocusScheduleTasks(context, schedule)
             }
         }
-        Log.d(TAG, "cancelBedtimeRoutineTasks: Bedtime routine tasks cancelled successfully")
+    }
+
+    /**
+     * Schedules reminder, start, and stop alarms for the next active window of [schedule].
+     */
+    fun scheduleSingleFocusScheduleTasks(
+        context: Context,
+        schedule: FocusSchedule,
+        rawJsonOverride: String? = null,
+    ) {
+        val scheduleJson = rawJsonOverride ?: findScheduleJsonById(context, schedule.id) ?: return
+        val extraMap = mapOf(EXTRA_FOCUS_SCHEDULE_JSON to scheduleJson)
+        val nowMs = System.currentTimeMillis()
+
+        for (dayOffset in -1..7) {
+            val cal = todToTodayCal(schedule.startTime).apply {
+                add(Calendar.DATE, dayOffset)
+            }
+            val dayIndex = (cal[Calendar.DAY_OF_WEEK] + 5) % 7
+            if (!schedule.days.getOrElse(dayIndex) { false }) continue
+
+            val startMs = cal.timeInMillis
+            val endMs = startMs + schedule.durationInMins * 60_000L
+            if (endMs <= nowMs) continue
+
+            if (startMs > nowMs) {
+                if (schedule.reminderMinsBefore > 0) {
+                    val alertMs = startMs - schedule.reminderMinsBefore * 60_000L
+                    if (alertMs > nowMs) {
+                        scheduleOrUpdateExactAlarmTask(
+                            context = context,
+                            receiverClass = FocusScheduleReceiver::class.java,
+                            intentAction = FocusScheduleReceiver.ACTION_ALERT_SCHEDULE,
+                            requestCode = scheduleRequestCode(schedule.id, 1),
+                            epochTimeMs = alertMs,
+                            extraMap = extraMap,
+                        )
+                    }
+                }
+
+                scheduleOrUpdateExactAlarmTask(
+                    context = context,
+                    receiverClass = FocusScheduleReceiver::class.java,
+                    intentAction = FocusScheduleReceiver.ACTION_START_SCHEDULE,
+                    requestCode = scheduleRequestCode(schedule.id, 2),
+                    epochTimeMs = startMs,
+                    extraMap = extraMap,
+                    useAlarmClock = schedule.alarmMode == 2,
+                )
+            }
+
+            scheduleOrUpdateExactAlarmTask(
+                context = context,
+                receiverClass = FocusScheduleReceiver::class.java,
+                intentAction = FocusScheduleReceiver.ACTION_STOP_SCHEDULE,
+                requestCode = scheduleRequestCode(schedule.id, 3),
+                epochTimeMs = endMs,
+                extraMap = extraMap,
+                useAlarmClock = schedule.alarmMode == 2,
+            )
+
+            Log.d(
+                TAG,
+                "scheduleSingleFocusScheduleTasks: [${schedule.title}] start=${Date(startMs)} end=${Date(endMs)}"
+            )
+            break
+        }
+    }
+
+    private fun findScheduleJsonById(context: Context, id: Int): String? {
+        return try {
+            val arr = org.json.JSONArray(SharedPrefsHelper.getSetFocusSchedulesJson(context, null))
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                if (obj.optInt("id", -1) == id) return obj.toString()
+            }
+            null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Cancels scheduled alarms for a single [FocusSchedule] ID.
+     */
+    fun cancelFocusScheduleTasks(context: Context, scheduleId: Int) {
+        cancelExactAlarmTasks(
+            context = context,
+            receiverClass = FocusScheduleReceiver::class.java,
+            requestCode = scheduleRequestCode(scheduleId, 1),
+            intentActions = listOf(FocusScheduleReceiver.ACTION_ALERT_SCHEDULE),
+        )
+        cancelExactAlarmTasks(
+            context = context,
+            receiverClass = FocusScheduleReceiver::class.java,
+            requestCode = scheduleRequestCode(scheduleId, 2),
+            intentActions = listOf(FocusScheduleReceiver.ACTION_START_SCHEDULE),
+        )
+        cancelExactAlarmTasks(
+            context = context,
+            receiverClass = FocusScheduleReceiver::class.java,
+            requestCode = scheduleRequestCode(scheduleId, 3),
+            intentActions = listOf(FocusScheduleReceiver.ACTION_STOP_SCHEDULE),
+        )
     }
 
     /**
@@ -264,6 +296,7 @@ object AlarmTasksSchedulingHelper {
         requestCode: Int,
         epochTimeMs: Long,
         extraMap: Map<String, String>? = null,
+        useAlarmClock: Boolean = false,
     ) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context.applicationContext, receiverClass).setAction(intentAction)
@@ -281,13 +314,20 @@ object AlarmTasksSchedulingHelper {
         )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    epochTimeMs,
-                    pendingIntent
-                )
+            if (!alarmManager.canScheduleExactAlarms()) {
+                Log.w(TAG, "scheduleOrUpdateExactAlarmTask: Exact alarm permission missing")
+                return
             }
+        }
+
+        if (useAlarmClock) {
+            alarmManager.setAlarmClock(
+                AlarmManager.AlarmClockInfo(
+                    epochTimeMs,
+                    AppUtils.getPendingIntentForMindfulUri(context)
+                ),
+                pendingIntent
+            )
         } else {
             alarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,

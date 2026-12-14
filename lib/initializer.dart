@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
+import 'package:mindful/core/utils/schedule_utils.dart';
 
 /// Initializer to initialize necessary things.
 class Initializer {
@@ -41,9 +42,22 @@ class Initializer {
     await MethodChannelService.instance
         .updateRestrictionsGroups(restrictionGroups);
 
-    /// Fetch and update bedtime routine
-    final bedtime = await uniqueDao.loadBedtimeSchedule();
-    await MethodChannelService.instance.updateBedtimeSchedule(bedtime);
+    /// Fetch and update focus schedules with resolved distracting apps
+    final schedules = await dynamicDao.fetchFocusSchedules();
+    final focusMode = await uniqueDao.loadFocusModeSettings();
+    final focusProfile =
+        await dynamicDao.fetchFocusProfileBySessionType(focusMode.sessionType);
+    await MethodChannelService.instance.updateFocusSchedules(
+      schedules
+          .map(
+            (s) => serializeScheduleForNative(
+              s,
+              resolvedApps:
+                  s.syncFocusApps ? focusProfile.distractingApps : s.distractingApps,
+            ),
+          )
+          .toList(),
+    );
 
     /// Fetch and update wellbeing
     final wellbeing = await uniqueDao.loadWellBeingSettings();

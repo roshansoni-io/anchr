@@ -73,9 +73,9 @@ class ParentalControlsTable extends Table {
   BoolColumn get includeShortsTimer =>
       boolean().withDefault(const Constant(false))();
 
-  /// Flag indicating if bedtime schedule is included in the invincible mode
+  /// Flag indicating if active focus schedules are included in the invincible mode
   ///
-  /// If included user cannot modify bedtime schedule during the active period
-  BoolColumn get includeBedtimeSchedule =>
+  /// If included user cannot modify focus schedules during their active period
+  BoolColumn get includeFocusSchedules =>
       boolean().withDefault(const Constant(false))();
 }

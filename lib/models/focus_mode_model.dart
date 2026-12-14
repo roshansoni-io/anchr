@@ -19,19 +19,29 @@ class FocusModeModel {
   final FocusProfile focusProfile;
   final AsyncValue<FocusSession?> activeSession;
   final int elapsedTimeSec;
+  final int? activeScheduleId;
+  final String? activeScheduleTitle;
+  final bool? activeScheduleEnforce;
 
   const FocusModeModel({
     required this.focusMode,
     required this.focusProfile,
     this.activeSession = const AsyncLoading(),
     this.elapsedTimeSec = 0,
+    this.activeScheduleId,
+    this.activeScheduleTitle,
+    this.activeScheduleEnforce,
   });
+
+  /// Effective enforce state accounting for schedule-driven focus sessions.
+  bool get effectiveEnforceSession =>
+      activeScheduleEnforce ?? focusProfile.enforceSession;
 
   FocusModeModel removeActiveSession() {
     return FocusModeModel(
       focusMode: focusMode,
       focusProfile: focusProfile,
-      elapsedTimeSec: elapsedTimeSec,
+      elapsedTimeSec: 0,
       activeSession: const AsyncData(null),
     );
   }
@@ -41,12 +51,19 @@ class FocusModeModel {
     FocusProfile? focusProfile,
     FocusSession? activeSession,
     int? elapsedTimeSec,
+    int? activeScheduleId,
+    String? activeScheduleTitle,
+    bool? activeScheduleEnforce,
   }) {
     return FocusModeModel(
       focusMode: focusMode ?? this.focusMode,
       focusProfile: focusProfile ?? this.focusProfile,
       elapsedTimeSec: elapsedTimeSec ?? this.elapsedTimeSec,
       activeSession: AsyncData(activeSession ?? this.activeSession.value),
+      activeScheduleId: activeScheduleId ?? this.activeScheduleId,
+      activeScheduleTitle: activeScheduleTitle ?? this.activeScheduleTitle,
+      activeScheduleEnforce:
+          activeScheduleEnforce ?? this.activeScheduleEnforce,
     );
   }
 }

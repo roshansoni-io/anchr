@@ -354,9 +354,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get focus_mode_tip => '需要更加专注？打开专注模式以在执行任务时不被应用和通知打扰。';
 
   @override
-  String get bedtime_reminder_tip => '想要提升你的睡眠质量？设置一个睡眠提醒以提升睡眠品质。';
-
-  @override
   String get custom_blocking_tip => '需要自定义体验？创建符合您需求的应用拦截规则。';
 
   @override
@@ -627,33 +624,145 @@ class AppLocalizationsZh extends AppLocalizations {
   String get new_schedule_dialog_field_label => '时间表名称';
 
   @override
-  String get bedtime_tab_title => '睡眠时间';
+  String get create_schedule_fab_button => 'Create schedule';
 
   @override
-  String get bedtime_tab_info =>
-      '通过选择时间段和一周中的某些天来设置睡眠时间表。选择分散注意力的应用以进行屏蔽，并启用勿扰模式（DND），以便度过一个宁静的夜晚。';
+  String get schedule_tab_info =>
+      'Schedules automatically turn Focus Mode on during your chosen hours. Tap + on a suggestion below or create your own schedule.';
 
   @override
-  String get schedule_tile_title => '时间表';
+  String get your_schedules_heading => 'Your schedules';
 
   @override
-  String get schedule_tile_subtitle => '启用或禁用每日时间表。';
+  String get suggested_schedules_heading => 'Suggested schedules';
 
   @override
-  String get bedtime_no_days_selected_snack_alert => '请至少选择一周中的某一天。';
+  String get schedules_empty_title => 'No schedules yet';
 
   @override
-  String get bedtime_minimum_duration_snack_alert => '睡眠时间的总时长必须至少为30分钟。';
+  String get schedules_empty_subtitle =>
+      'Tap + on any suggested schedule below or use \'Create schedule\' to run Focus Mode automatically.';
+
+  @override
+  String schedule_added_snack_alert(String title) {
+    return 'Added \'$title\' schedule.';
+  }
+
+  @override
+  String schedule_apps_count_label(num count) {
+    return '$count apps';
+  }
+
+  @override
+  String schedule_overlap_warning(String title) {
+    return 'Overlaps with \'$title\'.';
+  }
+
+  @override
+  String get schedule_dashboard_title => 'New schedule';
+
+  @override
+  String get schedule_dashboard_info =>
+      'Configure when this schedule runs, alarm behavior, DND, and blocked apps. Focus Mode activates automatically during the window.';
+
+  @override
+  String get schedule_details_heading => 'Schedule details';
+
+  @override
+  String get schedule_title_tile_title => 'Schedule title';
+
+  @override
+  String get schedule_title_dialog_info =>
+      'Enter a clear name for this schedule (for example Morning Focus or Deep Work).';
+
+  @override
+  String get schedule_enable_tile_title => 'Enable schedule';
+
+  @override
+  String get schedule_enable_tile_subtitle =>
+      'Automatically run Focus Mode during this window.';
+
+  @override
+  String get schedule_time_heading => 'Time & days';
+
+  @override
+  String get schedule_overnight_label => 'Next day';
+
+  @override
+  String get schedule_days_everyday => 'Every day';
+
+  @override
+  String get schedule_days_weekdays => 'Weekdays';
+
+  @override
+  String get schedule_days_weekends => 'Weekends';
+
+  @override
+  String get schedule_alarm_and_focus_heading => 'Alarm & Focus';
+
+  @override
+  String get schedule_alarm_mode_tile_title => 'Start & end alarm';
+
+  @override
+  String get schedule_alarm_mode_notification => 'Notification';
+
+  @override
+  String get schedule_alarm_mode_chime => 'Chime';
+
+  @override
+  String get schedule_alarm_mode_alarm => 'Full alarm';
+
+  @override
+  String get schedule_reminder_tile_title => 'Pre-start reminder';
+
+  @override
+  String get schedule_reminder_off_label => 'Off';
+
+  @override
+  String schedule_reminder_mins_label(num minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get schedule_enforce_tile_subtitle =>
+      'Prevents stopping Focus Mode early while this schedule runs.';
+
+  @override
+  String get schedule_blocked_apps_heading => 'Apps to block';
+
+  @override
+  String get schedule_sync_focus_apps_tile_title => 'Sync with Focus Mode apps';
+
+  @override
+  String schedule_sync_focus_apps_tile_subtitle(num count) {
+    return 'Automatically blocks your $count Focus Mode distracting apps.';
+  }
+
+  @override
+  String get schedule_no_days_snack_alert =>
+      'Select at least one day of the week.';
+
+  @override
+  String get schedule_minimum_duration_snack_alert =>
+      'Schedule duration must be at least 5 minutes.';
+
+  @override
+  String get delete_schedule_dialog_title => 'Delete schedule';
+
+  @override
+  String delete_schedule_dialog_info(String title) {
+    return 'Are you sure you want to delete \'$title\'?';
+  }
+
+  @override
+  String get delete_schedule_tile_subtitle =>
+      'Permanently remove this schedule and its alarms.';
 
   @override
   String get distracting_apps_tile_title => '分散注意力的应用';
 
   @override
   String get distracting_apps_tile_subtitle => '选择哪些应用会干扰你的睡前例行程序。';
-
-  @override
-  String get bedtime_distracting_apps_modify_snack_alert =>
-      '在睡眠时间表激活时，不允许修改分散注意力的应用列表。';
 
   @override
   String get parental_controls_tab_title => '家长控制';
@@ -712,11 +821,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '防止在达到每日短视频限制后进行更改。';
 
   @override
-  String get invincible_mode_include_bedtime_tile_title => '包含睡眠时间';
+  String get invincible_mode_include_schedules_tile_title =>
+      'Include focus schedules';
 
   @override
-  String get invincible_mode_include_bedtime_tile_subtitle =>
-      '防止在活跃的睡眠时间表期间进行更改。';
+  String get invincible_mode_include_schedules_tile_subtitle =>
+      'Prevents modifying an active schedule while it is running.';
 
   @override
   String get protected_access_tile_title => '受保护访问';
@@ -918,7 +1028,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get no_upcoming_schedule_subtitle =>
-      'Set a bedtime or focus schedule in the Schedule tab.';
+      'Create a schedule in the Schedule tab to auto-start Focus Mode.';
 
   @override
   String starts_in_label(String timeString) {
