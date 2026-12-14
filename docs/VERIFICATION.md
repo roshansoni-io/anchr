@@ -1,18 +1,18 @@
 # 🔏 Verification
 
-APK released on Google Play and GitHub are signed using Google Play Signing. They can
-be verified using
-[apksigner](https://developer.android.com/studio/command-line/apksigner.html#options-verify) :
+anchr release APKs are signed with the project's release key. Verify a downloaded APK with
+[apksigner](https://developer.android.com/studio/command-line/apksigner.html#options-verify):
 
 ```sh
-apksigner verify --print-certs --verbose mindful.apk
+apksigner verify --print-certs --verbose anchr-1.0.0-arm64-v8a.apk
 ```
 
-The certificate fingerprints should correspond to the ones listed below:
+The certificate details should match:
 
 ```sh
-dn: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US
-SHA-256 digest: BE:67:D0:87:0C:16:B4:E8:35:43:2E:03:FD:DC:D1:76:C2:86:6E:99:71:54:1F:97:97:6C:1A:01:8C:C4:0F:C8
-SHA-1 digest: 46:6E:49:25:55:62:50:44:19:ED:9B:9E:C6:D8:A5:1F:D7:48:11:D1
-MD5 digest: D2:D2:8F:6F:40:73:56:33:EC:D7:BD:EB:E2:0E:EC:AB
+Owner: CN=Roshan Soni, OU=anchr, O=anchr, L=India, ST=India, C=IN
+SHA-1: DF:B4:65:EB:4E:02:FD:E7:A0:7C:0E:F5:4D:31:B5:1D:36:8E:EC:BD
+SHA-256: 83:8D:83:3C:4B:70:03:45:46:BA:53:C4:EA:A3:9F:3D:26:B9:AE:B0:4C:DD:08:0B:41:50:80:36:A3:C6:C9:69
 ```
+
+> If anchr is later distributed through Google Play with Play App Signing, Play re-signs the APK with its own certificate, so the fingerprint will differ from the one above.

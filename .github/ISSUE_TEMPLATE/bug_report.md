@@ -6,7 +6,7 @@ labels: bug
 assignees: ""
 ---
 
-**Have you checked it on [Issues](https://github.com/roshansoni-io/Mindful/issues) ?**
+**Have you checked it on [Issues](https://github.com/roshansoni-io/anchr/issues) ?**
 
 **Describe the bug**
 A clear and concise description of what the bug is.
@@ -26,7 +26,7 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Additional context**
-Mindful's version -
+anchr's version -
 Android version -
 Device manufacturer -
 Device OS/ROM -

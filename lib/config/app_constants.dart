@@ -33,7 +33,7 @@ class AppConstants {
 
   /// Project links
   static const upstreamGithubUrl = "https://github.com/akaMrNagar/Mindful";
-  static const githubUrl = "https://github.com/roshansoni-io/Mindful";
+  static const githubUrl = "https://github.com/roshansoni-io/anchr";
 
   /// Links this fork does not provide yet. Keep them blank instead of
   /// pointing users to the upstream project's pages.
@@ -45,13 +45,13 @@ class AppConstants {
   static const faqsUrl = "";
 
   static String githubChangeLogUrl(String appVersion) =>
-      "https://github.com/roshansoni-io/Mindful/releases/tag/$appVersion";
+      "https://github.com/roshansoni-io/anchr/releases/tag/$appVersion";
 
   static const githubIssueDirectUrl =
-      "https://github.com/roshansoni-io/Mindful/issues/new?template=bug_report.md";
+      "https://github.com/roshansoni-io/anchr/issues/new?template=bug_report.md";
 
   static const githubSuggestionDirectUrl =
-      "https://github.com/roshansoni-io/Mindful/issues/new?template=feature_request.md";
+      "https://github.com/roshansoni-io/anchr/issues/new?template=feature_request.md";
 
   static const gitHubDonationSectionUrl = "";
   static const githubFeedbackSectionUrl = "";

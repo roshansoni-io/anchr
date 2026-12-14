@@ -1,6 +1,6 @@
-# Mindful API
+# anchr API
 
-Mindful supports **deep linking** for external apps, browsers, or command-line tools to interact with the app. Right now it only supports opening screen but in future we are planning to support integration with third party apps.
+anchr supports **deep linking** for external apps, browsers, or command-line tools to interact with the app. Right now it only supports opening screen but in future we are planning to support integration with third party apps.
 
 ### Future plans -
 
@@ -106,7 +106,7 @@ Mindful supports **deep linking** for external apps, browsers, or command-line t
 
 ## Testing 
 
-Please ensure Mindful is installed before testing. To test deep links manually, you can use the following methods:  
+Please ensure anchr is installed before testing. To test deep links manually, you can use the following methods:  
 
 ### **Using ADB Command:**  
 ```sh

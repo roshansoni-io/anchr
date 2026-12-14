@@ -1,123 +1,81 @@
-
-> [!NOTE]
-> **Fork notice**
->
-> This project is a fork of [Mindful](https://github.com/akaMrNagar/Mindful), originally created by Pawan Nagar.
-> This fork is maintained by [roshansoni-io](https://github.com/roshansoni-io/Mindful).
->
-> The original Mindful project is credited in the [NOTICE](NOTICE) file. This fork does not operate the upstream website, store listing, social accounts, or donation pages.
-
 <div align="center">
-    <a href="https://github.com/roshansoni-io/Mindful"><img alt="Icon" src="docs/assets/mindful.png" width="144px" /></a>
-    <h1> <b>Mindful</b></h1>
-    <a href="https://github.com/roshansoni-io/Mindful/releases/latest"><img src="docs/assets/github_badge.png" height="96" /></a>
+  <img src="docs/assets/anchr.png" width="120" alt="anchr" />
+  <h1>anchr</h1>
+  <p><b>Stay anchored to what matters.</b></p>
+
+  <a href="https://github.com/roshansoni-io/anchr/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/roshansoni-io/anchr?color=black&label=release" /></a>
+  <a href="https://github.com/roshansoni-io/anchr/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/roshansoni-io/anchr/total?color=black" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-GPL--2.0-black" /></a>
+  <a href="docs/API.md"><img alt="API" src="https://img.shields.io/badge/docs-API-black" /></a>
 </div>
 
+**anchr** is a free, open-source Android app for focus and digital wellbeing. It brings focus sessions, screen-time limits, app and internet blocking, notification control, and automatic focus schedules together in one place — with everything stored on your device.
 
-**Mindful** is a free and open-source app designed to help you regain control over your digital habits, improve your focus, and boost productivity. Whether you're battling social media addiction, struggling to stay focused, or simply looking for a way to better manage your screen time, Mindful is here to assist.
+## Features
 
+- **Focus sessions** — Start a session with a countdown or stopwatch, choose a session type, and review your focus timeline.
+- **Screen-time limits** — Set daily limits per app or per group. Invincible Mode keeps restrictions in place once a limit is reached.
+- **Usage insights** — See screen time, app usage, and data usage across the week.
+- **App & internet blocking** — Block distracting apps or cut their internet access through a local VPN, and filter adult content.
+- **Notification control** — Batch, schedule, or mute app notifications, and keep interruptions low during focus.
+- **Focus schedules** — Turn focus mode on automatically by time and day, with DND, reminders, alarms, and per-schedule app lists.
+- **Parental controls** — Protect restrictions with device-admin permissions, biometrics, and tamper-resistant settings.
+- **Private by design** — No ads, no accounts, and no tracking. anchr works offline and keeps your data on your device.
 
-[![API](https://img.shields.io/badge/API-🤖-black)](docs/API.md)
-[![Contribute](https://img.shields.io/badge/Build_&_Contribute-🛠️-black)](docs/CONTRIBUTING.md)
-[![Verify](https://img.shields.io/badge/Verify-🔐-black)](docs/VERIFICATION.md) 
-[![Faqs](https://img.shields.io/badge/FAQs-🙋-black)](docs/FAQS.md) 
-[![Featured](https://img.shields.io/badge/Featured-🎉-black)](docs/FEATURED.md) 
-[![GitHub](https://img.shields.io/github/downloads/roshansoni-io/Mindful/total?label=Downloads&logo=github&cacheSeconds=3600)](https://github.com/roshansoni-io/Mindful/releases/latest)
+## Install
 
----
+Download the APK for your device from [Releases](https://github.com/roshansoni-io/anchr/releases/latest):
 
-| <img src="docs/assets/screenshots/screenshot_1.png"> | <img src="docs/assets/screenshots/screenshot_2.png"> | <img src="docs/assets/screenshots/screenshot_3.png"> | <img src="docs/assets/screenshots/screenshot_4.png"> |
-| ---------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
-| <img src="docs/assets/screenshots/screenshot_5.png"> | <img src="docs/assets/screenshots/screenshot_6.png"> | <img src="docs/assets/screenshots/screenshot_7.png"> | <img src="docs/assets/screenshots/screenshot_8.png"> |
+| ABI | Use for |
+| --- | --- |
+| `arm64-v8a` | Most phones (recommended) |
+| `armeabi-v7a` | Older 32-bit devices |
+| `x86_64` | Emulators and Chromebooks |
 
-# 💪 Features
+Every release includes a `SHA256SUMS.txt` file. anchr requires Android 7.0 (API 24) or newer.
 
-- ### 1. Focus Mode
-    Stay on track with session types like Study, Work, or Creative. Use countdown or stopwatch modes, and review your session timeline to track progress and stay consistent.
+## Build from source
 
-- ### 2. Screen Time Limits
-    Set daily usage limits for apps — especially for addictive short content like Reels or Shorts. Group similar apps, add shared limits, and enable Invincible Mode to lock restrictions after they're hit.
+You need Flutter (stable channel), JDK 17, and the Android SDK.
 
-- ### 3. Detailed Usage Insights
-    Check weekly screen time, app usage, and data consumption. Mindful helps you understand your habits so you can take control of your time.
+```sh
+git clone https://github.com/roshansoni-io/anchr.git
+cd anchr
+flutter pub get
+flutter build apk --release --split-per-abi
+```
 
-- ### 4. App & Internet Blocking
-    Block distracting apps or cut off internet access with one tap. Filter adult content and create a focused, safe environment for work or study.
+To sign a release build, create `android/key.properties` (it is gitignored):
 
-- ### 5. Notification Management
-    Batch notifications, schedule delivery, or mute apps during focus time. Keep interruptions low and your attention high.
+```properties
+storeFile=release.jks
+storePassword=your-store-password
+keyAlias=your-key-alias
+keyPassword=your-key-password
+```
 
-- ### 6. Bedtime Mode
-    Wind down with paused apps and DND during sleep hours. Wake up to a clean slate — apps resume automatically when the day begins.
+See [CONTRIBUTING](docs/CONTRIBUTING.md) for the full development setup and [API](docs/API.md) for deep links.
 
-- ### 7. Parental Controls
-    Set healthy digital habits for children with tamper-proof restrictions, invincible mode, and optional biometric lock.
+## Releases
 
-- ### 8. Privacy-First & Open Source
-    No ads. No tracking. Mindful works completely offline, keeping your data on your device and it's fully open-source, forever.
+Pushing a `v*` tag runs the [Release APKs](.github/workflows/release.yml) workflow. It builds signed APKs per ABI and publishes them, with checksums, to a GitHub Release.
 
-> [!IMPORTANT]
-> ## Why _internet_ permission in manifest?
-> 
-> Android restricts apps from creating and protecting Local VPN tunnels without network permission. The Local VPN allows Mindful to block internet access for selected apps. This is why you see the network permission in Mindful's manifest. However, rest assured that Mindful does not collect or transmit any user data. You can verify this by checking the network usage in the app or in your device settings. 
+## Privacy
 
+anchr does not collect or transmit personal data. The `INTERNET` permission is required only for the local VPN that blocks internet access for selected apps; no traffic is sent to a remote server.
 
+Release APKs are signed with the certificate listed in [Verification](docs/VERIFICATION.md).
 
-# Donate
+## Feedback
 
-This fork does not accept donations. Mindful is free and open-source software, and it will stay that way.
+- [Report a bug](https://github.com/roshansoni-io/anchr/issues/new?template=bug_report.md)
+- [Request a feature](https://github.com/roshansoni-io/anchr/issues/new?template=feature_request.md)
+- [Report a vulnerability](https://github.com/roshansoni-io/anchr/security/advisories/new)
 
-If you would like to support the original project and its author, Pawan Nagar, please use the official upstream channels:
+## Credits & license
 
-- [Mindful on GitHub](https://github.com/akaMrNagar/Mindful)
-- [Buy Me a Coffee](https://www.buymeacoffee.com/akamrnagar)
-- [GitHub Sponsors](https://github.com/sponsors/akamrnagar)
+anchr is a fork of [Mindful](https://github.com/akaMrNagar/Mindful), originally created by [Pawan Nagar](https://github.com/akaMrNagar). Upstream copyright notices and attribution are kept intact; see [NOTICE](NOTICE). Translations are inherited from the upstream project and its Crowdin contributors.
 
+Licensed under the [GNU General Public License v2.0](LICENSE).
 
-# Feedback and Support
-
-Your feedback is invaluable! If you have suggestions, encounter issues, or simply want to share your thoughts, please reach out through the following channels:
-
-* **[GitHub (bug)](https://github.com/roshansoni-io/Mindful/issues/new?&template=bug_report.md)**
-* **[GitHub (enhancement)](https://github.com/roshansoni-io/Mindful/issues/new?&template=feature_request.md)**
-* **[GitHub (vulnerability)](https://github.com/roshansoni-io/Mindful/security/advisories/new)**
-
----
-
-# Translation & Localization
-
-A huge thank you to the upstream project's amazing localization contributors who made Mindful accessible to the world.
-
-
-[*@michelangelodepascale02*](https://crowdin.com/profile/michelangelodepascale02), 
-[*@mysticxz*](https://crowdin.com/profile/mysticxz), 
-[*@wreckingbang*](https://crowdin.com/profile/wreckingbang), 
-[*@eric*.nevard](https://crowdin.com/profile/eric.nevard), 
-[*@deltridev*](https://crowdin.com/profile/deltridev), 
-[*@luxdev01*](https://crowdin.com/profile/luxdev01), 
-[*@na7m*](https://crowdin.com/profile/na7m), 
-[*@riikun*](https://crowdin.com/profile/riikun), 
-[*@kareemkimo*](https://crowdin.com/profile/kareemkimo), 
-[*@uito*](https://crowdin.com/profile/uito), 
-[*@netobloom*](https://crowdin.com/profile/netobloom), 
-[*@marcmaderhome123*](https://crowdin.com/profile/marcmaderhome123), 
-[*@alpereneryilmaz03*](https://crowdin.com/profile/alpereneryilmaz03), 
-[*@keremk*](https://crowdin.com/profile/keremk), 
-[*@nolhanproduction*](https://crowdin.com/profile/nolhanproduction), 
-[*@lefetrtp*](https://crowdin.com/profile/lefetrtp), 
-[*@ceceayo*](https://crowdin.com/profile/ceceayo), 
-[*@jihuayu*](https://crowdin.com/profile/jihuayu), 
-[*@ngocanh*.tve](https://crowdin.com/profile/ngocanh.tve), 
-[*@vinaooooo*](https://crowdin.com/profile/vinaooooo), 
-[*@nlhm*](https://crowdin.com/profile/nlhm), 
-[*@nevena2ooo*](https://crowdin.com/profile/nevena2ooo), 
-[*@nerisal*](https://crowdin.com/profile/nerisal), 
-[*@andriik*](https://crowdin.com/profile/andriik), 
-[*@mateuszam*](https://crowdin.com/profile/mateuszam), 
-[*@jrodenas*](https://crowdin.com/profile/jrodenas), 
-[*@andre*.fernandes.it](https://crowdin.com/profile/andre.fernandes.it), 
-[*@fireflurry*](https://crowdin.com/profile/fireflurry),
-[*@youquan0914*](https://crowdin.com/profile/youquan0914), 
-[*@e_cllf*](https://crowdin.com/profile/e_cllf).
-[*@cypherzane*](https://crowdin.com/profile/cypherzane).
-[*@none_baiano*](https://crowdin.com/profile/none_baiano).
+anchr does not accept donations. To support the original project, use the [upstream channels](https://github.com/akaMrNagar/Mindful).

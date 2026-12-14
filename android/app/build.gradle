@@ -21,6 +21,14 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader('UTF-8') { reader ->
+        keystoreProperties.load(reader)
+    }
+}
+
 android {
 
     namespace "com.mindful.android"
@@ -46,7 +54,12 @@ android {
 
     signingConfigs {
         release {
-            if (System.getenv("KEYSTORE_FILE") != null) {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            } else if (System.getenv("KEYSTORE_FILE") != null) {
                 storeFile file(System.getenv("KEYSTORE_FILE"))
                 storePassword System.getenv("STORE_PASSWORD")
                 keyAlias System.getenv("KEY_ALIAS")
@@ -57,10 +70,7 @@ android {
 
     buildTypes {
         release {
-            ndk {
-                debugSymbolLevel 'full'
-            }
-            resValue "string", "app_name", "anchr:focus and screen time"
+            resValue "string", "app_name", "anchr"
             signingConfig signingConfigs.release
 
             // If you see "SigningConfig 'release' is missing required property 'storeFile'",  
@@ -77,14 +87,14 @@ android {
 
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_name", "anchr:focus and screen time Debug"
+            resValue "string", "app_name", "anchr Debug"
             signingConfig System.getenv("KEYSTORE_FILE") != null ? signingConfigs.release : signingConfigs.debug
         }
 
         profile {
             // app_links library is causing error so commenting it out
             // applicationIdSuffix ".profile"
-            resValue "string", "app_name", "anchr:focus and screen time Profile"
+            resValue "string", "app_name", "anchr Profile"
             signingConfig System.getenv("KEYSTORE_FILE") != null ? signingConfigs.release : signingConfigs.debug
         }
     }
