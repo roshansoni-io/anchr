@@ -31,12 +31,10 @@
     <string name="overlay_permission_denied_notification_title">Toestemming geweigerd</string>
     <string name="overlay_permission_denied_notification_info">Geef toestemming voor weergave over andere schermen door op de melding te klikken. Op het volgende scherm, vind anchr in de lijst met apps en klik op toestaan.</string>
     <string name="app_paused_reason_focus_session">Het is focustijd! Deze app is gepauzeerd om je te helpen op het juiste spoor te blijven en het meeste uit je sessie te halen.</string>
-    <string name="app_paused_reason_bedtime">Het is bedtijd! Deze app is gepauzeerd voor de nacht om u voor te bereiden op een vreedzame slaap.</string>
     <string name="app_paused_reason_launch_count_out">U heeft het maximum aantal launches voor deze app bereikt vandaag. Het is tijd om weg te gaan en te focusen op uw prioriteiten.</string>
     <string name="app_paused_reason_app_timer_left">Je hebt al een tijdje gebruik gemaakt van deze app. Laten we hier mee stoppen en pauze nemen van het scherm en ons concentreren op iets productiefs.</string>
     <string name="app_paused_reason_app_timer_out">Je hebt je dagelijkse limiet bereikt op deze app. Neem deze kans om je productiviteit te verhogen.</string>
     <string name="app_paused_restriction_focus_mode">Focusmodus</string>
-    <string name="app_paused_restriction_bedtime_mode">Bedtijdsmodus</string>
     <string name="app_paused_restriction_launch_count">Aantal keren gestart</string>
     <string name="app_paused_overlay_button_emergency">Noodgeval</string>
     <string name="app_paused_overlay_label_spent_today">Vandaag besteed</string>
@@ -46,7 +44,5 @@
     <string name="app_paused_overlay_button_five_minutes">5 minuten</string>
     <string name="app_paused_overlay_button_ten_minutes">10 minuten</string>
     <string name="app_paused_overlay_button_twenty_minutes">20 minuten</string>
-    <string name="bedtime_upcoming_notification_info">Bedtijd begint over 30 minuten. Gebruik deze tijd om af te ronden en maak je klaar voor een frisse start morgen</string>
-    <string name="bedtime_started_notification_info">Tijd om naar bed te gaan. Bedtijdsroutine gestart, om je te helpen relaxen en je voor te bereiden op een rustgevende slaap.</string>
     <string name="emergency_pause_notification_title">Noodpauze</string>
 </resources>

@@ -35,7 +35,6 @@
     <string name="overlay_permission_denied_notification_title">تم رفض الإذن</string>
     <string name="overlay_permission_denied_notification_info">يرجى منح إذن العرض فوق التطبيقات لتطبيق anchr بالنقر على الإشعار. في الشاشة التالية، ابحث عن anchr في قائمة التطبيقات وانقر على السماح.</string>
     <string name="app_paused_reason_focus_session">حان وقت التركيز! هذا التطبيق موقوف مؤقتا لمساعدتك على البقاء مركزا والاستفادة القصوى من جلستك.</string>
-    <string name="app_paused_reason_bedtime">حان وقت النوم! تم إيقاف هذا التطبيق ليلا لمساعدتك على الاسترخاء والاستعداد لنوم هادئ.</string>
     <string name="app_paused_reason_launch_count_out">لقد وصلت إلى الحد الأقصى لعدد مرات فتح هذا التطبيق اليوم. حان الوقت للابتعاد وإعادة التركيز على أولوياتك.</string>
     <string name="app_paused_reason_app_timer_left">كنت تستخدم هذا التطبيق لفترة من الوقت. دعنا نغير الوضع ونأخذ استراحة من الشاشة ونركز على شيء مفيد.</string>
     <string name="app_paused_reason_app_timer_out">لقد وصلت إلى الحد اليومي لهذا التطبيق. استغل هذه الفرصة لتعزيز إنتاجيتك بشكل كبير.</string>
@@ -44,7 +43,6 @@
     <string name="app_paused_reason_group_timer_out" comment="Group name as placeholder" formatted="true">لقد وصلت إلى الحد الزمني الإجمالي لمجموعة \'%s\' اليوم. خذ استراحة وأعد شحن تركيزك.</string>
     <string name="app_paused_reason_group_active_period_over" formatted="true">التطبيقات في مجموعة \'%s\' موقوفة حاليا لأنها خارج ساعات النشاط المحددة. استغل هذه الفرصة للراحة أو التركيز على مهامك، وارجع خلال الوقت المحدد.</string>
     <string name="app_paused_restriction_focus_mode">وضع التركيز</string>
-    <string name="app_paused_restriction_bedtime_mode">وضع وقت النوم</string>
     <string name="app_paused_restriction_launch_count">عدد مرات الفتح</string>
     <string name="app_paused_restriction_app_timer">مؤقت التطبيق</string>
     <string name="app_paused_restriction_app_active_period">الفترة النشطة للتطبيق</string>
@@ -60,9 +58,6 @@
     <string name="app_paused_overlay_button_twenty_minutes">20 دقيقه</string>
     <string name="app_paused_overlay_button_close_app" comment="App name as placeholder. ex: 'Close Instagram'" formatted="true">إغلاق %s</string>
     <string name="app_screen_time_usage_info" comment="Time as placeholder. ex: 'Used for 2h 15m'" formatted="true">مستخدم لـ %s</string>
-    <string name="bedtime_upcoming_notification_info">وقت النوم سيبدأ خلال 30 دقيقة. استخدم هذا الوقت لإنهاء مهامك والاستعداد لبداية جديدة غدا</string>
-    <string name="bedtime_started_notification_info">حان وقت الاسترخاء. بدأت روتين النوم لمساعدتك على الاسترخاء والاستعداد لنوم هادئ ومريح.</string>
-    <string name="bedtime_ended_notification_info">استيقظ وتألق! انتهى روتين النوم، استعد لبدء يومك بنشاط وحيوية.</string>
     <string name="emergency_pause_notification_title">إيقاف الطوارئ</string>
     <string name="emergency_pause_notification_info" comment="Time string as placeholder. ex: 'App blocker will resume after 3m 15s'" formatted="true">سيستأنف حظر التطبيقات بعد %s</string>
     <string name="emergency_pause_ended_notification_info">انتهت فترة الإيقاف الطارئ، وتم تفعيل حظر التطبيقات مجددا. تم حظر المشتتات الان، فابق مركزا!</string>

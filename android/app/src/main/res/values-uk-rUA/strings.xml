@@ -34,7 +34,6 @@
     <string name="overlay_permission_denied_notification_title">У дозволі відмовлено</string>
     <string name="overlay_permission_denied_notification_info">Будь ласка, надайте дозвіл на показ поверх інших додатків для anchr, натиснувши на сповіщення. На наступному екрані знайдіть anchr у списку програм і натисніть \"Дозволити\".</string>
     <string name="app_paused_reason_focus_session">Час зосередження! Цей додаток призупинено, щоб допомогти вам не відволікатися і тримати максимум від цього сеансу.</string>
-    <string name="app_paused_reason_bedtime">Час спати! Ця програма буде призупинена на ніч, щоб допомогти вам розслабитися і підготуватися до спокійного сну.</string>
     <string name="app_paused_reason_launch_count_out">Ви досягли максимальної кількості запусків для цього додатку на сьогодні. Настав час зупинитися і зосередитися на своїх пріоритетах.</string>
     <string name="app_paused_reason_app_timer_left">Ви вже деякий час користуєтеся цим додатком. Давайте відірвемось від екрана, змінимо заняття і зосередимось на чомусь продуктивному.</string>
     <string name="app_paused_reason_app_timer_out">Ви досягли свого денного ліміту для цього додатку. Скористайтеся цією можливістю, щоб підвищити свою продуктивність.</string>
@@ -43,7 +42,6 @@
     <string name="app_paused_reason_group_timer_out" comment="Group name as placeholder" formatted="true">Ви вичерпали загальний ліміт часу для групи \'%s\' на сьогодні. Зробіть перерву та відновіть свою концентрацію.</string>
     <string name="app_paused_reason_group_active_period_over" formatted="true">Додатки в групі \'%s\' призупинені, оскільки це за межами ваших активних годин. Використовуйте цю можливість, щоб зосередитися на ваших завданнях та повертайтеся у призначений час.</string>
     <string name="app_paused_restriction_focus_mode">Режим зосередження</string>
-    <string name="app_paused_restriction_bedtime_mode">Нічний режим</string>
     <string name="app_paused_restriction_launch_count">Кількість запусків</string>
     <string name="app_paused_restriction_app_timer">Таймер додатку</string>
     <string name="app_paused_restriction_app_active_period">Активний період</string>
@@ -59,9 +57,6 @@
     <string name="app_paused_overlay_button_twenty_minutes">20 хвилин</string>
     <string name="app_paused_overlay_button_close_app" comment="App name as placeholder. ex: 'Close Instagram'" formatted="true">Закрити %s</string>
     <string name="app_screen_time_usage_info" comment="Time as placeholder. ex: 'Used for 2h 15m'" formatted="true">Додаток використовувався %s</string>
-    <string name="bedtime_upcoming_notification_info">Нічний режим починається через 30 хвилин. Використайте цей час, щоб завершити справи та підготуватися до наступного дня</string>
-    <string name="bedtime_started_notification_info">Час засинати. Нічний режим запущено, який допомагає вам розслабитися та підготуватися до спокійного нічного сну.</string>
-    <string name="bedtime_ended_notification_info">Прокинься і співай! Нічний режим завершився, приготуйтеся щоб почати день з новими силами та енергією.</string>
     <string name="emergency_pause_notification_title">Екстрена Пауза</string>
     <string name="emergency_pause_notification_info" comment="Time string as placeholder. ex: 'App blocker will resume after 3m 15s'" formatted="true">Блокування додатків відновиться через %s</string>
     <string name="emergency_pause_ended_notification_info">Екстрену паузу завершено, і блокування додатків знову активне. Фактори, що відволікають, знову заблоковані, залишайтеся зосередженими!</string>

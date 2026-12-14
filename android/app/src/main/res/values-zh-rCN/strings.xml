@@ -34,7 +34,6 @@
     <string name="overlay_permission_denied_notification_title">权限被拒绝</string>
     <string name="overlay_permission_denied_notification_info">请通过点击通知授予 anchr 显示叠加层权限。在下一个屏幕上，在应用程序列表中找到 anchr 并点击允许。</string>
     <string name="app_paused_reason_focus_session">是专注时间！此应用程序已暂停，以帮助您保持在正轨上并充分利用您的会话。</string>
-    <string name="app_paused_reason_bedtime">是睡眠时间！此应用程序已暂停整晚，以帮助您放松并为一个宁静的睡眠做准备。</string>
     <string name="app_paused_reason_launch_count_out">您已经达到今天对此应用程序的最大启动次数。是时候退一步并重新专注于您的优先事项了。</string>
     <string name="app_paused_reason_app_timer_left">您已经使用这个应用程序一段时间了。让我们换个方式，暂时离开屏幕并专注于一些富有成效的事情。</string>
     <string name="app_paused_reason_app_timer_out">您已经达到每日使用此应用程序的限制。利用这个机会来提升您的生产力。</string>
@@ -43,7 +42,6 @@
     <string name="app_paused_reason_group_timer_out" comment="Group name as placeholder" formatted="true">您已经达到「%s」组的总时间限制。暂时休息一下并重新充电您的专注力。</string>
     <string name="app_paused_reason_group_active_period_over" formatted="true">「%s」组中的应用程序目前已暂停，因为当前时间不在您设置的活动时间内。利用这段时间充电或专注于您的任务，并在指定时间内返回。</string>
     <string name="app_paused_restriction_focus_mode">专注模式</string>
-    <string name="app_paused_restriction_bedtime_mode">睡眠模式</string>
     <string name="app_paused_restriction_launch_count">启动次数</string>
     <string name="app_paused_restriction_app_timer">应用程序定时器</string>
     <string name="app_paused_restriction_app_active_period">应用活动期间</string>
@@ -59,9 +57,6 @@
     <string name="app_paused_overlay_button_twenty_minutes">20 分钟</string>
     <string name="app_paused_overlay_button_close_app" comment="App name as placeholder. ex: 'Close Instagram'" formatted="true">关闭 %s</string>
     <string name="app_screen_time_usage_info" comment="Time as placeholder. ex: 'Used for 2h 15m'" formatted="true">已使用 时间 %s</string>
-    <string name="bedtime_upcoming_notification_info">睡眠时间将在 30 分钟后开始。利用这段时间收尾并为明天做好准备</string>
-    <string name="bedtime_started_notification_info">是时候放松了。睡眠例行程序已经开始，帮助您放松并为一个宁静的夜晚做准备。</string>
-    <string name="bedtime_ended_notification_info">起床吧！睡眠例行程序已经结束，准备好以充满活力和精神的状态开始新的一天。</string>
     <string name="emergency_pause_notification_title">紧急暂停</string>
     <string name="emergency_pause_notification_info" comment="Time string as placeholder. ex: 'App blocker will resume after 3m 15s'" formatted="true">应用程序阻止器将在 %s 后恢复</string>
     <string name="emergency_pause_ended_notification_info">紧急暂停已经结束，应用程序阻止器又恢复了。干扰现在被阻止了，保持专注！</string>

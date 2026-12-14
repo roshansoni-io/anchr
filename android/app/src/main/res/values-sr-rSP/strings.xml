@@ -33,12 +33,10 @@
     <string name="overlay_permission_denied_notification_title">Дозвола одбијена</string>
     <string name="overlay_permission_denied_notification_info">Молимо те да одобриш дозволу за приказивање преклапања за апликацију anchr кликом на обавештење. На следећем екрану, пронађи апликацију anchr на листи и кликни на \'дозволи\'.</string>
     <string name="app_paused_reason_focus_session">Време је за фокус! Апликација је паузирана да ти помогне да останеш на правом путу и искористиш своје време на најбољи начин.</string>
-    <string name="app_paused_reason_bedtime">Време је за спавање! Апликација је паузирана за ноћ како би ти помогла да се опустиш и припремиш за миран сан.</string>
     <string name="app_paused_reason_launch_count_out">Достиго/ла си максималан број покретања ове апликације данас. Време је да се одмориш и поново се фокусираш на своје приоритете.</string>
     <string name="app_paused_reason_app_timer_left">Већ неко време користиш ову апликацију. Хајде да направимо паузу од екрана и фокусирамо се на нешто продуктивно.</string>
     <string name="app_paused_reason_app_timer_out">Достиго/ла си дневни лимит за ову апликацију. Искористи ову прилику да побољшаш своју продуктивност.</string>
     <string name="app_paused_restriction_focus_mode">Режим фокуса</string>
-    <string name="app_paused_restriction_bedtime_mode">Режим за спавање</string>
     <string name="app_paused_restriction_launch_count">Број покретања</string>
     <string name="app_paused_overlay_button_emergency">Упозорење</string>
     <string name="app_paused_overlay_label_spent_today">Проведено данас</string>
@@ -48,9 +46,6 @@
     <string name="app_paused_overlay_button_five_minutes">5 минута</string>
     <string name="app_paused_overlay_button_ten_minutes">10 минута</string>
     <string name="app_paused_overlay_button_twenty_minutes">20 минута</string>
-    <string name="bedtime_upcoming_notification_info">Време за спавање почиње за 30 минута. Искористи овај период да завршиш све и припремиш се за нови дан сутра</string>
-    <string name="bedtime_started_notification_info">Време је да се опустиш. Рутинска процедура за спавање је почела, помаже ти да се опустиш и припремиш за миран сан.</string>
-    <string name="bedtime_ended_notification_info">Добро јутро! Рутинска процедура за спавање је завршена, време је да започнеш нови дан.</string>
     <string name="emergency_pause_notification_title">Хитна пауза</string>
     <string name="emergency_pause_ended_notification_info">Хитна пауза је завршена, а блокатор апликација је поново активиран. Ометања су поново блокирана. Остани фокусиран!</string>
     <string name="focus_session_notification_title">Фокус сесија</string>

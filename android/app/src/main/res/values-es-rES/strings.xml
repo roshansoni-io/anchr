@@ -34,7 +34,6 @@
     <string name="overlay_permission_denied_notification_title">Permiso denegado</string>
     <string name="overlay_permission_denied_notification_info">Por favor, concede el permiso de superposición de pantalla a anchr haciendo clic en la notificación. En la siguiente pantalla, busca anchr en la lista de aplicaciones y haz clic en \"permitir\".</string>
     <string name="app_paused_reason_focus_session">¡Es hora de concentrarse! Esta aplicación está pausada para ayudarte a mantenerte en el camino y aprovechar al máximo tu sesión.</string>
-    <string name="app_paused_reason_bedtime">¡Es hora de dormir! Esta aplicación está pausada por la noche para ayudarte a relajarte y prepararte para un sueño tranquilo.</string>
     <string name="app_paused_reason_launch_count_out">Has alcanzado el número máximo de aperturas para esta aplicación hoy. Es hora de alejarte y reorientar tus prioridades.</string>
     <string name="app_paused_reason_app_timer_left">Llevas un rato usando esta aplicación. Es hora de hacer otra cosa, tomemos un descanso de la pantalla y centrémonos en algo productivo.</string>
     <string name="app_paused_reason_app_timer_out">Has alcanzado tu límite diario en esta aplicación. Aprovecha esta oportunidad para potenciar tu productividad.</string>
@@ -43,7 +42,6 @@
     <string name="app_paused_reason_group_timer_out" comment="Group name as placeholder" formatted="true">Has alcanzado el límite de tiempo total para el grupo \'%s\' hoy. Tómate un descanso y recarga tu concentración.</string>
     <string name="app_paused_reason_group_active_period_over" formatted="true">Las aplicaciones del grupo \'%s\' están actualmente pausadas, ya que está fuera de tus horas activas establecidas. Aprovecha esta oportunidad para recargar energías o concentrarte en tus tareas, y regresa durante el horario designado.</string>
     <string name="app_paused_restriction_focus_mode">Modo de concentración</string>
-    <string name="app_paused_restriction_bedtime_mode">Modo Descanso</string>
     <string name="app_paused_restriction_launch_count">Número de lanzamientos</string>
     <string name="app_paused_restriction_app_timer">Temporizador</string>
     <string name="app_paused_restriction_app_active_period">Período activo de aplicación</string>
@@ -59,9 +57,6 @@
     <string name="app_paused_overlay_button_twenty_minutes">20 minutos</string>
     <string name="app_paused_overlay_button_close_app" comment="App name as placeholder. ex: 'Close Instagram'" formatted="true">Cerrar %s</string>
     <string name="app_screen_time_usage_info" comment="Time as placeholder. ex: 'Used for 2h 15m'" formatted="true">Usado para %s</string>
-    <string name="bedtime_upcoming_notification_info">La hora de acostarse empieza en 30 minutos. Aprovecha este tiempo para terminar lo que estés haciendo y prepararte para un nuevo comienzo mañana</string>
-    <string name="bedtime_started_notification_info">Es hora de relajarse. La rutina de la hora de dormir ha comenzado, ayudándote a relajarte y prepararte para una noche de sueño reparador.</string>
-    <string name="bedtime_ended_notification_info">¡Arriba y a brillar! La rutina de la hora de dormir ha terminado, prepárate para empezar el día con energía y renovado.</string>
     <string name="emergency_pause_notification_title">Emergencia Pausado</string>
     <string name="emergency_pause_notification_info" comment="Time string as placeholder. ex: 'App blocker will resume after 3m 15s'" formatted="true">El bloqueador de la App se reanudará después de %s</string>
     <string name="emergency_pause_ended_notification_info">La pausa de emergencia ha terminado y el bloqueador de aplicaciones vuelve a la acción. Las distracciones ahora están bloqueadas de nuevo, ¡mantente concentrado!</string>
