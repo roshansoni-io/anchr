@@ -84,41 +84,6 @@ jobs:
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           name: anchr ${{ inputs.tag || github.ref_name }}
-          body: |
-            anchr 1.0.0 — first public release.
-
-            ### Highlights
-            - Focus sessions with countdown/stopwatch and a focus timeline
-            - Daily screen-time limits per app or group, with Invincible Mode
-            - App and internet blocking through a local VPN, plus adult-content filtering
-            - Notification batching, scheduling, and muting
-            - Automatic focus schedules with DND, reminders, alarms, and per-schedule app lists
-            - Parental controls backed by device admin and biometrics
-            - Fully offline: no ads, no accounts, no tracking
-
-            ### Downloads
-            | APK | Use for |
-            | --- | --- |
-            | `anchr-1.0.0-arm64-v8a.apk` | Most phones (recommended) |
-            | `anchr-1.0.0-armeabi-v7a.apk` | Older 32-bit devices |
-            | `anchr-1.0.0-x86_64.apk` | Emulators and Chromebooks |
-
-            Checksums for every asset are listed in `SHA256SUMS.txt`.
-
-            ### Requirements
-            Android 7.0 (API 24) or newer.
-
-            ### Verification
-            Release APKs are signed with:
-
-            ```sh
-            Owner: CN=Roshan Soni, OU=anchr, O=anchr, L=India, ST=India, C=IN
-            SHA-1: DF:B4:65:EB:4E:02:FD:E7:A0:7C:0E:F5:4D:31:B5:1D:36:8E:EC:BD
-            SHA-256: 83:8D:83:3C:4B:70:03:45:46:BA:53:C4:EA:A3:9F:3D:26:B9:AE:B0:4C:DD:08:0B:41:50:80:36:A3:C6:C9:69
-            ```
-
-            ### Credits
-            anchr is a fork of [Mindful](https://github.com/akaMrNagar/Mindful) by Pawan Nagar, licensed under GPL-2.0.
           files: |
             release/*.apk
             release/SHA256SUMS.txt
