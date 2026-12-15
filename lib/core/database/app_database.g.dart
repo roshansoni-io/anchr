@@ -6619,7 +6619,12 @@ class $$AppRestrictionTableTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$AppRestrictionTableTable, AppRestriction>(
+                        table),
+                    BaseReferences<_$AppDatabase, $AppRestrictionTableTable,
+                        AppRestriction>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -6784,7 +6789,11 @@ class $$CrashLogsTableTableTableManager extends RootTableManager<
             stackTrace: stackTrace,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$CrashLogsTableTable, CrashLog>(table),
+                    BaseReferences<_$AppDatabase, $CrashLogsTableTable,
+                        CrashLog>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -6970,7 +6979,11 @@ class $$FocusModeTableTableTableManager extends RootTableManager<
             dailyFocusGoalSecs: dailyFocusGoalSecs,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$FocusModeTableTable, FocusMode>(table),
+                    BaseReferences<_$AppDatabase, $FocusModeTableTable,
+                        FocusMode>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -7149,7 +7162,11 @@ class $$FocusProfileTableTableTableManager extends RootTableManager<
             distractingApps: distractingApps,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$FocusProfileTableTable, FocusProfile>(table),
+                    BaseReferences<_$AppDatabase, $FocusProfileTableTable,
+                        FocusProfile>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -7478,7 +7495,12 @@ class $$FocusSchedulesTableTableTableManager extends RootTableManager<
             distractingApps: distractingApps,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$FocusSchedulesTableTable, FocusSchedule>(
+                        table),
+                    BaseReferences<_$AppDatabase, $FocusSchedulesTableTable,
+                        FocusSchedule>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -7668,7 +7690,11 @@ class $$FocusSessionsTableTableTableManager extends RootTableManager<
             reflection: reflection,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$FocusSessionsTableTable, FocusSession>(table),
+                    BaseReferences<_$AppDatabase, $FocusSessionsTableTable,
+                        FocusSession>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -7975,7 +8001,12 @@ class $$MindfulSettingsTableTableTableManager extends RootTableManager<
             appVersion: appVersion,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$MindfulSettingsTableTable, MindfulSettings>(
+                        table),
+                    BaseReferences<_$AppDatabase, $MindfulSettingsTableTable,
+                        MindfulSettings>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -8280,7 +8311,12 @@ class $$ParentalControlsTableTableTableManager extends RootTableManager<
             includeFocusSchedules: includeFocusSchedules,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$ParentalControlsTableTable, ParentalControls>(
+                        table),
+                    BaseReferences<_$AppDatabase, $ParentalControlsTableTable,
+                        ParentalControls>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -8498,7 +8534,12 @@ class $$RestrictionGroupsTableTableTableManager extends RootTableManager<
             distractingApps: distractingApps,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$RestrictionGroupsTableTable, RestrictionGroup>(
+                        table),
+                    BaseReferences<_$AppDatabase, $RestrictionGroupsTableTable,
+                        RestrictionGroup>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -8699,7 +8740,11 @@ class $$WellbeingTableTableTableManager extends RootTableManager<
             nsfwWebsites: nsfwWebsites,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$WellbeingTableTable, Wellbeing>(table),
+                    BaseReferences<_$AppDatabase, $WellbeingTableTable,
+                        Wellbeing>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -8827,7 +8872,12 @@ class $$SharedUniqueDataTableTableTableManager extends RootTableManager<
             excludedApps: excludedApps,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$SharedUniqueDataTableTable, SharedUniqueData>(
+                        table),
+                    BaseReferences<_$AppDatabase, $SharedUniqueDataTableTable,
+                        SharedUniqueData>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -8999,7 +9049,11 @@ class $$AppUsageTableTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$AppUsageTableTable, AppUsage>(table),
+                    BaseReferences<_$AppDatabase, $AppUsageTableTable,
+                        AppUsage>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -9196,7 +9250,14 @@ class $$NotificationSettingsTableTableTableManager extends RootTableManager<
             schedules: schedules,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$NotificationSettingsTableTable,
+                        NotificationSettings>(table),
+                    BaseReferences<
+                        _$AppDatabase,
+                        $NotificationSettingsTableTable,
+                        NotificationSettings>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -9412,7 +9473,11 @@ class $$NotificationsTableTableTableManager extends RootTableManager<
             isRead: isRead,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$NotificationsTableTable, Notification>(table),
+                    BaseReferences<_$AppDatabase, $NotificationsTableTable,
+                        Notification>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));

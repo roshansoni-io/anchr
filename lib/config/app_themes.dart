@@ -15,7 +15,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 class AppTheme {
   static const _kSeedColor = Colors.indigo;
 
-  static final _kShimmerEffect = ShimmerEffect(
+  static final shimmerEffect = ShimmerEffect(
     highlightColor: Colors.white.withValues(alpha: 0.6),
     baseColor: Colors.grey.withValues(alpha: 0.3),
   );
@@ -58,7 +58,6 @@ class AppTheme {
       ).copyWith(
         pageTransitionsTheme: _kPageTransitionTheme,
         scaffoldBackgroundColor: isAmoled ? Colors.black : null,
-        extensions: [SkeletonizerConfigData.dark(effect: _kShimmerEffect)],
       );
 
   static ThemeData lightTheme({Color? seedColor}) => ThemeData.from(
@@ -69,6 +68,5 @@ class AppTheme {
         ),
       ).copyWith(
         pageTransitionsTheme: _kPageTransitionTheme,
-        extensions: [SkeletonizerConfigData(effect: _kShimmerEffect)],
       );
 }

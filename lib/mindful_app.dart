@@ -20,6 +20,7 @@ import 'package:mindful/config/navigation/navigation_service.dart';
 import 'package:mindful/l10n/generated/app_localizations.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class MindfulApp extends ConsumerStatefulWidget {
   const MindfulApp({super.key});
@@ -112,6 +113,14 @@ class _MindfulAppState extends ConsumerState<MindfulApp>
           routes: AppRoutes.routes,
           navigatorKey: NavigationService.navigatorKey,
           navigatorObservers: [AppRoutesObserver.instance],
+
+          /// Shimmer config for skeleton loaders
+          builder: (context, child) => SkeletonizerConfig(
+            data: SkeletonizerConfigData(
+              effectResolver: (_) => AppTheme.shimmerEffect,
+            ),
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
     );
