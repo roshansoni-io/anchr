@@ -30,6 +30,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
 import com.mindful.android.AppConstants.FACEBOOK_PACKAGE
 import com.mindful.android.AppConstants.INSTAGRAM_PACKAGE
+import com.mindful.android.AppConstants.INSTAGRAM_LITE_PACKAGE
 import com.mindful.android.AppConstants.REDDIT_PACKAGE
 import com.mindful.android.AppConstants.SETTINGS_PACKAGE
 import com.mindful.android.AppConstants.SNAPCHAT_PACKAGE
@@ -315,6 +316,9 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                     PlatformFeatures.INSTAGRAM_REELS,
                     PlatformFeatures.INSTAGRAM_EXPLORE,
                         -> shortsPlatformPackages.add(INSTAGRAM_PACKAGE)
+                    PlatformFeatures.INSTAGRAM_LITE_REELS,
+                    PlatformFeatures.INSTAGRAM_LITE_EXPLORE ->
+                        shortsPlatformPackages.add(INSTAGRAM_LITE_PACKAGE)
 
                     // Snapchat
                     PlatformFeatures.SNAPCHAT_SPOTLIGHT,

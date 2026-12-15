@@ -37,6 +37,7 @@ object AppConstants {
     // Platforms package names
     const val SYSTEM_SETTINGS_PACKAGE: String = "com.android.settings"
     const val INSTAGRAM_PACKAGE: String = "com.instagram.android"
+    const val INSTAGRAM_LITE_PACKAGE: String = "com.instagram.lite"
     const val YOUTUBE_PACKAGE: String = "com.google.android.youtube"
     const val YOUTUBE_CLIENT_PACKAGE_SUFFIX: String = ".android.youtube"
     const val SNAPCHAT_PACKAGE: String = "com.snapchat.android"

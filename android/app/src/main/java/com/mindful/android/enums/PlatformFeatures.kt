@@ -6,6 +6,8 @@ package com.mindful.android.enums
 enum class PlatformFeatures {
     INSTAGRAM_REELS,
     INSTAGRAM_EXPLORE,
+    INSTAGRAM_LITE_REELS,
+    INSTAGRAM_LITE_EXPLORE,
     SNAPCHAT_SPOTLIGHT,
     SNAPCHAT_DISCOVER,
     FACEBOOK_REELS,
@@ -17,6 +19,8 @@ enum class PlatformFeatures {
             return when (name) {
                 "instagramReels" -> INSTAGRAM_REELS
                 "instagramExplore" -> INSTAGRAM_EXPLORE
+                "instagramLiteReels" -> INSTAGRAM_LITE_REELS
+                "instagramLiteExplore" -> INSTAGRAM_LITE_EXPLORE
                 "snapchatSpotlight" -> SNAPCHAT_SPOTLIGHT
                 "snapchatDiscover" -> SNAPCHAT_DISCOVER
                 "facebookReels" -> FACEBOOK_REELS

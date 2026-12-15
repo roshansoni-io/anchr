@@ -13,6 +13,8 @@
 enum PlatformFeatures {
   instagramReels,
   instagramExplore,
+  instagramLiteReels,
+  instagramLiteExplore,
   snapchatSpotlight,
   snapchatDiscover,
   facebookReels,

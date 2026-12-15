@@ -1,10 +1,12 @@
 package com.mindful.android.services.accessibility
 
 import android.content.Context
+import android.graphics.Rect
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import com.mindful.android.AppConstants.FACEBOOK_PACKAGE
 import com.mindful.android.AppConstants.INSTAGRAM_PACKAGE
+import com.mindful.android.AppConstants.INSTAGRAM_LITE_PACKAGE
 import com.mindful.android.AppConstants.REDDIT_PACKAGE
 import com.mindful.android.AppConstants.SNAPCHAT_PACKAGE
 import com.mindful.android.AppConstants.YOUTUBE_CLIENT_PACKAGE_SUFFIX
@@ -22,6 +24,7 @@ class ShortsPlatformManager(
 
     private var lastTimeShortsEvent = 0L
     private var lastTimeSaved = 0L
+    private var lastBlockActionTime = 0L
     private var shortContentScreenTime = SharedPrefsHelper.getSetShortsScreenTimeMs(context, null)
 
     fun resetShortsScreenTime() {
@@ -42,15 +45,16 @@ class ShortsPlatformManager(
         wellbeing: Wellbeing,
     ) {
         // Use default youtube package for unofficial clients too
-        val resolvedPackage =
-            if (packageName.contains(YOUTUBE_CLIENT_PACKAGE_SUFFIX)) YOUTUBE_PACKAGE
-            else packageName
+        val resolvedPackage = when {
+            packageName.contains(YOUTUBE_CLIENT_PACKAGE_SUFFIX) -> YOUTUBE_PACKAGE
+            else -> packageName
+        }
 
         val blockedFeatures = wellbeing.blockedFeatures
 
         /// Check if blocking is enabled for platforms
         val isFeatureOpen = when (resolvedPackage) {
-            INSTAGRAM_PACKAGE -> isInstagramFeatureOpen(node, blockedFeatures)
+            INSTAGRAM_PACKAGE, INSTAGRAM_LITE_PACKAGE -> isInstagramFeatureOpen(node, blockedFeatures)
             SNAPCHAT_PACKAGE -> isSnapchatFeatureOpen(node, blockedFeatures)
             FACEBOOK_PACKAGE -> isFacebookFeatureOpen(node, blockedFeatures)
             REDDIT_PACKAGE -> isRedditFeatureOpen(node, blockedFeatures)
@@ -115,8 +119,12 @@ class ShortsPlatformManager(
     ) {
         // Check if limit is exhausted
         if (allowedShortContentTimeMs < 0 || shortContentScreenTime > (allowedShortContentTimeMs + SAVING_INTERVAL_MS)) {
-            Log.d(TAG, "updateShortsScreenTime: limit exhausted, blocking content")
-            blockedContentGoBack.invoke()
+            val currentTime = System.currentTimeMillis()
+            if (currentTime - lastBlockActionTime >= BLOCK_ACTION_COOLDOWN_MS) {
+                lastBlockActionTime = currentTime
+                Log.d(TAG, "updateShortsScreenTime: limit exhausted, blocking content")
+                blockedContentGoBack.invoke()
+            }
             return
         }
 
@@ -146,12 +154,16 @@ class ShortsPlatformManager(
         // The minimum interval between saving short content's screen time in shared preferences
         private const val SAVING_INTERVAL_MS = (30 * 1000L)
 
+        // Accessibility may report the same blocked screen many times in quick succession.
+        private const val BLOCK_ACTION_COOLDOWN_MS = 1500L
+
         /**
          * Max allowed duration for each short content platform (based on the highest short length or duration)
          * If the interval between two short content block event is <= DURATION then it is considered that user is watching short content
          **/
         private val maxAllowedDuration = mapOf(
             INSTAGRAM_PACKAGE to (90 * 1000L),
+            INSTAGRAM_LITE_PACKAGE to (90 * 1000L),
             SNAPCHAT_PACKAGE to (60 * 1000L),
             FACEBOOK_PACKAGE to (90 * 1000L),
             REDDIT_PACKAGE to (60 * 1000L),
@@ -185,15 +197,29 @@ class ShortsPlatformManager(
             node: AccessibilityNodeInfo,
             blockedFeatures: Set<PlatformFeatures>,
         ): Boolean {
+            val isInstagramLite = node.packageName?.toString() == INSTAGRAM_LITE_PACKAGE
+            val reelsFeature = if (isInstagramLite) PlatformFeatures.INSTAGRAM_LITE_REELS else PlatformFeatures.INSTAGRAM_REELS
+            val exploreFeature = if (isInstagramLite) PlatformFeatures.INSTAGRAM_LITE_EXPLORE else PlatformFeatures.INSTAGRAM_EXPLORE
             return when {
-                PlatformFeatures.INSTAGRAM_REELS in blockedFeatures &&
-                        (doesNodeByIdExists(node, "com.instagram.android:id/clips_video_container")
-                                || hasViewIdContaining(node, "clips_video_container"))
+                reelsFeature in blockedFeatures &&
+                        (if (isInstagramLite) {
+                            hasFullScreenVideoView(node)
+                        } else {
+                            doesNodeByIdExists(node, "${node.packageName}:id/clips_video_container")
+                                    || hasViewIdContaining(node, "clips_video_container")
+                        })
                 -> true
 
-                PlatformFeatures.INSTAGRAM_EXPLORE in blockedFeatures &&
-                        (doesNodeByIdExists(node, "com.instagram.android:id/action_bar_search_edit_text")
-                                || hasViewIdContaining(node, "action_bar_search_edit_text"))
+                exploreFeature in blockedFeatures &&
+                        ((if (isInstagramLite) {
+                            doesNodeByIdExists(node, "$INSTAGRAM_LITE_PACKAGE:id/action_bar_search_edit_text")
+                        } else {
+                            doesNodeByIdExists(node, "${node.packageName}:id/action_bar_search_edit_text")
+                                    || hasViewIdContaining(node, "action_bar_search_edit_text")
+                                // Instagram has used different IDs for Explore across app variants.
+                                    || hasViewIdContaining(node, "explore_container")
+                                    || hasViewIdContaining(node, "explore_grid")
+                        }))
                 -> true
 
                 else -> false
@@ -313,6 +339,17 @@ class ShortsPlatformManager(
 
         private fun hasViewIdContaining(node: AccessibilityNodeInfo, vararg fragments: String): Boolean =
             anyNode(node) { val id = it.viewIdResourceName; fragments.any { f -> id?.contains(f) == true } }
+
+        /** Lite reuses video_view for small Explore previews; Reels uses a full-height player. */
+        private fun hasFullScreenVideoView(node: AccessibilityNodeInfo): Boolean {
+            val root = Rect().also(node::getBoundsInScreen)
+            if (root.width() <= 0 || root.height() <= 0) return false
+            return anyNode(node) { current ->
+                if (current.viewIdResourceName != "$INSTAGRAM_LITE_PACKAGE:id/video_view") return@anyNode false
+                val bounds = Rect().also(current::getBoundsInScreen)
+                bounds.width() >= root.width() * 0.8f && bounds.height() >= root.height() * 0.65f
+            }
+        }
 
         private fun hasTextOrDescriptionContaining(node: AccessibilityNodeInfo, vararg fragments: String): Boolean =
             anyNode(node) { current ->

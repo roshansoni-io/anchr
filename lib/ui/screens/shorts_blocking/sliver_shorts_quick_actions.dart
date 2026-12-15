@@ -15,9 +15,11 @@ import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/enums/platform_features.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/providers/restrictions/wellbeing_provider.dart';
+import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/default_expandable_list_tile.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
+import 'package:mindful/ui/common/sliver_shimmer_list.dart';
 
 class SliverShortsQuickActions extends ConsumerWidget {
   const SliverShortsQuickActions({
@@ -64,11 +66,31 @@ class SliverShortsQuickActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final blockedFeatures =
         ref.watch(wellBeingProvider.select((v) => v.blockedFeatures));
+    final appsInfo = ref.watch(appsInfoProvider);
+
+    /// Show shimmer placeholders while installed apps are still being fetched.
+    if (appsInfo.isLoading) {
+      return const SliverShimmerList(
+        includeSubtitle: true,
+        includeTrailing: true,
+      );
+    }
+
+    final installedPackages = appsInfo.value?.keys.toSet() ?? const <String>{};
+
+    /// Show a platform's tile only when its app is installed.
+    final hasInstagram = installedPackages.contains('com.instagram.android');
+    final hasInstagramLite = installedPackages.contains('com.instagram.lite');
+    final hasSnapchat = installedPackages.contains('com.snapchat.android');
+    final hasYoutube =
+        installedPackages.any((p) => p.contains('.android.youtube'));
+    final hasReddit = installedPackages.contains('com.reddit.frontpage');
+    final hasFacebook = installedPackages.contains('com.facebook.katana');
 
     return SliverList.list(
       children: [
         /// Block instagram features
-        DefaultExpandableListTile(
+        if (hasInstagram) DefaultExpandableListTile(
           position: ItemPosition.top,
           leading: _buildIcon(context, "assets/vectors/instagram.svg"),
           enabled: haveNecessaryPerms,
@@ -107,8 +129,32 @@ class SliverShortsQuickActions extends ConsumerWidget {
           ),
         ),
 
+        if (hasInstagramLite) DefaultExpandableListTile(
+          position: ItemPosition.mid,
+          leading: _buildIcon(context, "assets/vectors/instagram.svg"),
+          enabled: haveNecessaryPerms,
+          titleText: 'Instagram Lite',
+          subtitleText: context.locale.instagram_features_tile_subtitle,
+          content: Column(
+            children: [
+              DefaultListTile(
+                position: ItemPosition.mid,
+                titleText: context.locale.instagram_features_block_reels,
+                switchValue: blockedFeatures.contains(PlatformFeatures.instagramLiteReels),
+                onPressed: () => _toggleFeature(context, ref, blockedFeatures, PlatformFeatures.instagramLiteReels),
+              ),
+              DefaultListTile(
+                position: ItemPosition.mid,
+                titleText: context.locale.instagram_features_block_explore,
+                switchValue: blockedFeatures.contains(PlatformFeatures.instagramLiteExplore),
+                onPressed: () => _toggleFeature(context, ref, blockedFeatures, PlatformFeatures.instagramLiteExplore),
+              ),
+            ],
+          ),
+        ),
+
         /// Block snapchat features
-        DefaultExpandableListTile(
+        if (hasSnapchat) DefaultExpandableListTile(
           position: ItemPosition.mid,
           leading: _buildIcon(context, "assets/vectors/snapchat.svg"),
           enabled: haveNecessaryPerms,
@@ -148,7 +194,7 @@ class SliverShortsQuickActions extends ConsumerWidget {
         ),
 
         /// Block youtube shorts
-        DefaultListTile(
+        if (hasYoutube) DefaultListTile(
           position: ItemPosition.mid,
           leading: _buildIcon(context, "assets/vectors/youtube.svg"),
           enabled: haveNecessaryPerms,
@@ -164,7 +210,7 @@ class SliverShortsQuickActions extends ConsumerWidget {
         ),
 
         /// Block facebook reels
-        DefaultListTile(
+        if (hasFacebook) DefaultListTile(
           position: ItemPosition.mid,
           leading: _buildIcon(context, "assets/vectors/facebook.svg"),
           enabled: haveNecessaryPerms,
@@ -180,7 +226,7 @@ class SliverShortsQuickActions extends ConsumerWidget {
         ),
 
         /// Block reddit shorts
-        DefaultListTile(
+        if (hasReddit) DefaultListTile(
           position: ItemPosition.bottom,
           leading: _buildIcon(context, "assets/vectors/reddit.svg"),
           enabled: haveNecessaryPerms,
