@@ -175,14 +175,13 @@ String scheduleAlarmModeLabel(BuildContext context, ScheduleAlarmMode mode) =>
       ScheduleAlarmMode.alarm => context.locale.schedule_alarm_mode_alarm,
     };
 
-/// Checks if [schedule] is active at [now] and returns remaining seconds until end.
-/// Returns `0` when [schedule] is not active right now.
-int remainingSecondsIfScheduleActive(FocusSchedule schedule, DateTime now) {
+/// Start of the current occurrence of [schedule] if it is active at [now].
+DateTime? scheduleOccurrenceStart(FocusSchedule schedule, DateTime now) {
   if (!schedule.isEnabled ||
       schedule.durationInMins <= 0 ||
       schedule.days.length < 7 ||
       !schedule.days.contains(true)) {
-    return 0;
+    return null;
   }
 
   for (var dayOffset = -1; dayOffset <= 0; dayOffset++) {
@@ -199,12 +198,20 @@ int remainingSecondsIfScheduleActive(FocusSchedule schedule, DateTime now) {
     );
     final endDt = startDt.add(Duration(minutes: schedule.durationInMins));
 
-    if (!now.isBefore(startDt) && now.isBefore(endDt)) {
-      return endDt.difference(now).inSeconds;
-    }
+    if (!now.isBefore(startDt) && now.isBefore(endDt)) return startDt;
   }
 
-  return 0;
+  return null;
+}
+
+/// Checks if [schedule] is active at [now] and returns remaining seconds until end.
+/// Returns `0` when [schedule] is not active right now.
+int remainingSecondsIfScheduleActive(FocusSchedule schedule, DateTime now) {
+  final startDt = scheduleOccurrenceStart(schedule, now);
+  if (startDt == null) return 0;
+
+  final endDt = startDt.add(Duration(minutes: schedule.durationInMins));
+  return endDt.difference(now).inSeconds;
 }
 
 /// Returns `Duration.zero` if [schedule] is currently active, positive duration
@@ -241,20 +248,55 @@ Duration? timeUntilScheduleStart(FocusSchedule schedule, DateTime now) {
   return null;
 }
 
-/// Picks the currently active schedule first, or otherwise the soonest upcoming enabled schedule.
+/// Picks the winning schedule among those active at [now]: the one whose
+/// current occurrence started first wins when schedules overlap.
+/// Ties break by earlier start time, then lower id.
+(FocusSchedule, int)? pickWinningActiveSchedule(
+  List<FocusSchedule> schedules,
+  DateTime now, {
+  bool Function(FocusSchedule)? isUsable,
+}) {
+  FocusSchedule? best;
+  DateTime? bestStart;
+  var bestRemaining = 0;
+
+  for (final s in schedules) {
+    if (isUsable != null && !isUsable(s)) continue;
+    final start = scheduleOccurrenceStart(s, now);
+    if (start == null) continue;
+
+    final wins = best == null ||
+        start.isBefore(bestStart!) ||
+        (start == bestStart &&
+            (s.startTime.toMinutes < best.startTime.toMinutes ||
+                (s.startTime.toMinutes == best.startTime.toMinutes &&
+                    s.id < best.id)));
+    if (wins) {
+      best = s;
+      bestStart = start;
+      bestRemaining = remainingSecondsIfScheduleActive(s, now);
+    }
+  }
+
+  return best != null ? (best, bestRemaining) : null;
+}
+
+/// Picks the currently active schedule first (earliest-starting occurrence
+/// wins), or otherwise the soonest upcoming enabled schedule.
 (FocusSchedule, Duration)? findActiveOrNextSchedule(
   List<FocusSchedule> schedules,
   DateTime now,
 ) {
+  if (pickWinningActiveSchedule(schedules, now) case final winner?) {
+    return (winner.$1, Duration.zero);
+  }
+
   FocusSchedule? best;
   Duration? bestDuration;
 
   for (final s in schedules) {
     final until = timeUntilScheduleStart(s, now);
-    if (until == null) continue;
-    if (until == Duration.zero) {
-      return (s, Duration.zero);
-    }
+    if (until == null || until == Duration.zero) continue;
     if (bestDuration == null || until < bestDuration) {
       best = s;
       bestDuration = until;

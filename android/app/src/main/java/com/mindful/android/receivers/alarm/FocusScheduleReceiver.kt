@@ -40,6 +40,8 @@ import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.ThreadUtils
 import com.mindful.android.utils.Utils
 import org.json.JSONObject
+import java.util.Calendar
+import kotlin.math.abs
 
 class FocusScheduleReceiver : BroadcastReceiver() {
     companion object {
@@ -178,39 +180,105 @@ class FocusScheduleReceiver : BroadcastReceiver() {
             }
         }
 
+        private fun occurrenceStartOnDay(candidate: FocusSchedule, dayOffset: Int): Long? {
+            if (!candidate.isEnabled || candidate.durationInMins <= 0 ||
+                candidate.distractingApps.isEmpty() || candidate.days.none { it }
+            ) {
+                return null
+            }
+
+            val cal = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                add(Calendar.DATE, dayOffset)
+                add(Calendar.MINUTE, candidate.startTime)
+            }
+            val dayIndex = (cal[Calendar.DAY_OF_WEEK] + 5) % 7
+            if (!candidate.days.getOrElse(dayIndex) { false }) return null
+            return cal.timeInMillis
+        }
+
+        private fun activeOccurrenceStart(candidate: FocusSchedule, nowMs: Long): Long? {
+            for (dayOffset in -1..0) {
+                val startMs = occurrenceStartOnDay(candidate, dayOffset) ?: continue
+                val endMs = startMs + candidate.durationInMins * 60_000L
+                if (nowMs in startMs until endMs) return startMs
+            }
+            return null
+        }
+
+        private fun overlapWinner(nowMs: Long): Pair<FocusSchedule, Long>? {
+            val synced = FocusSchedule.listFromJson(
+                SharedPrefsHelper.getSetFocusSchedulesJson(context, null)
+            )
+            val candidates = synced.takeIf { list -> list.any { it.id == schedule.id } }
+                ?: synced + schedule
+            return candidates
+                .mapNotNull { candidate ->
+                    activeOccurrenceStart(candidate, nowMs)?.let { candidate to it }
+                }
+                .minWithOrNull(
+                    compareBy<Pair<FocusSchedule, Long>> { it.second }
+                        .thenBy { it.first.startTime }
+                        .thenBy { it.first.id }
+                )
+        }
+
+        private fun isOverlapWinnerForEndingOccurrence(): Boolean {
+            val nowMs = System.currentTimeMillis()
+            var occurrenceStart = 0L
+            var closestDelta = Long.MAX_VALUE
+            for (dayOffset in -1..1) {
+                val startMs = occurrenceStartOnDay(schedule, dayOffset) ?: continue
+                val endMs = startMs + schedule.durationInMins * 60_000L
+                val delta = abs(endMs - nowMs)
+                if (delta < closestDelta) {
+                    closestDelta = delta
+                    occurrenceStart = startMs
+                }
+            }
+            if (closestDelta == Long.MAX_VALUE) return false
+            return overlapWinner(occurrenceStart)?.first?.id == schedule.id
+        }
+
         private fun startScheduledFocus() {
             if (!schedule.isEnabled || schedule.distractingApps.isEmpty() || schedule.durationInMins <= 0) {
                 return
             }
+            if (Utils.isServiceRunning(context, FocusSessionService::class.java)) {
+                return
+            }
 
-            val nowMs = System.currentTimeMillis()
+            val winner = overlapWinner(System.currentTimeMillis())
+            if (winner == null || winner.first.id != schedule.id) return
+
+            val occurrenceStartMs = winner.second
             val durationSecs = schedule.durationInMins * 60
 
-            // Start FocusSessionService if not already running a session
-            if (!Utils.isServiceRunning(context, FocusSessionService::class.java)) {
-                val session = FocusSession(
-                    toggleDnd = schedule.shouldStartDnd,
-                    startTimeMsEpoch = nowMs,
-                    durationSecs = durationSecs,
-                    distractingApps = schedule.distractingApps,
-                )
+            val session = FocusSession(
+                toggleDnd = schedule.shouldStartDnd,
+                startTimeMsEpoch = occurrenceStartMs,
+                durationSecs = durationSecs,
+                distractingApps = schedule.distractingApps,
+            )
 
-                focusServiceConn.setOnConnectedCallback { service ->
-                    service.startFocusSession(session)
-                    focusServiceConn.unBindService()
-                }
-                focusServiceConn.startAndBind()
-
-                val activeMeta = JSONObject().apply {
-                    put("scheduleId", schedule.id)
-                    put("title", schedule.title)
-                    put("sessionTypeIndex", schedule.sessionTypeIndex)
-                    put("enforceSession", schedule.enforceSession)
-                    put("startTimeMsEpoch", nowMs)
-                    put("durationSeconds", durationSecs)
-                }
-                SharedPrefsHelper.setActiveScheduledSessionJson(context, activeMeta.toString())
+            focusServiceConn.setOnConnectedCallback { service ->
+                service.startFocusSession(session)
+                focusServiceConn.unBindService()
             }
+            focusServiceConn.startAndBind()
+
+            val activeMeta = JSONObject().apply {
+                put("scheduleId", schedule.id)
+                put("title", schedule.title)
+                put("sessionTypeIndex", schedule.sessionTypeIndex)
+                put("enforceSession", schedule.enforceSession)
+                put("startTimeMsEpoch", occurrenceStartMs)
+                put("durationSeconds", durationSecs)
+            }
+            SharedPrefsHelper.setActiveScheduledSessionJson(context, activeMeta.toString())
 
             pushNotification(
                 title = schedule.title,
@@ -229,6 +297,8 @@ class FocusScheduleReceiver : BroadcastReceiver() {
             val activeObj = SharedPrefsHelper.getActiveScheduledSessionJson(context)
             val isMatchingActive =
                 activeObj != null && activeObj.optInt("scheduleId", -1) == schedule.id
+
+            if (!isMatchingActive && !isOverlapWinnerForEndingOccurrence()) return
 
             if (isMatchingActive) {
                 SharedPrefsHelper.appendCompletedScheduledSession(context, activeObj!!)

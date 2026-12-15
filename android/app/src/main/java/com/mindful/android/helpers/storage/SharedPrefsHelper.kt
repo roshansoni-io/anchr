@@ -250,14 +250,21 @@ object SharedPrefsHelper {
         mUniquePrefs!!.edit().putString(PREF_KEY_COMPLETED_SCHEDULE_SESSIONS, arr.toString()).apply()
     }
 
-    /** Returns pending active/completed schedule session events as JSON and clears completed list. */
-    fun consumeScheduledSessionEventsJson(context: Context): String {
+    /**
+     * Returns pending active/completed schedule session events as JSON and clears completed list.
+     * [includeActive] should be false when no focus service is running, so a
+     * stale pref (force-stop / natural finish) is never resurrected as active.
+     * The pref itself is left untouched in that case for the stop alarm.
+     */
+    fun consumeScheduledSessionEventsJson(context: Context, includeActive: Boolean = true): String {
         checkAndInitializeUniquePrefs(context)
         val result = JSONObject()
-        mUniquePrefs!!.getString(PREF_KEY_ACTIVE_SCHEDULE_SESSION, null)?.let { activeStr ->
-            try {
-                result.put("active", JSONObject(activeStr))
-            } catch (_: Exception) {
+        if (includeActive) {
+            mUniquePrefs!!.getString(PREF_KEY_ACTIVE_SCHEDULE_SESSION, null)?.let { activeStr ->
+                try {
+                    result.put("active", JSONObject(activeStr))
+                } catch (_: Exception) {
+                }
             }
         }
         val completedRaw = mUniquePrefs!!.getString(PREF_KEY_COMPLETED_SCHEDULE_SESSIONS, "[]")

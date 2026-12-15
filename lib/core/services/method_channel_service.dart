@@ -256,15 +256,6 @@ class MethodChannelService {
     }
   }
 
-  /// Stores or clears active scheduled focus session metadata on native side.
-  Future<void> setActiveScheduledFocusSession(
-    Map<String, dynamic>? payload,
-  ) async =>
-      await _methodChannel.invokeMethod(
-        'setActiveScheduledFocusSession',
-        payload == null ? null : jsonEncode(payload),
-      );
-
   /// Uses an emergency pass and pause the tracking service.
   ///
   /// This method sends a request to the native side to use an emergency pass.

@@ -48,6 +48,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   FocusProfile? _activeProfileOverride;
   bool _isAppPaused = false;
   bool _awaitingDefaultAppsSeed = false;
+  bool _syncingNativeSessions = false;
 
   FocusModeNotifier(this._ref)
       : super(FocusModeModel(
@@ -344,47 +345,6 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     _startSessionServiceAndTimer(session);
   }
 
-  /// Automatically starts a timed Focus Session matching [schedule] when the
-  /// current time enters its active window and no session is already active.
-  Future<void> startScheduledFocusSession(
-    FocusSchedule schedule, {
-    required List<String> resolvedApps,
-    required int remainingSecs,
-  }) async {
-    if (state.activeSession.value != null) return;
-    if (remainingSecs <= 0 || resolvedApps.isEmpty) return;
-
-    final session = await _dynamicDao.insertFocusSession(
-      type: schedule.sessionType,
-      durationSecs: remainingSecs,
-    );
-
-    final transientProfile = state.focusProfile.copyWith(
-      sessionType: schedule.sessionType,
-      sessionDuration: remainingSecs,
-      shouldStartDnd: schedule.shouldStartDnd,
-      enforceSession: schedule.enforceSession,
-      distractingApps: resolvedApps,
-    );
-
-    state = state.copyWith(
-      activeSession: session,
-      elapsedTimeSec: 0,
-      activeScheduleId: schedule.id,
-      activeScheduleTitle: schedule.title,
-      activeScheduleEnforce: schedule.enforceSession,
-    );
-    await MethodChannelService.instance.setActiveScheduledFocusSession({
-      'scheduleId': schedule.id,
-      'title': schedule.title,
-      'sessionTypeIndex': schedule.sessionType.index,
-      'enforceSession': schedule.enforceSession,
-      'startTimeMsEpoch': session.startDateTime.millisecondsSinceEpoch,
-      'durationSeconds': remainingSecs,
-    });
-    _startSessionServiceAndTimer(session, profileOverride: transientProfile);
-  }
-
   /// Stops an auto-started scheduled session if its originating schedule was disabled or deleted.
   Future<void> stopScheduledFocusSessionIfMatching(int scheduleId) async {
     if (state.activeScheduleId != scheduleId) return;
@@ -400,6 +360,16 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   /// Imports completed or ongoing schedule-triggered sessions started natively
   /// while Flutter was in the background.
   Future<void> syncNativeScheduledSessions() async {
+    if (_syncingNativeSessions) return;
+    _syncingNativeSessions = true;
+    try {
+      await _importNativeScheduledSessions();
+    } finally {
+      _syncingNativeSessions = false;
+    }
+  }
+
+  Future<void> _importNativeScheduledSessions() async {
     final events =
         await MethodChannelService.instance.consumeScheduledFocusSessionEvents();
     if (events.isEmpty) return;
@@ -461,7 +431,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
       if (startMs > 0 && durationSecs > 0) {
         final startDt = DateTime.fromMillisecondsSinceEpoch(startMs);
         final elapsed = DateTime.now().difference(startDt).inSeconds;
-        if (elapsed < durationSecs) {
+        if (elapsed < durationSecs && state.activeSession.value == null) {
           final sessionType =
               SessionType.values[typeIdx % SessionType.values.length];
           final inserted = await _dynamicDao.insertFocusSession(

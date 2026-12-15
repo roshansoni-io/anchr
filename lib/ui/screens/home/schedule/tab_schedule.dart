@@ -17,14 +17,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/database/app_database.dart';
-import 'package:mindful/core/enums/schedule_alarm_mode.dart';
-import 'package:mindful/core/enums/session_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/core/utils/schedule_utils.dart';
-import 'package:mindful/providers/focus/focus_mode_provider.dart';
 import 'package:mindful/providers/focus/focus_schedules_provider.dart';
 import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
@@ -122,9 +119,6 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
   Widget build(BuildContext context) {
     final schedulesAsync = ref.watch(focusSchedulesProvider);
     final schedules = schedulesAsync.valueOrNull ?? const <FocusSchedule>[];
-    final focusAppsCount = ref.watch(
-      focusModeProvider.select((v) => v.focusProfile.distractingApps.length),
-    );
     final remainingPresets = suggestedSchedulePresets
         .where((p) => !_isPresetAdded(p, schedules))
         .toList();
@@ -191,7 +185,6 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
               return _ScheduleCard(
                 schedule: schedule,
                 conflictTitle: conflictTitlesById[schedule.id],
-                focusAppsCount: focusAppsCount,
                 onTap: () => _openDashboard(schedule: schedule),
                 onToggle: () {
                   if (schedule.isEnabled && !_canModifySchedule(schedule)) {
@@ -233,14 +226,12 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
 class _ScheduleCard extends StatelessWidget {
   const _ScheduleCard({
     required this.schedule,
-    required this.focusAppsCount,
     required this.onTap,
     required this.onToggle,
     this.conflictTitle,
   });
 
   final FocusSchedule schedule;
-  final int focusAppsCount;
   final String? conflictTitle;
   final VoidCallback onTap;
   final VoidCallback onToggle;
@@ -251,9 +242,6 @@ class _ScheduleCard extends StatelessWidget {
     final now = DateTime.now();
     final untilStart = timeUntilScheduleStart(schedule, now);
     final isActive = untilStart == Duration.zero;
-    final appsCount = schedule.syncFocusApps
-        ? focusAppsCount
-        : schedule.distractingApps.length;
     final dayLabels = AppConstants.daysShort(context);
 
     return RoundedContainer(
@@ -266,40 +254,24 @@ class _ScheduleCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// Header: Icon, Title, Time & Switch
+          /// Title, time range and enable switch
           Row(
             children: [
-              RoundedContainer(
-                circularRadius: 14,
-                padding: const EdgeInsets.all(11),
-                color: schedule.isEnabled
-                    ? colorScheme.primaryContainer
-                    : colorScheme.surfaceContainerHighest,
-                child: Icon(
-                  sessionTypeIcons[schedule.sessionType] ??
-                      FluentIcons.calendar_20_regular,
-                  size: 22,
-                  color: schedule.isEnabled
-                      ? colorScheme.onPrimaryContainer
-                      : colorScheme.onSurfaceVariant,
-                ),
-              ),
-              14.hBox,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     StyledText(
                       schedule.title,
-                      fontSize: 17,
+                      fontSize: 16.5,
                       fontWeight: FontWeight.w600,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    3.vBox,
+                    4.vBox,
                     StyledText(
                       '${schedule.startTime.format(context)} – ${schedule.endTime.format(context)} · ${Duration(minutes: schedule.durationInMins).toTimeShort(context)}',
-                      fontSize: 14,
+                      fontSize: 13.5,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ],
@@ -314,130 +286,77 @@ class _ScheduleCard extends StatelessWidget {
             ],
           ),
 
-          14.vBox,
+          12.vBox,
 
-          /// Status pill + quiet inline metadata
-          Wrap(
-            spacing: 14,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          /// Active days + status, text only
+          Row(
             children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  children: List.generate(7, (i) {
+                    final active =
+                        i < schedule.days.length && schedule.days[i];
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: StyledText(
+                        dayLabels[i],
+                        fontSize: 12,
+                        fontWeight:
+                            active ? FontWeight.w600 : FontWeight.w500,
+                        color: active
+                            ? (schedule.isEnabled
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant)
+                            : colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.35),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              12.hBox,
               if (untilStart != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
+                Expanded(
+                  child: StyledText(
+                    isActive
+                        ? context.locale.active_now_label
+                        : context.locale.starts_in_label(
+                            untilStart.toTimeShort(context),
+                          ),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     color: isActive
                         ? colorScheme.primary
-                        : colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isActive
-                            ? FluentIcons.play_circle_20_filled
-                            : FluentIcons.clock_20_regular,
-                        size: 14,
-                        color: isActive
-                            ? colorScheme.onPrimary
-                            : colorScheme.onSecondaryContainer,
-                      ),
-                      5.hBox,
-                      StyledText(
-                        isActive
-                            ? context.locale.active_now_label
-                            : context.locale
-                                .starts_in_label(untilStart.toTimeShort(context)),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: isActive
-                            ? colorScheme.onPrimary
-                            : colorScheme.onSecondaryContainer,
-                      ),
-                    ],
+                        : colorScheme.onSurfaceVariant,
                   ),
                 ),
-              _InlineMeta(
-                icon: schedule.alarmMode == ScheduleAlarmMode.alarm
-                    ? FluentIcons.alert_20_filled
-                    : schedule.alarmMode == ScheduleAlarmMode.chime
-                        ? FluentIcons.music_note_1_20_regular
-                        : FluentIcons.alert_20_regular,
-                label: scheduleAlarmModeLabel(context, schedule.alarmMode),
-              ),
-              if (schedule.shouldStartDnd)
-                const _InlineMeta(
-                  icon: FluentIcons.alert_off_20_regular,
-                  label: 'DND',
-                ),
-              _InlineMeta(
-                icon: FluentIcons.app_title_20_regular,
-                label: context.locale.schedule_apps_count_label(appsCount),
-              ),
             ],
           ),
 
           if (conflictTitle != null) ...[
-            12.vBox,
-            RoundedContainer(
-              circularRadius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              color: colorScheme.errorContainer.withValues(alpha: 0.7),
-              child: Row(
-                children: [
-                  Icon(
-                    FluentIcons.warning_20_regular,
-                    size: 16,
-                    color: colorScheme.onErrorContainer,
-                  ),
-                  8.hBox,
-                  Expanded(
-                    child: StyledText(
-                      context.locale.schedule_overlap_warning(conflictTitle!),
-                      fontSize: 13,
-                      color: colorScheme.onErrorContainer,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-
-          14.vBox,
-
-          /// Minimal weekday strip: highlight only active days
-          Row(
-            children: List.generate(7, (i) {
-              final active = i < schedule.days.length && schedule.days[i];
-              return Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  decoration: active
-                      ? BoxDecoration(
-                          color: schedule.isEnabled
-                              ? colorScheme.primary.withValues(alpha: 0.14)
-                              : colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(10),
-                        )
-                      : null,
-                  alignment: Alignment.center,
+            10.vBox,
+            Row(
+              children: [
+                Icon(
+                  FluentIcons.warning_20_regular,
+                  size: 14,
+                  color: colorScheme.error,
+                ),
+                6.hBox,
+                Expanded(
                   child: StyledText(
-                    dayLabels[i],
-                    fontSize: 12.5,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active
-                        ? (schedule.isEnabled
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant)
-                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
+                    context.locale.schedule_overlap_warning(conflictTitle!),
+                    fontSize: 12,
+                    color: colorScheme.error,
                   ),
                 ),
-              );
-            }),
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -470,18 +389,6 @@ class _SuggestedScheduleCard extends StatelessWidget {
       onPressed: onTapCard,
       child: Row(
         children: [
-          RoundedContainer(
-            circularRadius: 14,
-            padding: const EdgeInsets.all(11),
-            color: colorScheme.secondaryContainer,
-            child: Icon(
-              sessionTypeIcons[preset.sessionType] ??
-                  FluentIcons.calendar_20_regular,
-              size: 22,
-              color: colorScheme.onSecondaryContainer,
-            ),
-          ),
-          14.hBox,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -491,18 +398,20 @@ class _SuggestedScheduleCard extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
-                3.vBox,
+                4.vBox,
                 StyledText(
                   '${preset.startTime.format(context)} – ${preset.endTime.format(context)} · $daysSummary',
-                  fontSize: 13.5,
+                  fontSize: 13,
                   color: colorScheme.primary,
                   fontWeight: FontWeight.w500,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 4.vBox,
                 StyledText(
                   preset.subtitle,
-                  fontSize: 13,
-                  height: 1.35,
+                  fontSize: 12.5,
+                  height: 1.3,
                   isSubtitle: true,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -518,34 +427,6 @@ class _SuggestedScheduleCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _InlineMeta extends StatelessWidget {
-  const _InlineMeta({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 15, color: color),
-        5.hBox,
-        StyledText(
-          label,
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-          color: color,
-        ),
-      ],
     );
   }
 }

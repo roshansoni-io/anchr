@@ -10,7 +10,6 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
 import 'package:mindful/core/database/app_database.dart';
@@ -22,20 +21,21 @@ import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/schedule_utils.dart';
 import 'package:mindful/providers/focus/focus_mode_provider.dart';
 
-/// Manages saved [FocusSchedule] items, native schedule alarms, and automatic
-/// activation of Focus Mode during active scheduled windows.
+/// Manages saved [FocusSchedule] items and syncs them to native alarms.
+///
+/// Focus Mode is started only by the native start alarm (see
+/// `FocusScheduleReceiver`), never by evaluating active windows here.
 final focusSchedulesProvider =
     StateNotifierProvider<FocusSchedulesNotifier, AsyncValue<List<FocusSchedule>>>(
   (ref) => FocusSchedulesNotifier(ref),
 );
 
 class FocusSchedulesNotifier
-    extends StateNotifier<AsyncValue<List<FocusSchedule>>>
-    with WidgetsBindingObserver {
+    extends StateNotifier<AsyncValue<List<FocusSchedule>>> {
   final Ref _ref;
   late DynamicRecordsDao _dao;
   ProviderSubscription<List<String>>? _focusAppsSub;
-  Timer? _windowCheckTimer;
+  Timer? _nativeSyncTimer;
 
   FocusSchedulesNotifier(this._ref) : super(const AsyncLoading()) {
     _init();
@@ -49,18 +49,18 @@ class FocusSchedulesNotifier
     // Re-sync native alarms whenever Focus Mode distracting apps list changes.
     _focusAppsSub = _ref.listen<List<String>>(
       focusModeProvider.select((v) => v.focusProfile.distractingApps),
-      (_, __) => _syncToNativeAndEvaluate(),
+      (_, __) => _syncToNative(),
     );
 
-    await _syncToNativeAndEvaluate();
+    await _syncToNative();
 
-    // Periodically evaluate while app is open so crossing into a schedule boundary
-    // triggers Focus Mode immediately even without leaving the app.
-    _windowCheckTimer = Timer.periodic(
+    // Mirror a session the native start alarm began while the app is open
+    // into the UI. Read-only: this can never start a session.
+    _nativeSyncTimer = Timer.periodic(
       const Duration(seconds: 30),
-      (_) => evaluateAndTriggerActiveSchedule(),
+      (_) =>
+          _ref.read(focusModeProvider.notifier).syncNativeScheduledSessions(),
     );
-    WidgetsBinding.instance.addObserver(this);
   }
 
   List<String> resolveAppsForSchedule(FocusSchedule schedule) {
@@ -70,7 +70,7 @@ class FocusSchedulesNotifier
     return _ref.read(focusModeProvider.notifier).getDefaultDistractingApps();
   }
 
-  Future<void> _syncToNativeAndEvaluate() async {
+  Future<void> _syncToNative() async {
     final list = state.valueOrNull ?? const <FocusSchedule>[];
     final payload = list
         .map(
@@ -82,36 +82,6 @@ class FocusSchedulesNotifier
         .toList();
 
     await MethodChannelService.instance.updateFocusSchedules(payload);
-    await evaluateAndTriggerActiveSchedule();
-  }
-
-  /// Automatically turns on Focus Mode for any currently active enabled schedule
-  /// when no manual or scheduled session is already running.
-  Future<void> evaluateAndTriggerActiveSchedule() async {
-    final list = state.valueOrNull;
-    if (list == null || list.isEmpty) return;
-
-    final focusState = _ref.read(focusModeProvider);
-    if (focusState.activeSession.isLoading ||
-        focusState.activeSession.value != null) {
-      return;
-    }
-
-    final now = DateTime.now();
-    for (final schedule in list) {
-      final remainingSecs = remainingSecondsIfScheduleActive(schedule, now);
-      if (remainingSecs <= 0) continue;
-
-      final apps = resolveAppsForSchedule(schedule);
-      if (apps.isEmpty) continue;
-
-      await _ref.read(focusModeProvider.notifier).startScheduledFocusSession(
-            schedule,
-            resolvedApps: apps,
-            remainingSecs: remainingSecs,
-          );
-      break;
-    }
   }
 
   /// Creates and arms a new [FocusSchedule].
@@ -148,7 +118,7 @@ class FocusSchedulesNotifier
     final next = [...(state.valueOrNull ?? <FocusSchedule>[]), created]
       ..sort((a, b) => a.startTime.toMinutes.compareTo(b.startTime.toMinutes));
     state = AsyncData(next);
-    await _syncToNativeAndEvaluate();
+    await _syncToNative();
     return created;
   }
 
@@ -188,7 +158,7 @@ class FocusSchedulesNotifier
           .stopScheduledFocusSessionIfMatching(normalized.id);
     }
 
-    await _syncToNativeAndEvaluate();
+    await _syncToNative();
   }
 
   /// Enables or disables [schedule]. Turning off stops an active matching scheduled session.
@@ -206,21 +176,13 @@ class FocusSchedulesNotifier
         .where((e) => e.id != schedule.id)
         .toList();
     state = AsyncData(next);
-    await _syncToNativeAndEvaluate();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState appState) {
-    if (appState == AppLifecycleState.resumed) {
-      evaluateAndTriggerActiveSchedule();
-    }
+    await _syncToNative();
   }
 
   @override
   void dispose() {
     _focusAppsSub?.close();
-    _windowCheckTimer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
+    _nativeSyncTimer?.cancel();
     super.dispose();
   }
 }

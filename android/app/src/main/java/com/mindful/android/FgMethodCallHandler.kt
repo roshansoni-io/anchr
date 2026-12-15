@@ -211,12 +211,15 @@ class FgMethodCallHandler(
             }
 
             "consumeScheduledFocusSessionEvents" -> {
-                result.success(SharedPrefsHelper.consumeScheduledSessionEventsJson(context))
-            }
-
-            "setActiveScheduledFocusSession" -> {
-                SharedPrefsHelper.setActiveScheduledSessionJson(context, call.arguments<String?>())
-                result.success(true)
+                result.success(
+                    SharedPrefsHelper.consumeScheduledSessionEventsJson(
+                        context,
+                        includeActive = Utils.isServiceRunning(
+                            context,
+                            FocusSessionService::class.java
+                        )
+                    )
+                )
             }
 
             "activeEmergencyPause" -> {
