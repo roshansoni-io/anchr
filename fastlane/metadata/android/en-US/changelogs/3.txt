@@ -1,0 +1,5 @@
+Focus schedules now start Focus Mode only when a schedule begins. Opening or resuming the app during an active window no longer starts a session.
+
+Overlapping schedules resolve to the earliest-starting one, and scheduled sessions end on time even if the start alarm is late. Stale session data no longer restores after a force-stop.
+
+The schedule card layout is simpler, Shorts tiles stay hidden until loaded, and dependencies were upgraded.

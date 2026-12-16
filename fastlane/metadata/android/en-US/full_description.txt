@@ -1,0 +1,19 @@
+anchr is a free, open-source Android app for focus and digital wellbeing. It brings focus sessions, screen-time limits, app and internet blocking, notification control, and automatic focus schedules together in one place — with everything stored on your device.
+
+FEATURES
+
+- Focus sessions: start a session with a countdown or stopwatch, choose a session type, and review your focus timeline.
+- Screen-time limits: set daily limits per app or per group. Invincible Mode keeps restrictions in place once a limit is reached.
+- Usage insights: see screen time, app usage, and data usage across the week.
+- App and internet blocking: block distracting apps or cut their internet access through a local VPN, and filter adult content.
+- Notification control: batch, schedule, or mute app notifications, and keep interruptions low during focus.
+- Focus schedules: turn focus mode on automatically by time and day, with DND, reminders, alarms, and per-schedule app lists.
+- Parental controls: protect restrictions with device-admin permissions, biometrics, and tamper-resistant settings.
+
+PRIVATE BY DESIGN
+
+No ads, no accounts, and no tracking. anchr works offline and keeps your data on your device. The INTERNET permission is used only for the local VPN that blocks internet access for selected apps; no traffic is sent to a remote server.
+
+anchr requires Android 7.0 (API 24) or newer.
+
+anchr is a fork of Mindful, originally created by Pawan Nagar, and is licensed under the GNU General Public License v2.0.
