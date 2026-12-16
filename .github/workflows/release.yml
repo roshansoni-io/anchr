@@ -79,11 +79,23 @@ jobs:
           sha256sum *.apk > SHA256SUMS.txt
           ls -lh
 
+      - name: Extract release notes
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          awk -v ver="$VERSION" '
+            $0 ~ "^## " ver "([[:space:]]|$)" { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md
+          cat release-notes.md
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           name: anchr ${{ inputs.tag || github.ref_name }}
+          body_path: release-notes.md
           files: |
             release/*.apk
             release/SHA256SUMS.txt
