@@ -1,0 +1,40 @@
+Categories:
+  - Digital Wellbeing
+License: GPL-2.0-only
+AuthorName: roshansoni-io
+AuthorWebSite: https://github.com/roshansoni-io/anchr
+SourceCode: https://github.com/roshansoni-io/anchr
+IssueTracker: https://github.com/roshansoni-io/anchr/issues
+Changelog: https://github.com/roshansoni-io/anchr/releases
+
+AutoName: anchr
+
+RepoType: git
+Repo: https://github.com/roshansoni-io/anchr.git
+
+Builds:
+  - versionName: 1.0.2
+    versionCode: 3
+    commit: 2deb488d0b39424f11ae6e9832c83ea718038836
+    output: build/app/outputs/flutter-apk/app-release.apk
+    srclibs:
+      - flutter@3.50.3
+    prebuild:
+      - sed -i 's|^org.gradle.jvmargs=.*|org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8|' android/gradle.properties
+      - sed -i 's|^org.gradle.parallel=.*|org.gradle.parallel=true|' android/gradle.properties
+      - bash tool/fetch_sqlite.sh
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk
+    ndk: r28c
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 1.0.2
+CurrentVersionCode: 3
