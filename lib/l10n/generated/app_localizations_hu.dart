@@ -1721,22 +1721,22 @@ class AppLocalizationsHu extends AppLocalizations {
   String get more_details_button => 'More details';
 
   @override
-  String get fork_notice_heading => 'About this fork';
+  String get fork_notice_heading => 'Credits';
 
   @override
   String get fork_notice_info =>
-      'This app is a fork of anchr, originally created by Pawan Nagar. This fork is maintained by roshansoni-io.';
+      'anchr is developed by roshansoni-io. It is based on Mindful, originally created by Pawan Nagar, and is licensed under the GNU General Public License v2.0.';
 
   @override
-  String get original_project_tile_title => 'Original anchr project';
+  String get original_project_tile_title => 'Original Mindful project';
 
   @override
   String get original_project_tile_subtitle =>
       'View the upstream source code on GitHub.';
 
   @override
-  String get maintainer_tile_title => 'Maintained by roshansoni-io';
+  String get maintainer_tile_title => 'Developed by roshansoni-io';
 
   @override
-  String get maintainer_tile_subtitle => 'View this fork on GitHub.';
+  String get maintainer_tile_subtitle => 'View anchr on GitHub.';
 }

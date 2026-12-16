@@ -3027,19 +3027,19 @@ abstract class AppLocalizations {
   /// No description provided for @fork_notice_heading.
   ///
   /// In en, this message translates to:
-  /// **'About this fork'**
+  /// **'Credits'**
   String get fork_notice_heading;
 
   /// No description provided for @fork_notice_info.
   ///
   /// In en, this message translates to:
-  /// **'This app is a fork of anchr, originally created by Pawan Nagar. This fork is maintained by roshansoni-io.'**
+  /// **'anchr is developed by roshansoni-io. It is based on Mindful, originally created by Pawan Nagar, and is licensed under the GNU General Public License v2.0.'**
   String get fork_notice_info;
 
   /// No description provided for @original_project_tile_title.
   ///
   /// In en, this message translates to:
-  /// **'Original anchr project'**
+  /// **'Original Mindful project'**
   String get original_project_tile_title;
 
   /// No description provided for @original_project_tile_subtitle.
@@ -3051,13 +3051,13 @@ abstract class AppLocalizations {
   /// No description provided for @maintainer_tile_title.
   ///
   /// In en, this message translates to:
-  /// **'Maintained by roshansoni-io'**
+  /// **'Developed by roshansoni-io'**
   String get maintainer_tile_title;
 
   /// No description provided for @maintainer_tile_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'View this fork on GitHub.'**
+  /// **'View anchr on GitHub.'**
   String get maintainer_tile_subtitle;
 }
 

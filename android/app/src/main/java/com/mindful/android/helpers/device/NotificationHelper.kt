@@ -64,7 +64,7 @@ object NotificationHelper {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description =
-                    "These notifications include crucial updates regarding the essential system operations to ensure Mindful runs smoothly."
+                    "These notifications include crucial updates regarding the essential system operations to ensure anchr runs smoothly."
             }
 
             val focusChannel = NotificationChannel(
@@ -150,7 +150,7 @@ object NotificationHelper {
      */
     fun buildFgServiceNotification(context: Context, content: String?): Notification {
         return NotificationCompat.Builder(context, SERVICE_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_mindful_notification)
+            .setSmallIcon(R.drawable.ic_stat_anchr)
             .setOngoing(true)
             .setAutoCancel(true)
             .setContentTitle(context.getString(R.string.service_running_notification_title))
@@ -184,7 +184,7 @@ object NotificationHelper {
                 context,
                 CRITICAL_CHANNEL_ID
             )
-                .setSmallIcon(R.drawable.ic_mindful_notification)
+                .setSmallIcon(R.drawable.ic_stat_anchr)
                 .setAutoCancel(true)
                 .setContentTitle(context.getString(R.string.overlay_permission_denied_notification_title))
                 .setContentText(msg)

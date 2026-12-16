@@ -151,14 +151,14 @@ class _ImportExportDbState extends ConsumerState<ImportExportDb> {
       final dbFileBytes = await dbFile.readAsBytes();
       final timeStamp = DateFormat('yyyy-MM-dThh-mm-ss').format(DateTime.now());
       final dbVersionCode = DriftDbService.instance.driftDb.schemaVersion;
-      final mindfulVersionCode = MethodChannelService
+      final anchrVersionCode = MethodChannelService
           .instance.deviceInfo.mindfulVersion
           .split("+")
           .lastOrNull;
 
       final resultPath = await FilePicker.saveFile(
         fileName:
-            "Mindful_v${mindfulVersionCode}_dbv${dbVersionCode}_$timeStamp.sqlite",
+            "anchr_v${anchrVersionCode}_dbv${dbVersionCode}_$timeStamp.sqlite",
         bytes: Uint8List.fromList(dbFileBytes),
       );
 

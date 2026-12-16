@@ -336,7 +336,7 @@ class FocusScheduleReceiver : BroadcastReceiver() {
             }
 
             val builder = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_mindful_notification)
+                .setSmallIcon(R.drawable.ic_stat_anchr)
                 .setAutoCancel(true)
                 .setContentIntent(
                     AppUtils.getPendingIntentForMindfulUri(

@@ -16,4 +16,4 @@ No ads, no accounts, and no tracking. anchr works offline and keeps your data on
 
 anchr requires Android 7.0 (API 24) or newer.
 
-anchr is a fork of Mindful, originally created by Pawan Nagar, and is licensed under the GNU General Public License v2.0.
+anchr is developed by roshansoni-io and is based on Mindful, originally created by Pawan Nagar. It is licensed under the GNU General Public License v2.0.
