@@ -31,6 +31,7 @@ Download the APK for your device from [Releases](https://github.com/roshansoni-i
 | `arm64-v8a` | Most phones (recommended) |
 | `armeabi-v7a` | Older 32-bit devices |
 | `x86_64` | Emulators and Chromebooks |
+| `universal` | One APK for any device (larger download) |
 
 Every release includes a `SHA256SUMS.txt` file. anchr requires Android 7.0 (API 24) or newer.
 
