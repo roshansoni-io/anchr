@@ -35,6 +35,7 @@ temp/
 .pub/
 /build/
 untranslated_strings.json
+.sqlite-amalgamation/
 
 # Symbolication related
 app.*.symbols

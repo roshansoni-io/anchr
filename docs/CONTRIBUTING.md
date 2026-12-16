@@ -55,19 +55,25 @@ Learn how to build anchr from source.
    git clone https://github.com/roshansoni-io/anchr.git && cd anchr
    ```
 
-3. Get dependencies
+3. Fetch the SQLite amalgamation (downloaded and checksum-verified at build time, not committed)
+
+   ```sh
+   bash tool/fetch_sqlite.sh
+   ```
+
+4. Get dependencies
 
    ```sh
    flutter pub get
    ```
 
-4. Generate temporary files
+5. Generate temporary files
 
    ```sh
    dart run build_runner build -d
    ```
 
-5. Build the APK
+6. Build the APK
 
    ```sh
    flutter build apk

@@ -42,9 +42,13 @@ You need Flutter (stable channel), JDK 17, and the Android SDK.
 ```sh
 git clone https://github.com/roshansoni-io/anchr.git
 cd anchr
+bash tool/fetch_sqlite.sh   # downloads and verifies the SQLite amalgamation
 flutter pub get
 flutter build apk --release --split-per-abi
 ```
+
+SQLite is compiled from source, not downloaded as a prebuilt library. The
+amalgamation is fetched by the script above and is not committed to the repo.
 
 To sign a release build, create `android/key.properties` (it is gitignored):
 

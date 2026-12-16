@@ -23,6 +23,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Fetch SQLite amalgamation
+        run: bash tool/fetch_sqlite.sh
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:

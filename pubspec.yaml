@@ -34,7 +34,6 @@ dependencies:
   path_provider: ^2.1.2
   file_picker: ^13.6.1
   sqlite3: ^3.9.3
-  sqlite3_flutter_libs: ^0.6.0
   drift: ^2.36.0
 
   # Util
@@ -55,6 +54,14 @@ dev_dependencies:
   drift_dev: ^2.36.0
   
 
+# Build SQLite from the amalgamation fetched by tool/fetch_sqlite.sh instead of
+# downloading a prebuilt binary. Keeps builds offline and free of prebuilt
+# native libraries.
+hooks:
+  user_defines:
+    sqlite3:
+      source: source
+      path: .sqlite-amalgamation/sqlite3.c
 
 # The following section is specific to Flutter packages.
 flutter:

@@ -1,0 +1,63 @@
+name: Build APK
+
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - "**/*.md"
+      - "fastlane/**"
+      - "docs/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Fetch SQLite amalgamation
+        run: bash tool/fetch_sqlite.sh
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "zulu"
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Configure Gradle for CI
+        run: |
+          sed -i 's|^org.gradle.jvmargs=.*|org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8|' android/gradle.properties
+          sed -i 's|^org.gradle.daemon=.*|org.gradle.daemon=true|' android/gradle.properties
+          sed -i 's|^org.gradle.workers.max=.*|org.gradle.workers.max=4|' android/gradle.properties
+          sed -i 's|^org.gradle.parallel=.*|org.gradle.parallel=true|' android/gradle.properties
+          cat android/gradle.properties
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Verify SQLite is compiled from source
+        run: |
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libsqlite3.so"
+          rm -rf /tmp/sqlite-check && mkdir -p /tmp/sqlite-check
+          unzip -o -j "$APK" lib/arm64-v8a/libsqlite3.so -d /tmp/sqlite-check >/dev/null
+          strings /tmp/sqlite-check/libsqlite3.so | grep -q "^3.51.2"
+          nm -D --defined-only /tmp/sqlite-check/libsqlite3.so \
+            | grep -q "sqlite3_db_status64"
