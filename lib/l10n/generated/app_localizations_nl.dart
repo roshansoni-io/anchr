@@ -534,6 +534,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get apps_blocking_tile_subtitle => 'Limit apps in multiple ways.';
 
   @override
+  String get apps_blocking_tab_info =>
+      'Set daily time limits for distracting apps. Once an app\'s limit is reached, it will be paused until midnight.';
+
+  @override
+  String get blocked_apps_heading => 'Blocked apps';
+
+  @override
+  String get suggested_apps_heading => 'Suggested apps';
+
+  @override
+  String get add_app_fab_button => 'Add app';
+
+  @override
+  String get blocked_apps_empty_list_hint =>
+      'No app limits set yet. Choose a suggested app below or tap Add app to set one.';
+
+  @override
+  String get add_apps_empty_list_hint => 'No apps available to add.';
+
+  @override
   String get grouped_apps_blocking_tile_title => 'Grouped apps blocking';
 
   @override

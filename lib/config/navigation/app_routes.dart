@@ -16,6 +16,7 @@ import 'package:mindful/core/utils/schedule_utils.dart';
 import 'package:mindful/ui/onboarding/onboarding_screen.dart';
 import 'package:mindful/ui/screens/active_session/active_session_screen.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_dashboard_screen.dart';
+import 'package:mindful/ui/screens/apps_blocking/apps_blocking_screen.dart';
 import 'package:mindful/ui/screens/change_logs/change_logs_screen.dart';
 import 'package:mindful/ui/screens/focus/focus_history_screen.dart';
 import 'package:mindful/ui/screens/focus/focus_screen.dart';
@@ -43,6 +44,7 @@ class AppRoutes {
 
   static const String parentalControlsPath = '/parentalControls';
   static const String restrictionGroupsPath = '/restrictionGroups';
+  static const String appsBlockingPath = '/appsBlocking';
   static const String shortsBlockingPath = '/shortsBlocking';
   static const String websitesBlockingPath = '/websitesBlocking';
 
@@ -77,6 +79,9 @@ class AppRoutes {
 
     /// Restriction groups screen
     restrictionGroupsPath: (context) => const RestrictionGroupsScreen(),
+
+    /// Apps blocking screen
+    appsBlockingPath: (context) => const AppsBlockingScreen(),
 
     /// Shorts blocking screen
     shortsBlockingPath: (context) => const ShortsBlockingScreen(),

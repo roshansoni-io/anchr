@@ -10,24 +10,25 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mindful/config/navigation/app_routes.dart';
+import 'package:mindful/config/app_constants.dart';
+import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
-import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/core/utils/widget_utils.dart';
 import 'package:mindful/models/app_info.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/ui/common/application_icon.dart';
+import 'package:mindful/ui/common/default_fab_button.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/dialogs/timer_picker_dialog.dart';
+import 'package:mindful/ui/screens/apps_blocking/suggested_apps.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Opens a searchable bottom sheet listing installed apps so the user can
-/// add or edit daily usage limits directly from the Blocks tab.
-Future<void> showAppLimitPickerSheet(BuildContext context) {
+/// Opens the searchable picker used to add an app to App blocking.
+Future<void> showAddAppsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -36,19 +37,32 @@ Future<void> showAppLimitPickerSheet(BuildContext context) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => const _AppLimitPickerSheet(),
+    builder: (_) => const _AddAppsSheet(),
   );
 }
 
-class _AppLimitPickerSheet extends ConsumerStatefulWidget {
-  const _AppLimitPickerSheet();
+class AddAppsFAB extends StatelessWidget {
+  const AddAppsFAB({super.key});
 
   @override
-  ConsumerState<_AppLimitPickerSheet> createState() =>
-      _AppLimitPickerSheetState();
+  Widget build(BuildContext context) {
+    return DefaultFabButton(
+      heroTag: HeroTags.addAppsFABTag,
+      label: context.locale.add_app_fab_button,
+      icon: FluentIcons.add_20_filled,
+      onPressed: () => showAddAppsSheet(context),
+    );
+  }
 }
 
-class _AppLimitPickerSheetState extends ConsumerState<_AppLimitPickerSheet> {
+class _AddAppsSheet extends ConsumerStatefulWidget {
+  const _AddAppsSheet();
+
+  @override
+  ConsumerState<_AddAppsSheet> createState() => _AddAppsSheetState();
+}
+
+class _AddAppsSheetState extends ConsumerState<_AddAppsSheet> {
   final _searchController = TextEditingController();
   String _query = '';
 
@@ -58,19 +72,19 @@ class _AppLimitPickerSheetState extends ConsumerState<_AppLimitPickerSheet> {
     super.dispose();
   }
 
-  Future<void> _pickAppTimer(AppInfo app, int currentTimerSec) async {
+  Future<void> _pickAppTimer(AppInfo app) async {
     final newTimer = await showAppTimerPicker(
       context: context,
       appInfo: app,
-      heroTag: 'blocks.appLimit.${app.packageName}',
-      initialTime: currentTimerSec,
+      heroTag: HeroTags.addAppsSheetTileTag(app.packageName),
+      initialTime: AppConstants.defaultAppBlockingTimerSec,
     );
 
-    if (newTimer != null && newTimer != currentTimerSec) {
-      await ref
-          .read(appsRestrictionsProvider.notifier)
-          .updateAppTimer(app.packageName, newTimer);
-    }
+    if (newTimer == null || newTimer <= 0) return;
+
+    await ref
+        .read(appsRestrictionsProvider.notifier)
+        .updateAppTimer(app.packageName, newTimer);
   }
 
   @override
@@ -82,18 +96,19 @@ class _AppLimitPickerSheetState extends ConsumerState<_AppLimitPickerSheet> {
     final allApps = (appsAsync.valueOrNull?.values ?? const <AppInfo>[])
         .where((app) => !app.isImpSysApp)
         .where(
+          (app) => !suggestedBlockingAppPackages.contains(app.packageName),
+        )
+        .where(
+          (app) => (restrictions[app.packageName]?.timerSec ?? 0) == 0,
+        )
+        .where(
           (app) =>
               _query.isEmpty ||
               app.name.toLowerCase().contains(_query) ||
               app.packageName.toLowerCase().contains(_query),
         )
         .toList()
-      ..sort((a, b) {
-        final aHasTimer = (restrictions[a.packageName]?.timerSec ?? 0) > 0;
-        final bHasTimer = (restrictions[b.packageName]?.timerSec ?? 0) > 0;
-        if (aHasTimer != bHasTimer) return aHasTimer ? -1 : 1;
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      });
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
     return DraggableScrollableSheet(
       expand: false,
@@ -118,7 +133,7 @@ class _AppLimitPickerSheetState extends ConsumerState<_AppLimitPickerSheet> {
               children: [
                 Expanded(
                   child: StyledText(
-                    context.locale.apps_blocking_tile_title,
+                    context.locale.add_app_fab_button,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
@@ -164,51 +179,40 @@ class _AppLimitPickerSheetState extends ConsumerState<_AppLimitPickerSheet> {
           Expanded(
             child: appsAsync.isLoading && allApps.isEmpty
                 ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    controller: scrollController,
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                    itemCount: allApps.length,
-                    itemBuilder: (context, index) {
-                      final app = allApps[index];
-                      final timerSec = restrictions[app.packageName]?.timerSec ?? 0;
-                      final hasLimit = timerSec > 0;
-
-                      return DefaultHero(
-                        tag: 'blocks.appLimit.${app.packageName}',
-                        child: DefaultListTile(
-                          position: getItemPositionInList(index, allApps.length),
-                          leading: ApplicationIcon(appInfo: app),
-                          titleText: app.name,
-                          subtitleText: hasLimit
-                              ? Duration(seconds: timerSec).toTimeFull(context)
-                              : context.locale.permission_status_off,
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                hasLimit
-                                    ? FluentIcons.timer_20_filled
-                                    : FluentIcons.timer_20_regular,
-                                color: hasLimit
-                                    ? colorScheme.primary
-                                    : colorScheme.onSurfaceVariant,
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  FluentIcons.chevron_right_20_regular,
-                                ),
-                                onPressed: () => Navigator.of(context).pushNamed(
-                                  AppRoutes.appDashboardPath,
-                                  arguments: {'package': app.packageName},
-                                ),
-                              ),
-                            ],
+                : allApps.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: StyledText(
+                            context.locale.add_apps_empty_list_hint,
+                            fontSize: 16,
+                            isSubtitle: true,
+                            textAlign: TextAlign.center,
                           ),
-                          onPressed: () => _pickAppTimer(app, timerSec),
                         ),
-                      );
-                    },
-                  ),
+                      )
+                    : ListView.builder(
+                        controller: scrollController,
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                        itemCount: allApps.length,
+                        itemBuilder: (context, index) {
+                          final app = allApps[index];
+
+                          return DefaultHero(
+                            tag: HeroTags.addAppsSheetTileTag(app.packageName),
+                            child: DefaultListTile(
+                              position:
+                                  getItemPositionInList(index, allApps.length),
+                              leading: ApplicationIcon(appInfo: app),
+                              titleText: app.name,
+                              subtitleText:
+                                  context.locale.app_limit_status_not_set,
+                              trailing: const Icon(FluentIcons.add_20_regular),
+                              onPressed: () => _pickAppTimer(app),
+                            ),
+                          );
+                        },
+                      ),
           ),
         ],
       ),

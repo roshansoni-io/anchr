@@ -7,9 +7,11 @@ import android.util.Log
 import androidx.annotation.WorkerThread
 import com.mindful.android.AppConstants
 import com.mindful.android.R
+import com.mindful.android.enums.RestrictionType
 import com.mindful.android.generics.ServiceBinder
 import com.mindful.android.helpers.device.NotificationHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.models.RestrictionState
 
 class MindfulTrackerService : Service() {
     companion object {
@@ -29,8 +31,12 @@ class MindfulTrackerService : Service() {
 
     override fun onCreate() {
         overlayManager = OverlayManager(this)
-        reminderManager = ReminderManager(overlayManager, ::onNewAppLaunch)
         restrictionManager = RestrictionManager(this, ::stopIfNoUsage)
+        reminderManager = ReminderManager(
+            overlayManager = overlayManager,
+            onNewAppLaunched = ::onNewAppLaunch,
+            onAppTimerExpired = ::onAppTimerExpired,
+        )
         launchTrackingManager = LaunchTrackingManager(
             context = this,
             onNewAppLaunched = ::onNewAppLaunch,
@@ -81,33 +87,75 @@ class MindfulTrackerService : Service() {
 
     @WorkerThread
     private fun onNewAppLaunch(packageName: String) {
+        evaluateAppLaunch(packageName, countAsLaunch = true)
+    }
+
+    @WorkerThread
+    private fun onAppTimerRecheck(packageName: String) {
+        evaluateAppLaunch(packageName, countAsLaunch = false)
+    }
+
+    private fun onAppTimerExpired(packageName: String) {
+        launchTrackingManager.submitTrackingTask {
+            onAppTimerRecheck(packageName)
+        }
+    }
+
+    @WorkerThread
+    private fun evaluateAppLaunch(packageName: String, countAsLaunch: Boolean) {
         try {
             reminderManager.cancelReminders()
             overlayManager.dismissSheetOverlay()
 
-            /// check current restrictions
-            val currentOrFutureState = restrictionManager.isAppRestricted(packageName)
-            Log.d(TAG, "onNewAppLaunch: $packageName's evaluated state => $currentOrFutureState")
+            val state = restrictionManager.isAppRestricted(packageName, countAsLaunch)
+            Log.d(TAG, "evaluateAppLaunch: $packageName's evaluated state (countAsLaunch=$countAsLaunch) => $state")
 
-            currentOrFutureState?.let {
-                /// Already restricted
-                if (it.timeLeftMillis <= 0L) {
-                    overlayManager.showSheetOverlay(
-                        packageName = packageName,
-                        restrictionState = it,
-                    )
+            state ?: return
+
+            val isAppTimer = state.type == RestrictionType.APP_TIMER
+            when {
+                isAppTimer && state.timeLeftMillis > 0L &&
+                    restrictionManager.hasActiveAppTimerAllowance(packageName) -> {
+                    reminderManager.scheduleAppTimerExpiry(packageName, state.timeLeftMillis)
                 }
-                /// Under limit but will be exhausted in some time
-                else {
+
+                state.timeLeftMillis <= 0L || isAppTimer -> {
+                    showAppOverlay(packageName, state)
+                }
+
+                else -> {
                     reminderManager.scheduleReminders(
                         packageName = packageName,
-                        state = it,
+                        state = state,
                     )
                 }
             }
         } catch (e: Exception) {
             SharedPrefsHelper.insertCrashLogToPrefs(this, e)
-            Log.e(TAG, "onNewAppLaunch: Failed to process new app launch event", e)
+            Log.e(TAG, "evaluateAppLaunch: Failed to process app launch event", e)
+        }
+    }
+
+    private fun showAppOverlay(packageName: String, state: RestrictionState) {
+        overlayManager.showSheetOverlay(
+            packageName = packageName,
+            restrictionState = state,
+            grantAppTimerAllowance = { minutes ->
+                launchTrackingManager.submitTrackingTask {
+                    onAppTimerAllowanceSelected(packageName, minutes)
+                }
+            },
+        )
+    }
+
+    @WorkerThread
+    private fun onAppTimerAllowanceSelected(packageName: String, minutes: Int) {
+        try {
+            restrictionManager.grantAppTimerAllowance(packageName, minutes)
+            onAppTimerRecheck(packageName)
+        } catch (e: Exception) {
+            SharedPrefsHelper.insertCrashLogToPrefs(this, e)
+            Log.e(TAG, "onAppTimerAllowanceSelected: Failed to grant app timer allowance", e)
         }
     }
 

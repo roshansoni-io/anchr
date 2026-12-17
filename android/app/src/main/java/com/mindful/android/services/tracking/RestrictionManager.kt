@@ -36,11 +36,37 @@ class RestrictionManager(
 
     private val alreadyRestrictedApps = HashMap<String, RestrictionState>(0)
     private val alreadyRestrictedGroups = HashMap<Int, RestrictionState>(0)
+    /** Temporary daily-timer thresholds granted from the paused-app overlay. */
+    private val appTimerAllowanceThresholds = HashMap<String, Long>(0)
 
     fun resetCache() {
         alreadyRestrictedApps.clear()
         alreadyRestrictedGroups.clear()
         appsLaunchCount.clear()
+        appTimerAllowanceThresholds.clear()
+    }
+
+    /** True while a granted app-timer allowance still has time left. */
+    fun hasActiveAppTimerAllowance(packageName: String): Boolean =
+        appTimerAllowanceThresholds.containsKey(packageName)
+
+    /** Grants bounded extra use for an exhausted individual app timer. */
+    fun grantAppTimerAllowance(packageName: String, requestedMinutes: Int): Boolean {
+        if (requestedMinutes <= 0) return false
+        val restriction = appsRestrictions[packageName] ?: return false
+        if (restriction.timerSec <= 0) return false
+
+        val usedSeconds = ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager)[packageName] ?: 0L
+        val dailyLimitSeconds = restriction.timerSec.toLong()
+        val remainingSeconds = dailyLimitSeconds - usedSeconds
+        if (remainingSeconds <= 0) return false
+
+        val requestedSeconds = requestedMinutes.toLong() * 60L
+        appTimerAllowanceThresholds[packageName] =
+            usedSeconds + minOf(requestedSeconds, remainingSeconds)
+        alreadyRestrictedApps.remove(packageName)
+        Log.d(TAG, "grantAppTimerAllowance: Granted ${minOf(requestedSeconds, remainingSeconds)}s for $packageName")
+        return true
     }
 
     fun updateRestrictions(
@@ -50,6 +76,7 @@ class RestrictionManager(
         appsRestrictionsMap?.let {
             appsRestrictions = it
             alreadyRestrictedApps.clear()
+            appTimerAllowanceThresholds.clear()
             Log.d(TAG, "updateRestrictions: Apps restrictions updated")
         }
 
@@ -69,7 +96,10 @@ class RestrictionManager(
 
 
     // returns nearest time stamp for rechecking
-    fun isAppRestricted(packageName: String): RestrictionState? {
+    fun isAppRestricted(
+        packageName: String,
+        countAsLaunch: Boolean = true,
+    ): RestrictionState? {
         // If already restricted by focus or cached
         val alreadyRestrictedState = evaluateIfAlreadyRestricted(packageName)
         if (alreadyRestrictedState != null) {
@@ -79,14 +109,15 @@ class RestrictionManager(
         // If no restrictions
         val restriction = appsRestrictions[packageName] ?: return null
 
-        // Increment and Check app launch count
-        val launchCount = appsLaunchCount.getOrDefault(packageName, 0) + 1
-        if ((restriction.launchLimit > 0) && (launchCount > restriction.launchLimit)) {
-            return RestrictionState(type = RestrictionType.LAUNCH_COUNT).also {
-                alreadyRestrictedApps[packageName] = it
+        if (countAsLaunch) {
+            val launchCount = appsLaunchCount.getOrDefault(packageName, 0) + 1
+            if ((restriction.launchLimit > 0) && (launchCount > restriction.launchLimit)) {
+                return RestrictionState(type = RestrictionType.LAUNCH_COUNT).also {
+                    alreadyRestrictedApps[packageName] = it
+                }
             }
+            appsLaunchCount[packageName] = launchCount
         }
-        appsLaunchCount[packageName] = launchCount
 
         val futureStates: MutableSet<RestrictionState> = mutableSetOf()
 
@@ -179,32 +210,52 @@ class RestrictionManager(
         /// Check for app timer
         if (restriction.timerSec > 0) {
             val screenTimeSec: Long = screenUsage[restriction.appPackage] ?: 0
+            val allowanceThreshold = appTimerAllowanceThresholds[restriction.appPackage]
+            val isDailyLimitExhausted = screenTimeSec >= restriction.timerSec
+            val isAllowanceExhausted = allowanceThreshold != null && screenTimeSec >= allowanceThreshold
 
-            /// App timer ran out
-            if (screenTimeSec >= restriction.timerSec) {
-                Log.d(TAG, "evaluateScreenTimeLimit: App's timer is over")
-                val state = RestrictionState(
-                    type = RestrictionType.APP_TIMER,
-                    screenTimeUsed = screenTimeSec,
-                    screenTimeLimit = restriction.timerSec.toLong(),
-                    reminderType = restriction.reminderType,
-                )
-
-                alreadyRestrictedApps[restriction.appPackage] = state
-                return state
-            } else {
-                /// App timer left so add expiration timestamp
-                val leftAppLimitMs = (restriction.timerSec - screenTimeSec) * 1000L
-                futureStates.add(
-                    RestrictionState(
+            when {
+                isDailyLimitExhausted || isAllowanceExhausted -> {
+                    appTimerAllowanceThresholds.remove(restriction.appPackage)
+                    Log.d(TAG, "evaluateScreenTimeLimit: App's timer is over")
+                    val state = RestrictionState(
                         type = RestrictionType.APP_TIMER,
-                        timeLeftMillis = leftAppLimitMs,
                         screenTimeUsed = screenTimeSec,
                         screenTimeLimit = restriction.timerSec.toLong(),
                         reminderType = restriction.reminderType,
                     )
-                )
+
+                    alreadyRestrictedApps[restriction.appPackage] = state
+                    return state
+                }
+
+                allowanceThreshold != null -> {
+                    futureStates.add(
+                        RestrictionState(
+                            type = RestrictionType.APP_TIMER,
+                            timeLeftMillis = (allowanceThreshold - screenTimeSec) * 1000L,
+                            screenTimeUsed = screenTimeSec,
+                            screenTimeLimit = restriction.timerSec.toLong(),
+                            reminderType = restriction.reminderType,
+                        )
+                    )
+                }
+
+                else -> {
+                    val leftAppLimitMs = (restriction.timerSec - screenTimeSec) * 1000L
+                    futureStates.add(
+                        RestrictionState(
+                            type = RestrictionType.APP_TIMER,
+                            timeLeftMillis = leftAppLimitMs,
+                            screenTimeUsed = screenTimeSec,
+                            screenTimeLimit = restriction.timerSec.toLong(),
+                            reminderType = restriction.reminderType,
+                        )
+                    )
+                }
             }
+        } else {
+            appTimerAllowanceThresholds.remove(restriction.appPackage)
         }
 
 

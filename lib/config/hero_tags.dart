@@ -40,6 +40,21 @@ class HeroTags {
   static const addDistractingSiteFABTag =
       "websitesBlocking.addDistractingWebsite";
 
+  /// Tag used to identify the FAB for adding an app to App blocking.
+  static const addAppsFABTag = "appsBlocking.addAppsFAB";
+
+  /// Generates a tag for a blocked app tile based on the package name.
+  static String blockedAppTileTag(String package) =>
+      "appsBlocking.blockedAppTile.$package";
+
+  /// Generates a tag for a suggested app tile based on the package name.
+  static String suggestedAppTileTag(String package) =>
+      "appsBlocking.suggestedAppTile.$package";
+
+  /// Generates a tag for an app tile inside the add-apps sheet.
+  static String addAppsSheetTileTag(String package) =>
+      "appsBlocking.addAppsSheetTile.$package";
+
   /// Generates a tag for a website tile based on the provided host name.
   static String websiteTileTag(String host) =>
       "websitesBlocking.websiteTile.$host";

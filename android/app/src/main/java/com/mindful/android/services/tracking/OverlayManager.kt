@@ -67,7 +67,8 @@ class OverlayManager(
     fun showSheetOverlay(
         packageName: String,
         restrictionState: RestrictionState,
-        addReminderWithDelay: ((futureMinutes: Int) -> Unit)? = null,
+        addReminderDelay: ((futureMinutes: Int) -> Unit)? = null,
+        grantAppTimerAllowance: ((minutes: Int) -> Unit)? = null,
     ) {
         // Return if overlay is not null
         if (overlays.isNotEmpty()) return
@@ -86,7 +87,8 @@ class OverlayManager(
                     packageName = packageName,
                     state = restrictionState,
                     dismissOverlay = ::dismissSheetOverlay,
-                    addReminderDelay = addReminderWithDelay,
+                    addReminderDelay = addReminderDelay,
+                    grantAppTimerAllowance = grantAppTimerAllowance,
                 ).apply {
                     // TODO: Fix the deprecated logic
                     // Full screen edge to edge view

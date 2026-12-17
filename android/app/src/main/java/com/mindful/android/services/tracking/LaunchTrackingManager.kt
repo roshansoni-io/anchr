@@ -151,6 +151,11 @@ class LaunchTrackingManager(
 
     fun reInvokeLastLaunchEvent() = invokeNewAppLaunched(lastLaunchedApp)
 
+    /** Submits background tracking work on the shared executor. */
+    fun submitTrackingTask(task: () -> Unit) {
+        executorService.submit(task)
+    }
+
     /**
      * Pauses or resumes app launch tracking.
      *

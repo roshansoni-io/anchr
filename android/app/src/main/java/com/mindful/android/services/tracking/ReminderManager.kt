@@ -10,6 +10,7 @@ import java.util.concurrent.TimeUnit
 class ReminderManager(
     private val overlayManager: OverlayManager,
     private val onNewAppLaunched: (packageName: String) -> Unit,
+    private val onAppTimerExpired: (packageName: String) -> Unit,
 ) {
     private val TAG = "Mindful.ReminderManager"
     private val triggerInterval = 10L
@@ -80,6 +81,29 @@ class ReminderManager(
         )
     }
 
+    /**
+     * Blocks an app again once its granted allowance is consumed.
+     * Unlike [scheduleReminders], this shows no reminders in between.
+     */
+    fun scheduleAppTimerExpiry(packageName: String, timeLeftMillis: Long) {
+        if (timeLeftMillis <= 0L) return
+
+        activeTimer = PreciseCountDownExecutor(
+            duration = timeLeftMillis,
+            interval = timeLeftMillis,
+            timeUnit = TimeUnit.MILLISECONDS,
+            onFinish = {
+                Log.d(TAG, "onFinish: App timer allowance expired for $packageName")
+                onAppTimerExpired.invoke(packageName)
+            }
+        ).also { it.start() }
+
+        Log.d(
+            TAG,
+            "scheduleAppTimerExpiry: Allowance for $packageName will expire at ${Date(System.currentTimeMillis() + timeLeftMillis)}"
+        )
+    }
+
     private fun onFullScreenReminder(
         packageName: String,
         elapsedMinutes: Int,
@@ -100,7 +124,7 @@ class ReminderManager(
         overlayManager.showSheetOverlay(
             packageName = packageName,
             restrictionState = updatedState,
-            addReminderWithDelay = { delayMin -> addNewReminder(delayMin + elapsedMinutes) },
+            addReminderDelay = { delayMin -> addNewReminder(delayMin + elapsedMinutes) },
         )
     }
 

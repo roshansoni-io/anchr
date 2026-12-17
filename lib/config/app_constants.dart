@@ -20,6 +20,9 @@ class AppConstants {
   static const defaultLocale = "en";
   static const defaultUsername = "Achiever";
   static const defaultDailyFocusGoalSecs = 8 * 3600;
+
+  /// Default daily time limit suggested when adding an app to App blocking.
+  static const defaultAppBlockingTimerSec = 30 * 60;
   static const minDailyFocusGoalSecs = 15 * 60;
   static const defaultCurve = Curves.fastEaseInToSlowEaseOut;
   static const defaultAnimDuration = Duration(milliseconds: 350);

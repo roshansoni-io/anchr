@@ -20,7 +20,6 @@ import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/permissions/admin_permission_tile.dart';
-import 'package:mindful/ui/screens/home/blocks/app_limit_picker_sheet.dart';
 
 /// Phase 1 placeholder for the Blocks hub tab until Phase 5 expands inline controls.
 class TabBlocks extends StatelessWidget {
@@ -32,22 +31,19 @@ class TabBlocks extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       slivers: [
         StyledText(context.locale.blocks_tab_info).sliver,
-
         12.vSliverBox,
-
         ContentSectionHeader(
           title: context.locale.restrictions_heading,
         ).sliver,
-
         DefaultListTile(
           position: ItemPosition.top,
           leadingIcon: FluentIcons.app_title_20_regular,
           titleText: context.locale.apps_blocking_tile_title,
           subtitleText: context.locale.apps_blocking_tile_subtitle,
           trailing: const Icon(FluentIcons.chevron_right_20_regular),
-          onPressed: () => showAppLimitPickerSheet(context),
+          onPressed: () =>
+              Navigator.of(context).pushNamed(AppRoutes.appsBlockingPath),
         ).sliver,
-
         DefaultListTile(
           position: ItemPosition.mid,
           leadingIcon: FluentIcons.app_recent_20_regular,
@@ -57,7 +53,6 @@ class TabBlocks extends StatelessWidget {
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.restrictionGroupsPath),
         ).sliver,
-
         DefaultListTile(
           position: ItemPosition.mid,
           leadingIcon: FluentIcons.resize_video_20_regular,
@@ -67,7 +62,6 @@ class TabBlocks extends StatelessWidget {
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.shortsBlockingPath),
         ).sliver,
-
         DefaultListTile(
           position: ItemPosition.bottom,
           leadingIcon: FluentIcons.earth_20_regular,
@@ -77,13 +71,10 @@ class TabBlocks extends StatelessWidget {
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.websitesBlockingPath),
         ).sliver,
-
         12.vSliverBox,
-
         ContentSectionHeader(
           title: context.locale.parental_controls_tab_title,
         ).sliver,
-
         DefaultListTile(
           position: ItemPosition.top,
           leadingIcon: FluentIcons.shield_keyhole_20_regular,
@@ -93,9 +84,7 @@ class TabBlocks extends StatelessWidget {
           onPressed: () =>
               Navigator.of(context).pushNamed(AppRoutes.parentalControlsPath),
         ).sliver,
-
         const AdminPermissionTile(position: ItemPosition.bottom).sliver,
-
         const SliverTabsBottomPadding(),
       ],
     );

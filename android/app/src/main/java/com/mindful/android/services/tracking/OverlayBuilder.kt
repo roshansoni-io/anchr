@@ -21,6 +21,15 @@ import com.mindful.android.utils.MindfulQuotes
 import com.mindful.android.utils.ThreadUtils
 
 object OverlayBuilder {
+    /** Opacity of an allowance option that can be granted right now. */
+    private const val ENABLED_OPTION_BUTTON_ALPHA = 1f
+
+    /** Opacity of an allowance option that needs more time than what is left. */
+    private const val DISABLED_OPTION_BUTTON_ALPHA = 0.35f
+
+    /** Smallest app-timer allowance option, in minutes. */
+    private const val MIN_ALLOWANCE_GRANT_MINUTES = 2
+
     @MainThread
     fun buildToastOverlay(
         context: Context,
@@ -71,6 +80,7 @@ object OverlayBuilder {
         state: RestrictionState,
         dismissOverlay: () -> Unit,
         addReminderDelay: ((futureMinutes: Int) -> Unit)? = null,
+        grantAppTimerAllowance: ((minutes: Int) -> Unit)? = null,
     ): View {
         // Inflate the custom layout for the dialog
         val inflater = LayoutInflater.from(context)
@@ -99,8 +109,19 @@ object OverlayBuilder {
         appNameTxt.text = appName
         appIconImg.setImageDrawable(appIcon)
 
+        val isAppTimer = state.type == RestrictionType.APP_TIMER
+        val remainingDailySeconds = (state.screenTimeLimit - state.screenTimeUsed).coerceAtLeast(0L)
+        val minAllowanceSeconds = MIN_ALLOWANCE_GRANT_MINUTES * 60L
+
+        // Not enough daily time left for the smallest allowance option counts as exhausted
+        val isLimitExhausted = if (isAppTimer && state.screenTimeLimit > 0) {
+            remainingDailySeconds < minAllowanceSeconds
+        } else {
+            state.screenTimeUsed >= state.screenTimeLimit
+        }
+
         // Emergency button (Visible only if limit is exhausted)
-        if (state.screenTimeUsed >= state.screenTimeLimit) {
+        if (isLimitExhausted) {
             val emergencyBtn = sheetView.findViewById<Button>(R.id.overlay_sheet_btn_emergency)
             emergencyBtn.visibility = View.VISIBLE
             emergencyBtn.setOnClickListener {
@@ -134,10 +155,10 @@ object OverlayBuilder {
 
         // Limit information
         val limitInfo = sheetView.findViewById<TextView>(R.id.overlay_sheet_limit_info)
-        limitInfo.text = getRestrictionInfo(context, state)
+        limitInfo.text = getRestrictionInfo(context, state, isLimitExhausted)
 
         // Limit progress, and use more layout
-        if (state.screenTimeLimit > 0 && state.screenTimeUsed > 0) {
+        if (state.screenTimeLimit > 0 && state.screenTimeUsed >= 0) {
             // Make limit parent container visible
             val limitContainer =
                 sheetView.findViewById<LinearLayout>(R.id.overlay_sheet_limit_container)
@@ -162,29 +183,63 @@ object OverlayBuilder {
             val limitLeftTxt = sheetView.findViewById<TextView>(R.id.overlay_sheet_limit_left)
             limitLeftTxt.text = DateTimeUtils.minutesToTimeStr(leftLimitMins)
 
-            // Wish to use more? options layout
-            if (leftLimitMins > 0) {
+            val allowanceGranter = grantAppTimerAllowance?.takeIf {
+                isAppTimer && !isLimitExhausted && remainingDailySeconds > 0
+            }
+            val reminderDelayer = addReminderDelay?.takeIf {
+                !isLimitExhausted && leftLimitMins > 0
+            }
+
+            if (allowanceGranter != null) {
                 val useMoreOptions =
                     sheetView.findViewById<LinearLayout>(R.id.overlay_sheet_limit_options_use_more)
                 useMoreOptions.visibility = View.VISIBLE
 
-                // Iterate over reminders and the button ids map and set click listener
-                // and make them visible if the left limit is more than the specified reminder time
-                addReminderDelay?.let { callback ->
-                    mapOf(
-                        2 to R.id.overlay_sheet_reminder_option_btn_two_mins,
-                        5 to R.id.overlay_sheet_reminder_option_btn_five_mins,
-                        10 to R.id.overlay_sheet_reminder_option_btn_ten_mins,
-                        20 to R.id.overlay_sheet_reminder_option_btn_twenty_mins
-                    ).forEach { (reminder, btnId) ->
-                        // Always show 2 minute option if left minutes > 0
-                        if (reminder == 2 || leftLimitMins >= reminder) {
-                            val button = sheetView.findViewById<Button>(btnId)
-                            button.visibility = View.VISIBLE
-                            button.setOnClickListener {
-                                callback(reminder)
-                                dismissOverlay.invoke()
-                            }
+                // Allowed usage duration in minutes mapped to its option button
+                val allowanceMinutesByButtonId = mapOf(
+                    R.id.overlay_sheet_reminder_option_btn_two_mins to MIN_ALLOWANCE_GRANT_MINUTES,
+                    R.id.overlay_sheet_reminder_option_btn_five_mins to 5,
+                    R.id.overlay_sheet_reminder_option_btn_ten_mins to 10,
+                    R.id.overlay_sheet_reminder_option_btn_twenty_mins to 20,
+                )
+
+                allowanceMinutesByButtonId.forEach { (buttonId, allowanceMinutes) ->
+                    val optionButton = sheetView.findViewById<Button>(buttonId)
+                    val fitsInRemainingDailyTime = allowanceMinutes * 60L <= remainingDailySeconds
+
+                    optionButton.visibility = View.VISIBLE
+                    optionButton.isEnabled = fitsInRemainingDailyTime
+                    optionButton.alpha = if (fitsInRemainingDailyTime) {
+                        ENABLED_OPTION_BUTTON_ALPHA
+                    } else {
+                        DISABLED_OPTION_BUTTON_ALPHA
+                    }
+
+                    if (fitsInRemainingDailyTime) {
+                        optionButton.setOnClickListener {
+                            allowanceGranter(allowanceMinutes)
+                        }
+                    }
+                }
+            } else if (reminderDelayer != null) {
+                val useMoreOptions =
+                    sheetView.findViewById<LinearLayout>(R.id.overlay_sheet_limit_options_use_more)
+                useMoreOptions.visibility = View.VISIBLE
+
+                val reminderDelayMinutesByButtonId = mapOf(
+                    R.id.overlay_sheet_reminder_option_btn_two_mins to MIN_ALLOWANCE_GRANT_MINUTES,
+                    R.id.overlay_sheet_reminder_option_btn_five_mins to 5,
+                    R.id.overlay_sheet_reminder_option_btn_ten_mins to 10,
+                    R.id.overlay_sheet_reminder_option_btn_twenty_mins to 20,
+                )
+
+                reminderDelayMinutesByButtonId.forEach { (buttonId, delayMinutes) ->
+                    if (delayMinutes == MIN_ALLOWANCE_GRANT_MINUTES || leftLimitMins >= delayMinutes) {
+                        val optionButton = sheetView.findViewById<Button>(buttonId)
+                        optionButton.visibility = View.VISIBLE
+                        optionButton.setOnClickListener {
+                            reminderDelayer(delayMinutes)
+                            dismissOverlay.invoke()
                         }
                     }
                 }
@@ -226,9 +281,8 @@ object OverlayBuilder {
     private fun getRestrictionInfo(
         context: Context,
         state: RestrictionState,
+        isLimitExhausted: Boolean,
     ): String {
-        val isLimitExhausted = state.screenTimeUsed >= state.screenTimeLimit
-
         return when (state.type) {
             RestrictionType.FOCUS ->
                 context.getString(R.string.app_paused_reason_focus_session)

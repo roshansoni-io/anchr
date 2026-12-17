@@ -960,6 +960,42 @@ abstract class AppLocalizations {
   /// **'Limit apps in multiple ways.'**
   String get apps_blocking_tile_subtitle;
 
+  /// No description provided for @apps_blocking_tab_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Set daily time limits for distracting apps. Once an app\'s limit is reached, it will be paused until midnight.'**
+  String get apps_blocking_tab_info;
+
+  /// No description provided for @blocked_apps_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked apps'**
+  String get blocked_apps_heading;
+
+  /// No description provided for @suggested_apps_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested apps'**
+  String get suggested_apps_heading;
+
+  /// No description provided for @add_app_fab_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add app'**
+  String get add_app_fab_button;
+
+  /// No description provided for @blocked_apps_empty_list_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No app limits set yet. Choose a suggested app below or tap Add app to set one.'**
+  String get blocked_apps_empty_list_hint;
+
+  /// No description provided for @add_apps_empty_list_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps available to add.'**
+  String get add_apps_empty_list_hint;
+
   /// No description provided for @grouped_apps_blocking_tile_title.
   ///
   /// In en, this message translates to:
