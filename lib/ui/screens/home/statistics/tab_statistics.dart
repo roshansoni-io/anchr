@@ -21,9 +21,13 @@ import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/config/app_constants.dart';
+import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/core/utils/provider_utils.dart';
 import 'package:mindful/models/usage_filter_model.dart';
 import 'package:mindful/models/usage_model.dart';
+import 'package:mindful/providers/apps/app_categories_provider.dart';
+import 'package:mindful/providers/apps/distracting_apps_provider.dart';
+import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/providers/usage/weekly_device_usage_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/filtered_packages_provider.dart';
@@ -72,8 +76,23 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
             generateEmptyWeekUsage(_filter.selectedDay);
 
     final categoryBreakdown = ref
-        .watch(weeklyCategoryBreakdownProvider(_filter.selectedWeek))
-        .valueOrNull;
+            .watch(weeklyCategoryBreakdownProvider(_filter.selectedWeek))
+            .valueOrNull ??
+        {
+          if (weeklyUsages.containsKey(dateToday))
+            dateToday: AppCategory.aggregateByCategory(
+              screenTimeEntries:
+                  (ref.watch(todaysScreenTimeUsageProvider).valueOrNull ??
+                          const <String, int>{})
+                      .entries,
+              androidCategories:
+                  ref.watch(appsCategoryMapProvider).valueOrNull ??
+                      const <String, int>{},
+              restrictions: ref.watch(appsRestrictionsProvider),
+              distractingApps: ref.watch(distractingAppsProvider),
+              knownCategories: ref.watch(appCategoriesProvider).valueOrNull,
+            ),
+        };
 
     /// Filtered and sorted apps based on usage type and day of this week
     final filteredApps = ref.watch(filteredPackagesProvider(_filter));
@@ -121,6 +140,14 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
             barChartData: _isLoading
                 ? generateEmptyWeekUsage(_filter.selectedDay)
                 : weeklyUsages,
+            categoryData: _isLoading || _filter.usageType != UsageType.screenUsage
+                ? null
+                : _filter.category == null
+                    ? categoryBreakdown
+                    : AppCategory.singleCategoryWeek(
+                        weeklyUsages,
+                        _filter.category!,
+                      ),
             onDayOfWeekChanged: (day) =>
                 setState(() => _filter = _filter.copyWith(selectedDay: day)),
             onWeekChanged: (day) => setState(
@@ -130,7 +157,7 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
           if (_filter.usageType == UsageType.screenUsage) ...[
             12.vSliverBox,
             _CategoryUsageStats(
-              totals: categoryBreakdown?[_filter.selectedDay] ?? const {},
+              totals: categoryBreakdown[_filter.selectedDay] ?? const {},
               selectedCategory: _filter.category,
             ).sliver,
           ],

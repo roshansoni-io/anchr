@@ -132,6 +132,20 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
             .select((value) => value[widget.packageName]?.timerSec)) ??
         0;
 
+    final userCategory = ref.watch(appsRestrictionsProvider
+        .select((value) => value[widget.packageName]?.category));
+    final isDistracting = ref.watch(distractingAppsProvider
+        .select((value) => value.contains(widget.packageName)));
+    final knownCategory = ref.watch(appCategoriesProvider
+        .select((value) => value.valueOrNull?[widget.packageName]));
+    final appCategory = AppCategory.classify(
+      packageName: widget.packageName,
+      distractingApps: isDistracting ? {widget.packageName} : const {},
+      userCategory: userCategory,
+      knownCategory: knownCategory,
+      androidCategory: appInfo.category,
+    );
+
     final isPurged =
         appTimer > 0 && appTimer <= (weeklyUsages[dateToday]?.screenTime ?? 0);
 
@@ -184,6 +198,9 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
                   selectedWeek: _filter.selectedWeek,
                   usageType: _filter.usageType,
                   barChartData: weeklyUsages,
+                  categoryData: _filter.usageType == UsageType.screenUsage
+                      ? AppCategory.singleCategoryWeek(weeklyUsages, appCategory)
+                      : null,
                   onDayOfWeekChanged: (day) => setState(
                       () => _filter = _filter.copyWith(selectedDay: day)),
                   onWeekChanged: (day) => setState(() =>

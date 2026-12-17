@@ -9,7 +9,10 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
+import 'package:mindful/models/app_categories.dart';
+import 'package:mindful/models/usage_model.dart';
 
 /// High-level screen-time bucket for summarizing app usage on the Focus home tab.
 enum AppCategory {
@@ -40,6 +43,41 @@ enum AppCategory {
 
     return AppCategory.others;
   }
+
+  /// Aggregates per-package screen time (seconds) into [AppCategory] totals.
+  static Map<AppCategory, int> aggregateByCategory({
+    required Iterable<MapEntry<String, int>> screenTimeEntries,
+    required Map<String, int> androidCategories,
+    required Map<String, AppRestriction> restrictions,
+    required Set<String> distractingApps,
+    AppCategories? knownCategories,
+  }) {
+    final totals = {for (final category in AppCategory.values) category: 0};
+
+    for (final entry in screenTimeEntries) {
+      if (entry.value <= 0) continue;
+      final category = classify(
+        packageName: entry.key,
+        distractingApps: distractingApps,
+        userCategory: restrictions[entry.key]?.category,
+        knownCategory: knownCategories?[entry.key],
+        androidCategory: androidCategories[entry.key],
+      );
+      totals[category] = (totals[category] ?? 0) + entry.value;
+    }
+
+    return totals;
+  }
+
+  /// Builds per-day [categoryData] for a single [AppCategory] from [weeklyUsages].
+  static Map<DateTime, Map<AppCategory, int>> singleCategoryWeek(
+    Map<DateTime, UsageModel> weeklyUsages,
+    AppCategory category,
+  ) =>
+      {
+        for (final entry in weeklyUsages.entries)
+          entry.key: {category: entry.value.screenTime},
+      };
 
   /// Localized label for this category.
   String label(BuildContext context) => switch (this) {

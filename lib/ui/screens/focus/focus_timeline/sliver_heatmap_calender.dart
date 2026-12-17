@@ -14,11 +14,13 @@ class SliverHeatMapCalendar extends StatefulWidget {
   const SliverHeatMapCalendar({
     super.key,
     required this.heatmapData,
+    this.goalValue = 0,
     required this.onDayChanged,
     required this.onMonthChanged,
   });
 
   final Map<DateTime, int> heatmapData;
+  final int goalValue;
   final void Function(DateTime day) onDayChanged;
   final void Function(DateTime month) onMonthChanged;
 
@@ -42,7 +44,9 @@ class SliverHeatMapCalendarState extends State<SliverHeatMapCalendar> {
 
   @override
   Widget build(BuildContext context) {
-    final maxValue = widget.heatmapData.values.fold(0, (x, y) => max(x, y));
+    final maxValue = widget.goalValue > 0
+        ? widget.goalValue
+        : widget.heatmapData.values.fold(0, (x, y) => max(x, y));
     final dayWidgets = _buildDayWidgets(maxValue);
 
     return MultiSliver(
@@ -165,13 +169,8 @@ class SliverHeatMapCalendarState extends State<SliverHeatMapCalendar> {
   }
 
   Color _getHeatmapColor(int max, int value) {
-    double normalizedValue = value / max;
-
-    // Interpolate the color based on the normalized value
-    return Color.lerp(
-      Theme.of(context).colorScheme.primaryContainer.withAlpha(10),
-      Theme.of(context).colorScheme.primaryContainer,
-      normalizedValue.clamp(0.0, 1.0),
-    )!;
+    final ratio = (value / max).clamp(0.0, 1.0);
+    final heat = 0.16 + ratio * 0.52;
+    return Theme.of(context).colorScheme.primary.withValues(alpha: heat);
   }
 }

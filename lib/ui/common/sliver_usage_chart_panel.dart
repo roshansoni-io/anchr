@@ -10,6 +10,7 @@
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
@@ -28,6 +29,7 @@ class SliverUsageChartPanel extends StatelessWidget {
     required this.selectedWeek,
     required this.usageType,
     required this.barChartData,
+    this.categoryData,
     required this.onDayOfWeekChanged,
     required this.onWeekChanged,
   });
@@ -37,6 +39,7 @@ class SliverUsageChartPanel extends StatelessWidget {
   final DateTimeRange selectedWeek;
   final UsageType usageType;
   final Map<DateTime, UsageModel> barChartData;
+  final Map<DateTime, Map<AppCategory, int>>? categoryData;
   final ValueChanged<DateTime> onDayOfWeekChanged;
   final ValueChanged<DateTime> onWeekChanged;
 
@@ -59,6 +62,7 @@ class SliverUsageChartPanel extends StatelessWidget {
           selectedDay: selectedDay,
           onDayBarTap: onDayOfWeekChanged,
           data: barChartData,
+          categoryData: categoryData,
         ),
 
         8.vBox,

@@ -20,6 +20,7 @@ import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/core/utils/widget_utils.dart';
 import 'package:mindful/providers/focus/dated_focus_provider.dart';
+import 'package:mindful/providers/focus/focus_mode_provider.dart';
 import 'package:mindful/providers/focus/monthly_focus_provider.dart';
 import 'package:mindful/ui/common/default_refresh_indicator.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
@@ -46,6 +47,8 @@ class _TabTimelineState extends ConsumerState<TabFocusTimeline> {
   Widget build(BuildContext context) {
     final monthlyFocus = ref.watch(monthlyFocusProvider(_monthRange));
     final dailyFocus = ref.watch(datedFocusProvider(_selectedDay));
+    final dailyGoalSecs =
+        ref.watch(focusModeProvider.select((v) => v.focusMode.dailyFocusGoalSecs));
 
     return DefaultRefreshIndicator(
       onRefresh: () async {
@@ -131,6 +134,7 @@ class _TabTimelineState extends ConsumerState<TabFocusTimeline> {
           ContentSectionHeader(title: context.locale.calender_heading).sliver,
           SliverHeatMapCalendar(
             heatmapData: monthlyFocus.monthlyFocus,
+            goalValue: dailyGoalSecs,
             onDayChanged: (day) => setState(() => _selectedDay = day),
             onMonthChanged: (date) =>
                 setState(() => _monthRange = date.monthRange),

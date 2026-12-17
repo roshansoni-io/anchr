@@ -68,18 +68,17 @@ final weeklyCategoryBreakdownProvider =
     FutureProvider.family<Map<DateTime, Map<AppCategory, int>>, DateTimeRange>(
   (ref, range) async {
     final allWeekly = ref.watch(weeklyDeviceUsageProvider(range));
-    final appsMap = ref.watch(appsInfoProvider).value ?? {};
+    final androidCategories =
+        ref.watch(appsCategoryMapProvider).valueOrNull ?? const <String, int>{};
     final restrictions = ref.watch(appsRestrictionsProvider);
     final distractingApps = ref.watch(distractingAppsProvider);
     final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
-    final todaysUsage = ref.watch(todaysAppsUsageProvider).value ?? {};
+    final todaysScreenTime =
+        ref.watch(todaysScreenTimeUsageProvider).valueOrNull ??
+            const <String, int>{};
 
     final byDay = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyAppsUsageByDay(weekRange: range);
-
-    if (byDay.containsKey(dateToday)) {
-      byDay[dateToday] = todaysUsage;
-    }
 
     final result = <DateTime, Map<AppCategory, int>>{
       for (final day in allWeekly.keys)
@@ -87,21 +86,25 @@ final weeklyCategoryBreakdownProvider =
     };
 
     for (final entry in byDay.entries) {
-      final dayTotals = result.putIfAbsent(
-        entry.key,
-        () => {for (final category in AppCategory.values) category: 0},
+      if (entry.key == dateToday) continue;
+      result[entry.key] = AppCategory.aggregateByCategory(
+        screenTimeEntries:
+            entry.value.entries.map((e) => MapEntry(e.key, e.value.screenTime)),
+        androidCategories: androidCategories,
+        restrictions: restrictions,
+        distractingApps: distractingApps,
+        knownCategories: knownCategories,
       );
+    }
 
-      for (final appEntry in entry.value.entries) {
-        final category = AppCategory.classify(
-          packageName: appEntry.key,
-          distractingApps: distractingApps,
-          userCategory: restrictions[appEntry.key]?.category,
-          knownCategory: knownCategories?[appEntry.key],
-          androidCategory: appsMap[appEntry.key]?.category,
-        );
-        dayTotals[category] = dayTotals[category]! + appEntry.value.screenTime;
-      }
+    if (result.containsKey(dateToday)) {
+      result[dateToday] = AppCategory.aggregateByCategory(
+        screenTimeEntries: todaysScreenTime.entries,
+        androidCategories: androidCategories,
+        restrictions: restrictions,
+        distractingApps: distractingApps,
+        knownCategories: knownCategories,
+      );
     }
 
     return result;

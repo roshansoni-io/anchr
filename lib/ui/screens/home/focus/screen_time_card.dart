@@ -11,13 +11,11 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
-import 'package:mindful/models/app_categories.dart';
 import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/distracting_apps_provider.dart';
@@ -33,29 +31,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 class ScreenTimeCard extends ConsumerWidget {
   const ScreenTimeCard({super.key});
 
-  Map<AppCategory, int> _aggregateByCategory(
-    Map<String, int> usageMap,
-    Map<String, int> androidCategories,
-    Map<String, AppRestriction> restrictions,
-    Set<String> distractingApps,
-    AppCategories? knownCategories,
-  ) {
-    final totals = {for (final category in AppCategory.values) category: 0};
-
-    for (final entry in usageMap.entries) {
-      final category = AppCategory.classify(
-        packageName: entry.key,
-        distractingApps: distractingApps,
-        userCategory: restrictions[entry.key]?.category,
-        knownCategory: knownCategories?[entry.key],
-        androidCategory: androidCategories[entry.key],
-      );
-      totals[category] = (totals[category] ?? 0) + entry.value;
-    }
-
-    return totals;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -66,12 +41,12 @@ class ScreenTimeCard extends ConsumerWidget {
     final distractingApps = ref.watch(distractingAppsProvider);
     final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
     final usageMap = usageAsync.valueOrNull ?? const <String, int>{};
-    final totals = _aggregateByCategory(
-      usageMap,
-      androidCategories,
-      restrictions,
-      distractingApps,
-      knownCategories,
+    final totals = AppCategory.aggregateByCategory(
+      screenTimeEntries: usageMap.entries,
+      androidCategories: androidCategories,
+      restrictions: restrictions,
+      distractingApps: distractingApps,
+      knownCategories: knownCategories,
     );
     final totalSecs = totals.values.fold<int>(0, (sum, secs) => sum + secs);
 
