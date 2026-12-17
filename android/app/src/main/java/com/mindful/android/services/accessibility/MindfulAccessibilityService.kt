@@ -151,11 +151,12 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     }
 
     override fun onServiceConnected() {
+        super.onServiceConnected()
         refreshServiceConfig()
-        trackingManager.stopManualTracking()
+        // Keep manual tracking active because accessibility is scoped to shorts apps only
+        trackingManager.startManualTracking()
         startHeartbeat()
         Log.d(TAG, "onCreate: Accessibility service started successfully")
-        super.onServiceConnected()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -181,10 +182,6 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                     val node = rootInActiveWindow ?: event.source
 
                     node?.let {
-                        it.packageName?.toString()?.let { pkg ->
-                            trackingManager.onNewEvent(pkg)
-                        }
-
                         if (shouldBlockContent()) {
                             processEventInBackground(
                                 packageName = eventPackageName,
@@ -216,17 +213,9 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         wellBeing: Wellbeing,
     ) {
         try {
-            when (packageName) {
-                in devicePlatformPackages ->
-                    deviceFeaturesManager.blockFeatures(packageName, node, wellBeing)
-
-                in shortsPlatformPackages ->
-                    shortsPlatformManager.blockDistraction(packageName, node, wellBeing)
-
-                in browserPackages ->
-                    browserManager.blockDistraction(packageName, node, wellBeing)
+            if (packageName in shortsPlatformPackages) {
+                shortsPlatformManager.blockDistraction(packageName, node, wellBeing)
             }
-
         } catch (e: Exception) {
             Log.e(
                 TAG,
@@ -350,6 +339,17 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                 }
             }
 
+
+            // Scope accessibility events to shorts-blocking packages only
+            // (fallback to own package if empty).
+            serviceInfo?.let { info ->
+                info.packageNames = if (shortsPlatformPackages.isEmpty()) {
+                    arrayOf(packageName)
+                } else {
+                    shortsPlatformPackages.toTypedArray()
+                }
+                setServiceInfo(info)
+            }
 
             // Load nsfw website domains if needed
             if (wellbeing.blockNsfwSites) BrowserManager.initializeNsfwDomains()
