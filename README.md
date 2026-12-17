@@ -1,86 +1,77 @@
 <div align="center">
-  <img src="docs/assets/anchr.png" width="120" alt="anchr" />
+  <img src="docs/assets/anchr.png" width="112" alt="anchr app icon" />
+
   <h1>anchr</h1>
-  <p><b>Stay anchored to what matters.</b></p>
+  <p><strong>Stay anchored to what matters.</strong></p>
+  <p>A private, open-source focus and digital wellbeing app for Android — no ads, no accounts, no tracking.</p>
 
-  <a href="https://github.com/roshansoni-io/anchr/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/roshansoni-io/anchr?color=black&label=release" /></a>
-  <a href="https://github.com/roshansoni-io/anchr/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/roshansoni-io/anchr/total?color=black" /></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-GPL--2.0-black" /></a>
-  <a href="docs/API.md"><img alt="API" src="https://img.shields.io/badge/docs-API-black" /></a>
+  <p>
+    <a href="https://github.com/roshansoni-io/anchr/releases/latest">
+      <img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="72" />
+    </a>
+    <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/roshansoni-io/anchr">
+      <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="72" />
+    </a>
+  </p>
+
+  <p>
+    <a href="https://github.com/roshansoni-io/anchr/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/roshansoni-io/anchr?color=3b6f66&label=Release" /></a>
+    <a href="https://github.com/roshansoni-io/anchr/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/roshansoni-io/anchr/total?color=3b6f66&label=Downloads" /></a>
+    <a href="LICENSE"><img alt="GPL-2.0 license" src="https://img.shields.io/badge/License-GPL--2.0-3b6f66.svg" /></a>
+  </p>
 </div>
-
-**anchr** is a free, open-source Android app for focus and digital wellbeing. It brings focus sessions, screen-time limits, app and internet blocking, notification control, and automatic focus schedules together in one place — with everything stored on your device.
 
 ## Features
 
-- **Focus sessions** — Start a session with a countdown or stopwatch, choose a session type, and review your focus timeline.
-- **Screen-time limits** — Set daily limits per app or per group. Invincible Mode keeps restrictions in place once a limit is reached.
-- **Usage insights** — See screen time, app usage, and data usage across the week.
-- **App & internet blocking** — Block distracting apps or cut their internet access through a local VPN, and filter adult content.
-- **Notification control** — Batch, schedule, or mute app notifications, and keep interruptions low during focus.
-- **Focus schedules** — Turn focus mode on automatically by time and day, with DND, reminders, alarms, and per-schedule app lists.
-- **Parental controls** — Protect restrictions with device-admin permissions, biometrics, and tamper-resistant settings.
-- **Private by design** — No ads, no accounts, and no tracking. anchr works offline and keeps your data on your device.
+- **Focus sessions** — Countdown or stopwatch timers with session categories and a focus timeline.
+- **Screen-time limits** — Daily limits for individual apps or groups, with Invincible Mode to lock restrictions once a limit is hit.
+- **Usage insights** — Weekly breakdowns of screen time, app usage, and network data usage.
+- **App & internet blocking** — Block distracting apps, cut off their internet access via Android's local VPN, and filter adult content.
+- **Notification controls** — Batch, schedule, or mute notifications to cut down interruptions.
+- **Automatic schedules** — Day-and-time focus rules with DND, reminders, alarms, and per-schedule app lists.
+- **Parental controls** — Lock restrictions with device-admin permissions, biometrics, and tamper-resistant settings.
 
 ## Install
 
-Download the APK for your device from [Releases](https://github.com/roshansoni-io/anchr/releases/latest):
+Requires **Android 7.0 (API 24)** or newer.
 
-| ABI | Use for |
+- **Obtainium (recommended for auto-updates):** Tap the **Get it on Obtainium** badge above on Android, or add `https://github.com/roshansoni-io/anchr` manually in Obtainium.
+- **GitHub Releases:** Download an APK from [Releases](https://github.com/roshansoni-io/anchr/releases/latest). Every release includes `SHA256SUMS.txt` for checksum verification.
+
+| APK | Device |
 | --- | --- |
-| `arm64-v8a` | Most phones (recommended) |
+| `arm64-v8a` | Most modern Android phones (recommended) |
 | `armeabi-v7a` | Older 32-bit devices |
-| `x86_64` | Emulators and Chromebooks |
-| `universal` | One APK for any device (larger download) |
+| `x86_64` | Emulators and some Chromebooks |
+| `universal` | Any device (larger download) |
 
-Every release includes a `SHA256SUMS.txt` file. anchr requires Android 7.0 (API 24) or newer.
+## Privacy
+
+anchr works entirely offline and collects no personal data. The Android `INTERNET` permission is used strictly by the local VPN service to block network access for selected apps—no traffic leaves your device. Release APK signing fingerprints are published in [VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Build from source
 
-You need Flutter (stable channel), JDK 17, and the Android SDK.
+Requires Flutter (stable), JDK 17, and the Android SDK.
 
 ```sh
-git clone https://github.com/roshansoni-io/anchr.git
+git clone [https://github.com/roshansoni-io/anchr.git](https://github.com/roshansoni-io/anchr.git)
 cd anchr
-bash tool/fetch_sqlite.sh   # downloads and verifies the SQLite amalgamation
+bash tool/fetch_sqlite.sh
 flutter pub get
 flutter build apk --release --split-per-abi
 ```
 
-SQLite is compiled from source, not downloaded as a prebuilt library. The
-amalgamation is fetched by the script above and is not committed to the repo.
+SQLite is compiled from source—`tool/fetch_sqlite.sh` downloads and verifies the SQLite amalgamation at build time rather than vendoring binaries. For release signing, full setup, and deep-link documentation, see [CONTRIBUTING.md](docs/CONTRIBUTING.md) and [API.md](docs/API.md).
 
-To sign a release build, create `android/key.properties` (it is gitignored):
-
-```properties
-storeFile=release.jks
-storePassword=your-store-password
-keyAlias=your-key-alias
-keyPassword=your-key-password
-```
-
-See [CONTRIBUTING](docs/CONTRIBUTING.md) for the full development setup and [API](docs/API.md) for deep links.
-
-## Releases
-
-Pushing a `v*` tag runs the [Release APKs](.github/workflows/release.yml) workflow. It builds signed APKs per ABI and publishes them, with checksums, to a GitHub Release.
-
-## Privacy
-
-anchr does not collect or transmit personal data. The `INTERNET` permission is required only for the local VPN that blocks internet access for selected apps; no traffic is sent to a remote server.
-
-Release APKs are signed with the certificate listed in [Verification](docs/VERIFICATION.md).
-
-## Feedback
+## Contributing
 
 - [Report a bug](https://github.com/roshansoni-io/anchr/issues/new?template=bug_report.md)
 - [Request a feature](https://github.com/roshansoni-io/anchr/issues/new?template=feature_request.md)
-- [Report a vulnerability](https://github.com/roshansoni-io/anchr/security/advisories/new)
+- [Report a security issue](https://github.com/roshansoni-io/anchr/security/advisories/new)
+- [Contributing guide](docs/CONTRIBUTING.md)
 
 ## Credits & license
 
-anchr is a fork of [Mindful](https://github.com/akaMrNagar/Mindful), originally created by [Pawan Nagar](https://github.com/akaMrNagar). Upstream copyright notices and attribution are kept intact; see [NOTICE](NOTICE). Translations are inherited from the upstream project and its Crowdin contributors.
+anchr is a fork of [Mindful](https://github.com/akaMrNagar/Mindful) by [Pawan Nagar](https://github.com/akaMrNagar), with upstream copyright notices preserved in [NOTICE](NOTICE) and translations inherited from the upstream Crowdin contributors.
 
-Licensed under the [GNU General Public License v2.0](LICENSE).
-
-anchr does not accept donations. To support the original project, use the [upstream channels](https://github.com/akaMrNagar/Mindful).
+Licensed under the [GNU General Public License v2.0](LICENSE). anchr does not accept donations—support the original project via [upstream channels](https://github.com/akaMrNagar/Mindful).
