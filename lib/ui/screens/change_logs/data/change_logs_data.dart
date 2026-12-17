@@ -34,11 +34,42 @@ class ChangeLogsData {
 
   /// Map of all app versions and the list of[ChangeLog]
   late final Map<String, List<ChangeLog>> _allChangeLogs = {
-    MethodChannelService.instance.deviceInfo.mindfulVersion: _latest,
+    MethodChannelService.instance.deviceInfo.mindfulVersion: _v1_1_0,
+    "v1.0.2": _latest,
     "v1.2.8": _v1_2_8,
     "v1.2.4": _v1_2_4,
     "v1.2.0": _v1_2_0,
   };
+
+  /// Change logs for 1.1.0
+  final List<ChangeLog> _v1_1_0 = const [
+    ChangeLog(
+      icon: FluentIcons.apps_20_filled,
+      label: "Apps blocking & timer allowance",
+      bulletPoints: [
+        "Dedicated Apps blocking page with suggested apps.",
+        "Repeatable timer allowance when an app timer expires.",
+      ],
+    ),
+    ChangeLog(
+      icon: FluentIcons.data_pie_20_filled,
+      label: "Category charts & focus heatmap",
+      bulletPoints: [
+        "Category-colored screen-time bars in Statistics and app dashboards.",
+        "Goal-based Focus History calendar heatmap.",
+        "Faster screen-time and app-category loading.",
+      ],
+    ),
+    ChangeLog(
+      icon: FluentIcons.arrow_download_20_filled,
+      label: "App updates & polish",
+      bulletPoints: [
+        "GitHub release check in About with update notifications.",
+        "AMOLED dark mode by default and theme-aware app logo.",
+        "Scoped accessibility service to shorts-blocking apps only.",
+      ],
+    ),
+  ];
 
   /// Change logs for this latest version
   final List<ChangeLog> _latest = [
