@@ -4,19 +4,37 @@ import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/providers/shared_unique_data_provider.dart';
 
-/// A state notifier provider that manages a map of Package and installed Android applications and respected usage for today.
+String _excludedAppsKey(List<String> excludedApps) =>
+    excludedApps.join('\u0000');
+
+List<String> _excludedAppsFromKey(String key) =>
+    key.isEmpty ? const [] : key.split('\u0000');
+
+/// Full usage (screen time + network) for today. Used by Statistics & others.
 final todaysAppsUsageProvider = StateNotifierProvider<TodaysUsageNotifier,
     AsyncValue<Map<String, UsageModel>>>(
   (ref) => TodaysUsageNotifier(
-    ref.watch(sharedUniqueDataProvider.select((v) => v.excludedApps)),
+    ref.watch(sharedUniqueDataProvider
+        .select((v) => _excludedAppsKey(v.excludedApps))),
+  ),
+);
+
+/// Fast screen-time-only usage for today. Used by the Focus screen-time card
+/// so the category bar appears without waiting for slow network queries.
+final todaysScreenTimeUsageProvider = StateNotifierProvider<
+    TodaysScreenTimeUsageNotifier, AsyncValue<Map<String, int>>>(
+  (ref) => TodaysScreenTimeUsageNotifier(
+    ref.watch(sharedUniqueDataProvider
+        .select((v) => _excludedAppsKey(v.excludedApps))),
   ),
 );
 
 class TodaysUsageNotifier
     extends StateNotifier<AsyncValue<Map<String, UsageModel>>> {
-  final List<String> _excludedApps;
+  late final List<String> _excludedApps;
 
-  TodaysUsageNotifier(this._excludedApps) : super(const AsyncLoading()) {
+  TodaysUsageNotifier(String excludedAppsKey) : super(const AsyncLoading()) {
+    _excludedApps = _excludedAppsFromKey(excludedAppsKey);
     refreshTodaysUsage();
   }
 
@@ -27,6 +45,31 @@ class TodaysUsageNotifier
 
     final usageMap =
         await MethodChannelService.instance.fetchAppsUsageForInterval(
+      start: dateToday,
+      end: DateTime.now(),
+    );
+
+    usageMap.removeWhere((k, v) => _excludedApps.contains(k));
+    if (mounted) state = AsyncData(usageMap);
+  }
+}
+
+class TodaysScreenTimeUsageNotifier
+    extends StateNotifier<AsyncValue<Map<String, int>>> {
+  late final List<String> _excludedApps;
+
+  TodaysScreenTimeUsageNotifier(String excludedAppsKey)
+      : super(const AsyncLoading()) {
+    _excludedApps = _excludedAppsFromKey(excludedAppsKey);
+    refreshTodaysUsage();
+  }
+
+  /// Fetches and updates today's screen-time-only usage.
+  Future<void> refreshTodaysUsage({bool resetState = false}) async {
+    if (resetState) state = const AsyncLoading();
+
+    final usageMap =
+        await MethodChannelService.instance.fetchAppsScreenTimeForInterval(
       start: dateToday,
       end: DateTime.now(),
     );

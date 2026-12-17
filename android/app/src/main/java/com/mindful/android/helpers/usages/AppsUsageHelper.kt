@@ -28,6 +28,51 @@ object AppsUsageHelper {
     )
 
     /**
+     * Retrieves screen-time-only usage for launchable apps in the interval.
+     * Skips the much slower network usage queries for fast UI previews.
+     */
+    fun getAppsScreenTimeForInterval(
+        context: Context,
+        startMsEpoch: Long?,
+        endMsEpoch: Long?,
+        onSuccess: (MutableList<Map<String, Any>>) -> Unit,
+    ) {
+        if (startMsEpoch == null || endMsEpoch == null) {
+            throw IllegalArgumentException("Either start or end time is null")
+        }
+        Thread {
+            val usageStatsManager =
+                context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val screenUsage = ScreenUsageHelper.fetchUsageForInterval(
+                usageStatsManager = usageStatsManager,
+                start = startMsEpoch,
+                end = endMsEpoch
+            )
+
+            val packageManager = context.packageManager
+            val launchableApps = packageManager.queryIntentActivities(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+                0
+            )
+
+            val result: MutableList<Map<String, Any>> = launchableApps.mapNotNull { info ->
+                val packageName = info.activityInfo.packageName
+                val screenTime = screenUsage[packageName] ?: 0L
+                if (screenTime <= 0L) {
+                    null
+                } else {
+                    mapOf(
+                        KEY_PACKAGE_NAME to packageName,
+                        KEY_SCREEN_TIME to screenTime,
+                    )
+                }
+            }.toMutableList()
+
+            onSuccess(result)
+        }.start()
+    }
+
+    /**
      * Retrieves a Map of app packages along with their usage statistics.
      *
      * @param context       The context to use for fetching app information.

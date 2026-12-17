@@ -17,9 +17,7 @@ import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
-import 'package:mindful/models/app_info.dart';
 import 'package:mindful/models/app_categories.dart';
-import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/distracting_apps_provider.dart';
@@ -36,8 +34,8 @@ class ScreenTimeCard extends ConsumerWidget {
   const ScreenTimeCard({super.key});
 
   Map<AppCategory, int> _aggregateByCategory(
-    Map<String, UsageModel> usageMap,
-    Map<String, AppInfo> appsMap,
+    Map<String, int> usageMap,
+    Map<String, int> androidCategories,
     Map<String, AppRestriction> restrictions,
     Set<String> distractingApps,
     AppCategories? knownCategories,
@@ -50,9 +48,9 @@ class ScreenTimeCard extends ConsumerWidget {
         distractingApps: distractingApps,
         userCategory: restrictions[entry.key]?.category,
         knownCategory: knownCategories?[entry.key],
-        androidCategory: appsMap[entry.key]?.category,
+        androidCategory: androidCategories[entry.key],
       );
-      totals[category] = (totals[category] ?? 0) + entry.value.screenTime;
+      totals[category] = (totals[category] ?? 0) + entry.value;
     }
 
     return totals;
@@ -61,16 +59,16 @@ class ScreenTimeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
-    final usageAsync = ref.watch(todaysAppsUsageProvider);
-    final appsMap =
-        ref.watch(appsInfoProvider).valueOrNull ?? const <String, AppInfo>{};
+    final usageAsync = ref.watch(todaysScreenTimeUsageProvider);
+    final androidCategories =
+        ref.watch(appsCategoryMapProvider).valueOrNull ?? const <String, int>{};
     final restrictions = ref.watch(appsRestrictionsProvider);
     final distractingApps = ref.watch(distractingAppsProvider);
     final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
-    final usageMap = usageAsync.valueOrNull ?? const <String, UsageModel>{};
+    final usageMap = usageAsync.valueOrNull ?? const <String, int>{};
     final totals = _aggregateByCategory(
       usageMap,
-      appsMap,
+      androidCategories,
       restrictions,
       distractingApps,
       knownCategories,
@@ -78,7 +76,7 @@ class ScreenTimeCard extends ConsumerWidget {
     final totalSecs = totals.values.fold<int>(0, (sum, secs) => sum + secs);
 
     return RoundedContainer(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(14),
       circularRadius: 20,
       onPressed: () => TabControllerProvider.maybeOf(context)
           ?.animateToTab(DefaultHomeTab.statistics.index),
@@ -89,25 +87,23 @@ class ScreenTimeCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  FluentIcons.phone_screen_time_20_regular,
-                  size: 18,
-                  color: colorScheme.primary,
-                ),
-                8.hBox,
                 Expanded(
-                  child: StyledText(
-                    context.locale.screen_time_label,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StyledText(
+                        Duration(seconds: totalSecs).toTimeShort(context),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      StyledText(
+                        context.locale.screen_time_label,
+                        fontSize: 12,
+                        isSubtitle: true,
+                      ),
+                    ],
                   ),
                 ),
-                StyledText(
-                  Duration(seconds: totalSecs).toTimeShort(context),
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-                4.hBox,
                 Icon(
                   FluentIcons.chevron_right_20_regular,
                   size: 18,
@@ -115,44 +111,8 @@ class ScreenTimeCard extends ConsumerWidget {
                 ),
               ],
             ),
-            12.vBox,
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: SizedBox(
-                height: 10,
-                child: totalSecs <= 0
-                    ? ColoredBox(color: colorScheme.surfaceContainerHighest)
-                    : Row(
-                        children: [
-                          for (final category in AppCategory.values)
-                            if ((totals[category] ?? 0) > 0)
-                              Expanded(
-                                flex: totals[category]!,
-                                child: ColoredBox(
-                                  color: category.color(colorScheme),
-                                ),
-                              ),
-                        ],
-                      ),
-              ),
-            ),
-            12.vBox,
-            Row(
-              children: [
-                for (var i = 0; i < AppCategory.values.length; i++) ...[
-                  if (i > 0) 8.hBox,
-                  Expanded(
-                    child: _CategoryLegendItem(
-                      color: AppCategory.values[i].color(colorScheme),
-                      label: AppCategory.values[i].label(context),
-                      durationText: Duration(
-                        seconds: totals[AppCategory.values[i]] ?? 0,
-                      ).toTimeShort(context),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            10.vBox,
+            _CategoryBar(totals: totals, totalSecs: totalSecs),
           ],
         ),
       ),
@@ -160,52 +120,52 @@ class ScreenTimeCard extends ConsumerWidget {
   }
 }
 
-class _CategoryLegendItem extends StatelessWidget {
-  const _CategoryLegendItem({
-    required this.color,
-    required this.label,
-    required this.durationText,
+class _CategoryBar extends StatelessWidget {
+  const _CategoryBar({
+    required this.totals,
+    required this.totalSecs,
   });
 
-  final Color color;
-  final String label;
-  final String durationText;
+  final Map<AppCategory, int> totals;
+  final int totalSecs;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+    final colorScheme = Theme.of(context).colorScheme;
+    if (totalSecs <= 0) {
+      return Container(
+        width: double.infinity,
+        height: 6,
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(3),
         ),
-        6.hBox,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              StyledText(
-                label,
-                fontSize: 11,
-                isSubtitle: true,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    final categories = AppCategory.values
+        .where((category) => (totals[category] ?? 0) > 0)
+        .toList();
+
+    return SizedBox(
+      height: 6,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < categories.length; i++) ...[
+            if (i > 0) 6.hBox,
+            Expanded(
+              flex: totals[categories[i]]!,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: categories[i].color(colorScheme),
+                  borderRadius: BorderRadius.circular(3),
+                ),
               ),
-              StyledText(
-                durationText,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -23,18 +23,23 @@ import 'package:mindful/providers/apps/apps_info_provider.dart';
 /// A Riverpod state notifier provider that manages a map of Package and [AppRestriction].
 final appsRestrictionsProvider = StateNotifierProvider<AppsRestrictionsNotifier,
     Map<String, AppRestriction>>(
-  (ref) => AppsRestrictionsNotifier(
-    ref.watch(appsInfoProvider).value?.keys.toSet() ?? {},
-  ),
+  (ref) => AppsRestrictionsNotifier(ref),
 );
 
 class AppsRestrictionsNotifier
     extends StateNotifier<Map<String, AppRestriction>> {
+  final Ref _ref;
   late DynamicRecordsDao _dao;
-  final Set<String> _installedApps;
 
-  AppsRestrictionsNotifier(this._installedApps) : super({}) {
+  Set<String> get _installedApps =>
+      _ref.read(appsInfoProvider).value?.keys.toSet() ?? {};
+
+  AppsRestrictionsNotifier(this._ref) : super({}) {
     _init();
+    _ref.listen(appsInfoProvider, (_, __) {
+      _updateTrackerService();
+      _updateVpnService();
+    });
   }
 
   /// Initializes the infos state by loading data from the database.

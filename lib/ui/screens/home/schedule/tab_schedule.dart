@@ -14,7 +14,6 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
@@ -25,7 +24,6 @@ import 'package:mindful/core/utils/schedule_utils.dart';
 import 'package:mindful/providers/focus/focus_schedules_provider.dart';
 import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
-import 'package:mindful/ui/common/dashed_card.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/common/styled_text.dart';
@@ -137,11 +135,9 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
           isSubtitle: true,
           height: 1.4,
         ).sliver,
-
         8.vSliverBox,
         ContentSectionHeader(title: context.locale.your_schedules_heading)
             .sliver,
-
         if (schedulesAsync.isLoading && schedules.isEmpty)
           const SliverToBoxAdapter(
             child: Padding(
@@ -150,32 +146,33 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
             ),
           )
         else if (schedules.isEmpty)
-          DashedCard(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-            child: Column(
-              children: [
-                Icon(
-                  FluentIcons.calendar_20_regular,
-                  size: 36,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                12.vBox,
-                StyledText(
-                  context.locale.schedules_empty_title,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-                6.vBox,
-                StyledText(
-                  context.locale.schedules_empty_subtitle,
-                  fontSize: 14,
-                  height: 1.4,
-                  isSubtitle: true,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Column(
+                children: [
+                  Icon(
+                    FluentIcons.calendar_20_regular,
+                    size: 64,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurfaceVariant
+                        .withValues(alpha: 0.35),
+                  ),
+                  12.vBox,
+                  StyledText(
+                    context.locale.schedules_empty_title,
+                    fontSize: 13,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurfaceVariant
+                        .withValues(alpha: 0.55),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
             ),
-          ).sliver
+          )
         else
           SliverList.separated(
             itemCount: schedules.length,
@@ -197,7 +194,6 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
               );
             },
           ),
-
         if (remainingPresets.isNotEmpty) ...[
           12.vSliverBox,
           ContentSectionHeader(
@@ -216,7 +212,6 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
             },
           ),
         ],
-
         const SliverTabsBottomPadding(),
       ],
     );
@@ -239,14 +234,12 @@ class _ScheduleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
-    final untilStart = timeUntilScheduleStart(schedule, now);
-    final isActive = untilStart == Duration.zero;
-    final dayLabels = AppConstants.daysShort(context);
+    final isActive =
+        remainingSecondsIfScheduleActive(schedule, DateTime.now()) > 0;
 
     return RoundedContainer(
       circularRadius: 20,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       color: isActive
           ? colorScheme.primaryContainer.withValues(alpha: 0.42)
           : colorScheme.surfaceContainer,
@@ -283,57 +276,6 @@ class _ScheduleCard extends StatelessWidget {
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 onChanged: (_) => onToggle(),
               ),
-            ],
-          ),
-
-          12.vBox,
-
-          /// Active days + status, text only
-          Row(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  children: List.generate(7, (i) {
-                    final active =
-                        i < schedule.days.length && schedule.days[i];
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: StyledText(
-                        dayLabels[i],
-                        fontSize: 12,
-                        fontWeight:
-                            active ? FontWeight.w600 : FontWeight.w500,
-                        color: active
-                            ? (schedule.isEnabled
-                                ? colorScheme.primary
-                                : colorScheme.onSurfaceVariant)
-                            : colorScheme.onSurfaceVariant
-                                .withValues(alpha: 0.35),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              12.hBox,
-              if (untilStart != null)
-                Expanded(
-                  child: StyledText(
-                    isActive
-                        ? context.locale.active_now_label
-                        : context.locale.starts_in_label(
-                            untilStart.toTimeShort(context),
-                          ),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    color: isActive
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                ),
             ],
           ),
 
@@ -402,28 +344,19 @@ class _SuggestedScheduleCard extends StatelessWidget {
                 StyledText(
                   '${preset.startTime.format(context)} – ${preset.endTime.format(context)} · $daysSummary',
                   fontSize: 13,
-                  color: colorScheme.primary,
+                  color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                4.vBox,
-                StyledText(
-                  preset.subtitle,
-                  fontSize: 12.5,
-                  height: 1.3,
-                  isSubtitle: true,
-                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
           8.hBox,
-          IconButton.filledTonal(
+          IconButton(
             onPressed: onQuickAdd,
             tooltip: context.locale.create_schedule_fab_button,
-            icon: const Icon(FluentIcons.add_20_filled),
+            icon: const Icon(FluentIcons.add_20_regular),
           ),
         ],
       ),

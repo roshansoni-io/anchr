@@ -37,6 +37,8 @@ object SharedPrefsHelper {
     private const val PREF_KEY_FOCUS_SCHEDULES = "focusSchedules"
     private const val PREF_KEY_ACTIVE_SCHEDULE_SESSION = "activeScheduleSession"
     private const val PREF_KEY_COMPLETED_SCHEDULE_SESSIONS = "completedScheduleSessions"
+    private const val PREF_KEY_APP_UPDATE_CACHE = "appUpdateCache"
+    private const val PREF_KEY_LAST_NOTIFIED_RELEASE = "lastNotifiedRelease"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -68,6 +70,26 @@ object SharedPrefsHelper {
             CRASH_LOG_PREFS_BOX,
             Context.MODE_PRIVATE
         )
+    }
+
+    fun getAppUpdateCache(context: Context): String {
+        checkAndInitializeUniquePrefs(context)
+        return mUniquePrefs!!.getString(PREF_KEY_APP_UPDATE_CACHE, "{}") ?: "{}"
+    }
+
+    fun setAppUpdateCache(context: Context, cache: String) {
+        checkAndInitializeUniquePrefs(context)
+        mUniquePrefs!!.edit().putString(PREF_KEY_APP_UPDATE_CACHE, cache).apply()
+    }
+
+    fun getLastNotifiedRelease(context: Context): String {
+        checkAndInitializeUniquePrefs(context)
+        return mUniquePrefs!!.getString(PREF_KEY_LAST_NOTIFIED_RELEASE, "") ?: ""
+    }
+
+    fun setLastNotifiedRelease(context: Context, tag: String) {
+        checkAndInitializeUniquePrefs(context)
+        mUniquePrefs!!.edit().putString(PREF_KEY_LAST_NOTIFIED_RELEASE, tag).apply()
     }
 
 

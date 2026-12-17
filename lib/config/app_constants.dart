@@ -37,6 +37,8 @@ class AppConstants {
   /// Project links
   static const upstreamGithubUrl = "https://github.com/akaMrNagar/Mindful";
   static const githubUrl = "https://github.com/roshansoni-io/anchr";
+  static const githubLatestReleaseApiUrl =
+      "https://api.github.com/repos/roshansoni-io/anchr/releases/latest";
 
   /// Links this fork does not provide yet. Keep them blank instead of
   /// pointing users to the upstream project's pages.

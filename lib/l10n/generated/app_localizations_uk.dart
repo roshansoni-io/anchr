@@ -717,7 +717,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get suggested_schedules_heading => 'Suggested schedules';
 
   @override
-  String get schedules_empty_title => 'No schedules yet';
+  String get schedules_empty_title => 'No schedule set';
 
   @override
   String get schedules_empty_subtitle =>
@@ -1711,6 +1711,26 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get about_tab_title => 'Про додаток';
+
+  @override
+  String get app_update_tile_title => 'App updates';
+
+  @override
+  String get app_update_checking_subtitle => 'Checking for updates…';
+
+  @override
+  String app_update_latest_subtitle(String version) {
+    return 'You\'re using the latest version ($version).';
+  }
+
+  @override
+  String app_update_available_subtitle(String version) {
+    return '$version is available. Tap to view the release.';
+  }
+
+  @override
+  String get app_update_unavailable_subtitle =>
+      'Couldn\'t check for updates. Tap to retry.';
 
   @override
   String get changelog_tile_title => 'Журнал змін';

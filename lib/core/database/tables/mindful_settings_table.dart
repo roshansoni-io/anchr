@@ -38,8 +38,7 @@ class MindfulSettingsTable extends Table {
       text().withDefault(const Constant(AppConstants.defaultLocale))();
 
   /// Flag indicating if to use pure amoled black color for dark theme
-  BoolColumn get useAmoledDark =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get useAmoledDark => boolean().withDefault(const Constant(true))();
 
   /// Flag indicating if to use wallpaper colors for themes
   BoolColumn get useDynamicColors =>

@@ -2794,7 +2794,7 @@ class $MindfulSettingsTableTable extends MindfulSettingsTable
       requiredDuringInsert: false,
       defaultConstraints: GeneratedColumn.constraintIsAlways(
           'CHECK ("use_amoled_dark" IN (0, 1))'),
-      defaultValue: const Constant(false));
+      defaultValue: const Constant(true));
   static const VerificationMeta _useDynamicColorsMeta =
       const VerificationMeta('useDynamicColors');
   @override

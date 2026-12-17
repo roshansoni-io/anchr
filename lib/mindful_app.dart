@@ -19,6 +19,7 @@ import 'package:mindful/config/navigation/app_routes_observer.dart';
 import 'package:mindful/config/navigation/navigation_service.dart';
 import 'package:mindful/l10n/generated/app_localizations.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
+import 'package:mindful/providers/system/app_update_provider.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -35,6 +36,7 @@ class _MindfulAppState extends ConsumerState<MindfulApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.read(appUpdateProvider);
   }
 
   @override

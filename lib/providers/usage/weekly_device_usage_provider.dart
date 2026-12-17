@@ -63,6 +63,51 @@ final weeklyCategoryUsageProvider = FutureProvider.family<
   },
 );
 
+/// Provides per-day screen-time totals grouped by [AppCategory] for a week.
+final weeklyCategoryBreakdownProvider =
+    FutureProvider.family<Map<DateTime, Map<AppCategory, int>>, DateTimeRange>(
+  (ref, range) async {
+    final allWeekly = ref.watch(weeklyDeviceUsageProvider(range));
+    final appsMap = ref.watch(appsInfoProvider).value ?? {};
+    final restrictions = ref.watch(appsRestrictionsProvider);
+    final distractingApps = ref.watch(distractingAppsProvider);
+    final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+    final todaysUsage = ref.watch(todaysAppsUsageProvider).value ?? {};
+
+    final byDay = await DriftDbService.instance.driftDb.dynamicRecordsDao
+        .fetchWeeklyAppsUsageByDay(weekRange: range);
+
+    if (byDay.containsKey(dateToday)) {
+      byDay[dateToday] = todaysUsage;
+    }
+
+    final result = <DateTime, Map<AppCategory, int>>{
+      for (final day in allWeekly.keys)
+        day: {for (final category in AppCategory.values) category: 0},
+    };
+
+    for (final entry in byDay.entries) {
+      final dayTotals = result.putIfAbsent(
+        entry.key,
+        () => {for (final category in AppCategory.values) category: 0},
+      );
+
+      for (final appEntry in entry.value.entries) {
+        final category = AppCategory.classify(
+          packageName: appEntry.key,
+          distractingApps: distractingApps,
+          userCategory: restrictions[appEntry.key]?.category,
+          knownCategory: knownCategories?[appEntry.key],
+          androidCategory: appsMap[appEntry.key]?.category,
+        );
+        dayTotals[category] = dayTotals[category]! + appEntry.value.screenTime;
+      }
+    }
+
+    return result;
+  },
+);
+
 /// Provides aggregated device usage based on day for current week.
 /// This includes screen time, wifi usage, and mobile usage
 ///
@@ -102,8 +147,7 @@ class WeeklyDeviceUsageNotifier
       _didPopulateSuccess = false;
     }
 
-    final (_, cache) = await DriftDbService
-        .instance.driftDb.dynamicRecordsDao
+    final (_, cache) = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyDeviceUsage(weekRange: range);
 
     /// Only reload todays usage if needed

@@ -9,6 +9,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
@@ -51,10 +52,18 @@ class PermissionGrantingSteps extends StatelessWidget {
           6.vBox,
           DefaultListTile(
             leading: RoundedContainer(
+              width: 44,
+              height: 44,
               circularRadius: 14,
-              color: const Color(0xFF1D1D1F),
-              padding: const EdgeInsets.all(4),
-              child: Image.asset('assets/images/anchr_logo.png', width: 36),
+              child: SvgPicture.asset(
+                'assets/vectors/anchr.svg',
+                colorFilter: Theme.of(context).brightness == Brightness.light
+                    ? ColorFilter.mode(
+                        Theme.of(context).colorScheme.onSurface,
+                        BlendMode.srcIn,
+                      )
+                    : null,
+              ),
             ),
             titleText: "anchr",
             subtitleText: isAccessibilityPerm

@@ -1281,7 +1281,7 @@ abstract class AppLocalizations {
   /// No description provided for @schedules_empty_title.
   ///
   /// In en, this message translates to:
-  /// **'No schedules yet'**
+  /// **'No schedule set'**
   String get schedules_empty_title;
 
   /// No description provided for @schedules_empty_subtitle.
@@ -2975,6 +2975,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get about_tab_title;
+
+  /// No description provided for @app_update_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'App updates'**
+  String get app_update_tile_title;
+
+  /// No description provided for @app_update_checking_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get app_update_checking_subtitle;
+
+  /// No description provided for @app_update_latest_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using the latest version ({version}).'**
+  String app_update_latest_subtitle(String version);
+
+  /// No description provided for @app_update_available_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} is available. Tap to view the release.'**
+  String app_update_available_subtitle(String version);
+
+  /// No description provided for @app_update_unavailable_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates. Tap to retry.'**
+  String get app_update_unavailable_subtitle;
 
   /// No description provided for @changelog_tile_title.
   ///

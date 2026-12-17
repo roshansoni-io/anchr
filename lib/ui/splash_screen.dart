@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
@@ -130,12 +131,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             BreathingWidget(
               dimension: min(420, MediaQuery.of(context).size.width * 0.8),
               child: RoundedContainer(
+                width: 192,
+                height: 192,
                 circularRadius: 420,
-                color: const Color(0xFF1D1D1F),
-                padding: const EdgeInsets.all(32),
-                child: Image.asset(
-                  'assets/images/anchr_logo.png',
-                  width: 128,
+                child: SvgPicture.asset(
+                  'assets/vectors/anchr.svg',
+                  colorFilter: Theme.of(context).brightness == Brightness.light
+                      ? ColorFilter.mode(
+                          Theme.of(context).colorScheme.onSurface,
+                          BlendMode.srcIn,
+                        )
+                      : null,
                 ),
               ),
             ),

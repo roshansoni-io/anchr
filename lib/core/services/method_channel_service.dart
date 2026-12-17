@@ -125,6 +125,50 @@ class MethodChannelService {
   Future<bool> clearNativeCrashLogs() async =>
       await _methodChannel.invokeMethod('clearNativeCrashLogs');
 
+  Future<Map<String, dynamic>> getAppUpdateCache() async {
+    try {
+      final raw =
+          await _methodChannel.invokeMethod<String>('getAppUpdateCache');
+      if (raw == null || raw.isEmpty) return {};
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (e) {
+      debugPrint("MethodChannelService.getAppUpdateCache() Error: $e");
+      return {};
+    }
+  }
+
+  Future<bool> setAppUpdateCache(Map<String, dynamic> cache) async {
+    try {
+      return await _methodChannel.invokeMethod<bool>(
+            'setAppUpdateCache',
+            jsonEncode(cache),
+          ) ??
+          false;
+    } catch (e) {
+      debugPrint("MethodChannelService.setAppUpdateCache() Error: $e");
+      return false;
+    }
+  }
+
+  Future<bool> showAppUpdateNotification({
+    required String version,
+    required String releaseUrl,
+  }) async {
+    try {
+      return await _methodChannel.invokeMethod<bool>(
+            'showAppUpdateNotification',
+            {
+              'version': version,
+              'releaseUrl': releaseUrl,
+            },
+          ) ??
+          false;
+    } catch (e) {
+      debugPrint("MethodChannelService.showAppUpdateNotification() Error: $e");
+      return false;
+    }
+  }
+
   /// Retrieves a list of all launchable apps installed on the user's device.
   Future<List<AppInfo>> fetchDeviceAppsInfo() async {
     try {
@@ -135,6 +179,49 @@ class MethodChannelService {
       debugPrint("MethodChannelService.fetchDeviceAppsInfo() Error: $e");
     }
     return [];
+  }
+
+  /// Retrieves package -> Android category mappings only (no icons/labels).
+  Future<Map<String, int>> fetchDeviceAppCategories() async {
+    try {
+      final result = await _methodChannel
+              .invokeMapMethod<String, int>('getDeviceAppCategories') ??
+          {};
+      return Map<String, int>.from(result);
+    } catch (e) {
+      debugPrint("MethodChannelService.fetchDeviceAppCategories() Error: $e");
+    }
+    return {};
+  }
+
+  /// Loads screen-time-only usage for the given interval (skips network queries
+  /// and is much faster than [fetchAppsUsageForInterval]).
+  Future<Map<String, int>> fetchAppsScreenTimeForInterval({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final usagesMap = <String, int>{};
+    try {
+      List<Map> results = await _methodChannel
+              .invokeListMethod<Map>('getAppsScreenTimeForInterval', {
+            "startDateTime": start.millisecondsSinceEpoch,
+            "endDateTime": end.millisecondsSinceEpoch,
+          }) ??
+          [];
+
+      for (final map in results) {
+        final packageName = map["packageName"] as String?;
+        final screenTime = map["screenTime"] as int?;
+        if (packageName != null && screenTime != null) {
+          usagesMap[packageName] = screenTime;
+        }
+      }
+    } catch (e) {
+      debugPrint(
+        "MethodChannelService.fetchAppsScreenTimeForInterval() Error: $e",
+      );
+    }
+    return usagesMap;
   }
 
   /// Loads Map of [String] package name and the respective [UsageModel] for the given interval

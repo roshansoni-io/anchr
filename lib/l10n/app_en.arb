@@ -246,7 +246,7 @@
     "schedule_tab_info": "Schedules automatically turn Focus Mode on during your chosen hours. Tap + on a suggestion below or create your own schedule.",
     "your_schedules_heading": "Your schedules",
     "suggested_schedules_heading": "Suggested schedules",
-    "schedules_empty_title": "No schedules yet",
+    "schedules_empty_title": "No schedule set",
     "schedules_empty_subtitle": "Tap + on any suggested schedule below or use 'Create schedule' to run Focus Mode automatically.",
     "schedule_added_snack_alert": "Added '{title}' schedule.",
     "@schedule_added_snack_alert": {
@@ -747,6 +747,21 @@
     "crash_logs_clear_dialog_button_clear_anyway": "Clear anyway",
     "@----------------------------- SETTINGS SCREEN - ABOUT TAB -----------------------------": {},
     "about_tab_title": "About",
+    "app_update_tile_title": "App updates",
+    "app_update_checking_subtitle": "Checking for updates…",
+    "app_update_latest_subtitle": "You're using the latest version ({version}).",
+    "@app_update_latest_subtitle": {
+        "placeholders": {
+            "version": { "type": "String", "example": "v1.0.2" }
+        }
+    },
+    "app_update_available_subtitle": "{version} is available. Tap to view the release.",
+    "@app_update_available_subtitle": {
+        "placeholders": {
+            "version": { "type": "String", "example": "v1.1.0" }
+        }
+    },
+    "app_update_unavailable_subtitle": "Couldn't check for updates. Tap to retry.",
     "changelog_tile_title": "Changelog",
     "changelog_tile_subtitle": "Find out what's new.",
     "full_changelog_tile_title": "Full changelog",

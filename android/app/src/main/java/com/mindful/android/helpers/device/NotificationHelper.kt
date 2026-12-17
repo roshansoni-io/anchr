@@ -23,6 +23,7 @@ import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import com.mindful.android.R
 import com.mindful.android.enums.DndWakeLock
@@ -48,6 +49,7 @@ object NotificationHelper {
     private const val SERVICE_CHANNEL_ID: String =
         "mindful.notification.channel.SERVICE"
     const val USAGE_REMINDERS_CHANNEL_ID: String = "mindful.notification.channel.USAGE_REMINDERS"
+    private const val APP_UPDATES_CHANNEL_ID = "mindful.notification.channel.APP_UPDATES"
 
     /**
      * Registers notification channels for the application. This method creates and registers
@@ -124,6 +126,14 @@ object NotificationHelper {
                     "These notifications include usage reminders for timed apps."
             }
 
+            val appUpdatesChannel = NotificationChannel(
+                APP_UPDATES_CHANNEL_ID,
+                "App updates",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Notifications when a new anchr release is available."
+            }
+
             // Register channels
             val notificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -135,9 +145,45 @@ object NotificationHelper {
                     scheduleAlarmChannel,
                     notificationBatchingChannel,
                     serviceChannel,
-                    usageRemindersChannel
+                    usageRemindersChannel,
+                    appUpdatesChannel
                 )
             )
+        }
+    }
+
+    fun pushAppUpdateNotification(context: Context, version: String, releaseUrl: String): Boolean {
+        if (version.isBlank() || releaseUrl.isBlank()) return false
+        if (SharedPrefsHelper.getLastNotifiedRelease(context) == version) return true
+
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return false
+
+        val releaseIntent = Intent(Intent.ACTION_VIEW, releaseUrl.toUri())
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            version.hashCode(),
+            releaseIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val message = "A new version of anchr is ready to download."
+        return try {
+            manager.notify(
+                410,
+                NotificationCompat.Builder(context, APP_UPDATES_CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_anchr)
+                    .setAutoCancel(true)
+                    .setContentTitle("anchr $version is available")
+                    .setContentText(message)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    .setContentIntent(pendingIntent)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .build()
+            )
+            SharedPrefsHelper.setLastNotifiedRelease(context, version)
+            true
+        } catch (ignored: SecurityException) {
+            false
         }
     }
 

@@ -19,6 +19,12 @@ final appsInfoProvider =
   return AppsInfoNotifier();
 });
 
+/// Lightweight package -> Android app category map for fast classification.
+/// Unlike [appsInfoProvider], this does not fetch icons or labels.
+final appsCategoryMapProvider = FutureProvider<Map<String, int>>((ref) async {
+  return MethodChannelService.instance.fetchDeviceAppCategories();
+});
+
 class AppsInfoNotifier extends AsyncNotifier<Map<String, AppInfo>> {
   bool _isRefreshing = false;
 
@@ -35,7 +41,8 @@ class AppsInfoNotifier extends AsyncNotifier<Map<String, AppInfo>> {
       final next = await _fetchAppsInfo();
       final current = state.valueOrNull;
       if (current != null &&
-          (next.isEmpty && current.isNotEmpty || _appsMapsEqual(current, next))) {
+          (next.isEmpty && current.isNotEmpty ||
+              _appsMapsEqual(current, next))) {
         return;
       }
       state = AsyncData(next);

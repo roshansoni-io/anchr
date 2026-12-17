@@ -48,10 +48,16 @@ enum AppCategory {
         AppCategory.others => context.locale.category_others_label,
       };
 
-  /// Theme-derived accent color for charts and legends.
-  Color color(ColorScheme colorScheme) => switch (this) {
-        AppCategory.productive => colorScheme.primary,
-        AppCategory.distracting => colorScheme.tertiary,
-        AppCategory.others => colorScheme.outline,
-      };
+  /// High-contrast accent color for charts and legends.
+  Color color(ColorScheme colorScheme) {
+    final isDark = colorScheme.brightness == Brightness.dark;
+    return switch (this) {
+      AppCategory.productive =>
+        isDark ? const Color(0xFF4ADE80) : const Color(0xFF15803D),
+      AppCategory.distracting =>
+        isDark ? const Color(0xFFFB923C) : const Color(0xFFC2410C),
+      AppCategory.others =>
+        isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
+    };
+  }
 }

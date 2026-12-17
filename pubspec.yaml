@@ -86,6 +86,7 @@ flutter:
     - assets/images/anchr_logo.png
 
     # Vector icons
+    - assets/vectors/anchr.svg
     - assets/vectors/github.svg
     - assets/vectors/bmc.svg
     - assets/vectors/telegram.svg

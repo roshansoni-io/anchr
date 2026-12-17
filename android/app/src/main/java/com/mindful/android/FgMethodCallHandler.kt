@@ -12,11 +12,13 @@ import com.mindful.android.generics.ServiceBinder
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.cancelNotificationBatchTask
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleNotificationBatchTask
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.syncFocusSchedules
+import com.mindful.android.helpers.device.DeviceAppsHelper.getDeviceAppCategories
 import com.mindful.android.helpers.device.DeviceAppsHelper.getDeviceAppInfos
 import com.mindful.android.helpers.device.NewActivitiesLaunchHelper
 import com.mindful.android.helpers.device.NotificationHelper
 import com.mindful.android.helpers.device.PermissionsHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.helpers.usages.AppsUsageHelper.getAppsScreenTimeForInterval
 import com.mindful.android.helpers.usages.AppsUsageHelper.getAppsUsageForInterval
 import com.mindful.android.models.AppRestriction
 import com.mindful.android.models.FocusSession
@@ -114,6 +116,26 @@ class FgMethodCallHandler(
                 result.success(AppUtils.getDeviceInfoMap(context))
             }
 
+            "getAppUpdateCache" -> {
+                result.success(SharedPrefsHelper.getAppUpdateCache(context))
+            }
+
+            "setAppUpdateCache" -> {
+                SharedPrefsHelper.setAppUpdateCache(context, call.arguments<String>() ?: "{}")
+                result.success(true)
+            }
+
+            "showAppUpdateNotification" -> {
+                val args = call.arguments<Map<String, String>>() ?: emptyMap()
+                result.success(
+                    NotificationHelper.pushAppUpdateNotification(
+                        context,
+                        args["version"] ?: "",
+                        args["releaseUrl"] ?: ""
+                    )
+                )
+            }
+
             "getDeviceAppsInfo" -> {
                 getDeviceAppInfos(
                     context = context,
@@ -121,8 +143,24 @@ class FgMethodCallHandler(
                 )
             }
 
+            "getDeviceAppCategories" -> {
+                getDeviceAppCategories(
+                    context = context,
+                    onSuccess = { data -> result.success(data) }
+                )
+            }
+
             "getAppsUsageForInterval" -> {
                 getAppsUsageForInterval(
+                    context = context,
+                    startMsEpoch = call.argument("startDateTime"),
+                    endMsEpoch = call.argument("endDateTime"),
+                    onSuccess = { data -> result.success(data) }
+                )
+            }
+
+            "getAppsScreenTimeForInterval" -> {
+                getAppsScreenTimeForInterval(
                     context = context,
                     startMsEpoch = call.argument("startDateTime"),
                     endMsEpoch = call.argument("endDateTime"),

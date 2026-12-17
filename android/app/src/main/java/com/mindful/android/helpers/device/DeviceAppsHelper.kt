@@ -20,6 +20,39 @@ object DeviceAppsHelper {
      * @param context       The context to use for fetching app information.
      * @param onSuccess Callback which will be invoke after fetching infos.
      */
+    /**
+     * Retrieves only package -> Android category mappings without icons/labels.
+     * Much faster than [getDeviceAppInfos] for category classification.
+     */
+    fun getDeviceAppCategories(
+        context: Context,
+        onSuccess: (Map<String, Int>) -> Unit,
+    ) {
+        Thread {
+            val packageManager = context.packageManager
+            val launchableApps = packageManager.queryIntentActivities(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+                0
+            )
+            val categories = HashMap<String, Int>(launchableApps.size)
+
+            for (appInfo in launchableApps) {
+                val info = appInfo.activityInfo.applicationInfo
+                val pkg = appInfo.activityInfo.packageName
+                val declared = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    info.category
+                } else {
+                    -1
+                }
+                @Suppress("DEPRECATION")
+                val isGame = info.flags and ApplicationInfo.FLAG_IS_GAME != 0
+                categories[pkg] = if (isGame) 0 else declared
+            }
+
+            onSuccess(categories)
+        }.start()
+    }
+
     fun getDeviceAppInfos(
         context: Context,
         onSuccess: (data: Any) -> Unit,

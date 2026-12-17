@@ -16,7 +16,7 @@ final defaultMindfulSettingsModel = MindfulSettings(
   username: AppConstants.defaultUsername,
   localeCode: AppConstants.defaultLocale,
   usageHistoryWeeks: 4,
-  useAmoledDark: false,
+  useAmoledDark: true,
   useDynamicColors: false,
   leftEmergencyPasses: 3,
   lastEmergencyUsed: DateTime(0),
