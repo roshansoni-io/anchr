@@ -277,13 +277,18 @@ class FgMethodCallHandler(
 
             "updateFocusSession" -> {
                 val focusSession = FocusSession.fromJson(call.arguments() ?: "")
+                val isFocusServiceRunning =
+                    Utils.isServiceRunning(context, FocusSessionService::class.java)
                 if (focusServiceConn.isActive) {
                     focusServiceConn.service?.updateFocusSession(focusSession)
                 } else {
                     focusServiceConn.setOnConnectedCallback { service: FocusSessionService ->
-                        service.startFocusSession(
-                            focusSession
-                        )
+                        focusServiceConn.setOnConnectedCallback(null)
+                        if (isFocusServiceRunning) {
+                            service.updateFocusSession(focusSession)
+                        } else {
+                            service.startFocusSession(focusSession)
+                        }
                     }
                     focusServiceConn.startAndBind()
                 }
@@ -291,10 +296,18 @@ class FgMethodCallHandler(
             }
 
             "giveUpOrFinishFocusSession" -> {
+                val isSessionSuccessful = call.arguments() ?: false
                 SharedPrefsHelper.setActiveScheduledSessionJson(context, null)
                 if (focusServiceConn.isActive) {
-                    focusServiceConn.service?.giveUpOrStopFocusSession(call.arguments() ?: false)
+                    focusServiceConn.service?.giveUpOrStopFocusSession(isSessionSuccessful)
                     focusServiceConn.unBindService()
+                } else if (Utils.isServiceRunning(context, FocusSessionService::class.java)) {
+                    focusServiceConn.setOnConnectedCallback { service: FocusSessionService ->
+                        focusServiceConn.setOnConnectedCallback(null)
+                        service.giveUpOrStopFocusSession(isSessionSuccessful)
+                        focusServiceConn.unBindService()
+                    }
+                    focusServiceConn.bindService()
                 }
                 result.success(true)
             }

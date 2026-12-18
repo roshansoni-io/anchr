@@ -72,6 +72,7 @@ class AppRoutes {
     /// Home screen
     homePath: (context) => HomeScreen(
           initialTabIndex: context.resolveParam<int>("tab"),
+          startScheduleId: context.resolveParam<int>("startScheduleId"),
         ),
 
     /// Parental controls screen

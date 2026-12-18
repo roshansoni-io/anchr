@@ -100,6 +100,7 @@ class SafeServiceConnection<T : Service>(
                 } finally {
                     mIsBound = false
                     service = null
+                    mOnServiceConnected = null
                 }
             }
         }
@@ -125,7 +126,7 @@ class SafeServiceConnection<T : Service>(
      *
      * @param callback The callback to be triggered upon successful connection.
      */
-    fun setOnConnectedCallback(callback: ((service: T) -> Unit)) {
+    fun setOnConnectedCallback(callback: ((service: T) -> Unit)?) {
         mOnServiceConnected = callback
     }
 }

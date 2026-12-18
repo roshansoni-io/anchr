@@ -19,6 +19,9 @@ import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/config/hero_tags.dart';
+import 'package:mindful/core/database/app_database.dart';
+import 'package:mindful/providers/focus/focus_mode_provider.dart';
+import 'package:mindful/providers/focus/focus_schedules_provider.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
 import 'package:mindful/ui/common/default_fab_button.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
@@ -34,19 +37,73 @@ class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({
     super.key,
     this.initialTabIndex,
+    this.startScheduleId,
   });
 
   final int? initialTabIndex;
+  final int? startScheduleId;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _handledStartSchedule = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showDonationDialog());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _showDonationDialog();
+      _startRequestedSchedule();
+    });
+  }
+
+  Future<void> _startRequestedSchedule() async {
+    final scheduleId = widget.startScheduleId;
+    if (_handledStartSchedule || scheduleId == null || !mounted) {
+      return;
+    }
+
+    final schedulesAsync = ref.read(focusSchedulesProvider);
+    final activeSessionAsync = ref.read(focusModeProvider).activeSession;
+    if (!schedulesAsync.hasValue || activeSessionAsync.isLoading) {
+      return;
+    }
+
+    _handledStartSchedule = true;
+    final schedules = schedulesAsync.valueOrNull ?? const <FocusSchedule>[];
+    FocusSchedule? schedule;
+    for (final item in schedules) {
+      if (item.id == scheduleId) {
+        schedule = item;
+        break;
+      }
+    }
+    if (schedule == null) return;
+
+    if (activeSessionAsync.valueOrNull != null) {
+      Navigator.of(context).pushNamed(AppRoutes.activeSessionPath);
+      return;
+    }
+
+    final resolvedApps = ref
+        .read(focusSchedulesProvider.notifier)
+        .resolveAppsForSchedule(schedule);
+    if (resolvedApps.isEmpty) {
+      context.showSnackAlert(
+        context.locale.focus_session_minimum_apps_snack_alert,
+      );
+      return;
+    }
+
+    final started = await ref
+        .read(focusModeProvider.notifier)
+        .startSessionForSchedule(schedule, resolvedApps: resolvedApps);
+
+    if (started && mounted) {
+      Navigator.of(context).pushNamed(AppRoutes.activeSessionPath);
+    }
   }
 
   void _showDonationDialog() async {
@@ -74,6 +131,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.startScheduleId != null && !_handledStartSchedule) {
+      ref.watch(focusSchedulesProvider);
+      ref.watch(focusModeProvider.select((v) => v.activeSession));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _startRequestedSchedule();
+      });
+    }
+
     final homeTab =
         ref.watch((mindfulSettingsProvider.select((v) => v.defaultHomeTab)));
 

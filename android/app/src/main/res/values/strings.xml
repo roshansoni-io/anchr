@@ -65,6 +65,8 @@
     <string name="schedule_started_notification_info" formatted="true">%s is now active. Focus mode is on to keep distractions away.</string>
     <string name="schedule_ended_notification_info" formatted="true">%s has finished. Great work staying focused!</string>
     <string name="schedule_dismiss_alarm_button">Dismiss</string>
+    <string name="schedule_snooze_alarm_button">Snooze</string>
+    <string name="schedule_start_focus_button">Start Focus</string>
     <string name="emergency_pause_notification_title">Emergency Pause</string>
     <string name="emergency_pause_notification_info" comment="Time string as placeholder. ex: 'App blocker will resume after 3m 15s'" formatted="true">App blocker will resume after %s</string>
     <string name="emergency_pause_ended_notification_info">Emergency pause is over, and app blocker is back in action. Distractions are now blocked again, stay focused!</string>

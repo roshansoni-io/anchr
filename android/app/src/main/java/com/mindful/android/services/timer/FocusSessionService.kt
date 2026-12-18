@@ -161,16 +161,21 @@ class FocusSessionService : Service() {
 
 
     fun giveUpOrStopFocusSession(isTheSessionSuccessful: Boolean) {
+        mTrackerServiceConn.service?.getRestrictionManager?.updateFocusedApps(null)
         if (session?.toggleDnd == true) {
             NotificationHelper.toggleDnd(this, DndWakeLock.FOCUS_MODE, false)
         }
 
-        mNotificationTimer.forceDisposeTimer(
-            getString(
-                if (isTheSessionSuccessful) R.string.focus_session_success_notification_info
-                else R.string.focus_session_giveup_notification_info
+        if (::mNotificationTimer.isInitialized) {
+            mNotificationTimer.forceDisposeTimer(
+                getString(
+                    if (isTheSessionSuccessful) R.string.focus_session_success_notification_info
+                    else R.string.focus_session_giveup_notification_info
+                )
             )
-        )
+        } else {
+            stopSelf()
+        }
     }
 
 

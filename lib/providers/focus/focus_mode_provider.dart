@@ -345,6 +345,46 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     _startSessionServiceAndTimer(session);
   }
 
+  /// Starts a manual-stop (infinite) focus session configured from [schedule].
+  /// Returns `false` if another session is already active or [resolvedApps] is empty.
+  Future<bool> startSessionForSchedule(
+    FocusSchedule schedule, {
+    required List<String> resolvedApps,
+  }) async {
+    if (state.activeSession.value != null || resolvedApps.isEmpty) {
+      return false;
+    }
+
+    final scheduleProfile = FocusProfile(
+      sessionType: schedule.sessionType,
+      sessionDuration: 0,
+      shouldStartDnd: schedule.shouldStartDnd,
+      enforceSession: schedule.enforceSession,
+      distractingApps: resolvedApps,
+    );
+    _activeProfileOverride = scheduleProfile;
+
+    final session = await _dynamicDao.insertFocusSession(
+      type: schedule.sessionType,
+      durationSecs: 0,
+    );
+
+    state = state.copyWith(
+      activeSession: session,
+      elapsedTimeSec: 0,
+      activeScheduleId: schedule.id,
+      activeScheduleTitle: schedule.title,
+      activeScheduleEnforce: schedule.enforceSession,
+    );
+
+    _startSessionServiceAndTimer(
+      session,
+      profileOverride: scheduleProfile,
+      syncService: true,
+    );
+    return true;
+  }
+
   /// Stops an auto-started scheduled session if its originating schedule was disabled or deleted.
   Future<void> stopScheduledFocusSessionIfMatching(int scheduleId) async {
     if (state.activeScheduleId != scheduleId) return;

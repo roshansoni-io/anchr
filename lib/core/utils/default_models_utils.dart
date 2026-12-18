@@ -64,7 +64,7 @@ const defaultFocusScheduleModel = FocusSchedule(
   isEnabled: true,
   shouldStartDnd: false,
   enforceSession: false,
-  alarmMode: ScheduleAlarmMode.notification,
+  alarmMode: ScheduleAlarmMode.alarm,
   reminderMinsBefore: 15,
   syncFocusApps: true,
   distractingApps: [],
