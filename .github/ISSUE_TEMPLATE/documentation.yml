@@ -1,0 +1,40 @@
+name: Documentation
+description: Report an issue or suggest an improvement to README or docs
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a typo, broken link, outdated step, or missing detail in anchr's documentation? Let us know below.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing [issues](https://github.com/roshansoni-io/anchr/issues) to make sure this isn't already reported.
+          required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: Page / file
+      placeholder: e.g. README.md, docs/CONTRIBUTING.md, docs/API.md
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What needs updating?
+      description: Describe what is wrong, unclear, outdated, or missing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change
+      description: Share the wording or section update you'd recommend.
+    validations:
+      required: false

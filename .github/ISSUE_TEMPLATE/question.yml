@@ -1,0 +1,45 @@
+name: Question / Help
+description: Ask a question about using, configuring, or building anchr
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have a question about using or building anchr? Share enough detail below so someone can help.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the [README](https://github.com/roshansoni-io/anchr/blob/master/README.md) and existing [issues](https://github.com/roshansoni-io/anchr/issues) for an answer.
+          required: true
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Setup & permissions
+        - Using a feature
+        - Building from source
+        - Troubleshooting
+        - Other
+    validations:
+      required: false
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Describe what you are trying to do and where you got stuck.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Include anchr version, Android version, device model, or relevant screenshots if helpful.
+    validations:
+      required: false

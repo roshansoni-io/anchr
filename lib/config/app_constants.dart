@@ -53,10 +53,10 @@ class AppConstants {
       "https://github.com/roshansoni-io/anchr/releases/tag/$appVersion";
 
   static const githubIssueDirectUrl =
-      "https://github.com/roshansoni-io/anchr/issues/new?template=bug_report.md";
+      "https://github.com/roshansoni-io/anchr/issues/new?template=bug_report.yml";
 
   static const githubSuggestionDirectUrl =
-      "https://github.com/roshansoni-io/anchr/issues/new?template=feature_request.md";
+      "https://github.com/roshansoni-io/anchr/issues/new?template=feature_request.yml";
 
   static const gitHubDonationSectionUrl = "";
   static const githubFeedbackSectionUrl = "";

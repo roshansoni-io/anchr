@@ -65,8 +65,8 @@ SQLite is compiled from source—`tool/fetch_sqlite.sh` downloads and verifies t
 
 ## Contributing
 
-- [Report a bug](https://github.com/roshansoni-io/anchr/issues/new?template=bug_report.md)
-- [Request a feature](https://github.com/roshansoni-io/anchr/issues/new?template=feature_request.md)
+- [Report a bug](https://github.com/roshansoni-io/anchr/issues/new?template=bug_report.yml)
+- [Request a feature](https://github.com/roshansoni-io/anchr/issues/new?template=feature_request.yml)
 - [Report a security issue](https://github.com/roshansoni-io/anchr/security/advisories/new)
 - [Contributing guide](docs/CONTRIBUTING.md)
 
