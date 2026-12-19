@@ -15,6 +15,7 @@ import 'package:mindful/core/enums/platform_features.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
+import 'package:mindful/models/youtube_channel.dart';
 
 /// A Riverpod state notifier provider that manages [Wellbeing] related settings.
 final wellBeingProvider = StateNotifierProvider<WellBeingNotifier, Wellbeing>(
@@ -74,4 +75,49 @@ class WellBeingNotifier extends StateNotifier<Wellbeing> {
   /// Sets the allowed time limit for short content consumption.
   void setAllowedShortContentTime(int timeSec) =>
       state = state.copyWith(allowedShortsTimeSec: timeSec > 0 ? timeSec : -1);
+
+  /// Toggles YouTube productive mode.
+  /// Returns `false` if enabling was prevented because no channels are allowed yet.
+  bool toggleYoutubeProductiveMode() {
+    final nextValue = !state.youtubeProductiveMode;
+    if (nextValue && state.allowedYoutubeChannels.isEmpty) {
+      return false;
+    }
+    state = state.copyWith(youtubeProductiveMode: nextValue);
+    return true;
+  }
+
+  /// Adds (or updates) an allowlisted YouTube channel.
+  void addYoutubeChannel({required String handle, String name = ''}) {
+    final normalized = YoutubeChannel.normalizeHandle(handle);
+    if (normalized.isEmpty) return;
+
+    final trimmedName = name.trim();
+    final channels = [...state.allowedYoutubeChannels];
+    final index = channels.indexWhere((c) => c.handle == normalized);
+
+    if (index >= 0) {
+      channels[index] = channels[index].copyWith(
+        name: trimmedName.isNotEmpty ? trimmedName : channels[index].name,
+      );
+    } else {
+      channels.add(YoutubeChannel(handle: normalized, name: trimmedName));
+    }
+
+    state = state.copyWith(allowedYoutubeChannels: channels);
+  }
+
+  /// Removes a channel from the productive mode allowlist.
+  /// Automatically turns off productive mode when the last channel is removed.
+  void removeYoutubeChannel(String handle) {
+    final normalized = YoutubeChannel.normalizeHandle(handle);
+    final updated = [
+      ...state.allowedYoutubeChannels.where((c) => c.handle != normalized),
+    ];
+    state = state.copyWith(
+      allowedYoutubeChannels: updated,
+      youtubeProductiveMode:
+          updated.isEmpty ? false : state.youtubeProductiveMode,
+    );
+  }
 }

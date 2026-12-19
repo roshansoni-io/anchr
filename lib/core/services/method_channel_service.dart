@@ -314,6 +314,10 @@ class MethodChannelService {
                 wellBeingSettings.blockedFeatures.map((e) => e.name).toList(),
             "blockedWebsites": wellBeingSettings.blockedWebsites,
             "nsfwWebsites": wellBeingSettings.nsfwWebsites,
+            "youtubeProductiveMode": wellBeingSettings.youtubeProductiveMode,
+            "allowedYoutubeChannels": wellBeingSettings.allowedYoutubeChannels
+                .map((e) => e.toMap())
+                .toList(),
           },
         ),
       );

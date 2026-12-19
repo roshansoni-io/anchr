@@ -51,6 +51,8 @@ const defaultWellbeingModel = Wellbeing(
   blockNsfwSites: false,
   blockedWebsites: [],
   nsfwWebsites: [],
+  youtubeProductiveMode: false,
+  allowedYoutubeChannels: [],
 );
 
 const defaultFocusScheduleModel = FocusSchedule(

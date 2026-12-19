@@ -997,7 +997,66 @@ class AppLocalizationsRo extends AppLocalizations {
   String get youtube_features_tile_title => 'Youtube';
 
   @override
-  String get youtube_features_tile_subtitle => 'Restrict shorts on youtube.';
+  String get youtube_features_tile_subtitle =>
+      'Block Shorts or allow only selected channels.';
+
+  @override
+  String get youtube_shorts_block_tile_title => 'Block Shorts';
+
+  @override
+  String get youtube_shorts_block_tile_subtitle =>
+      'Restrict Shorts on YouTube.';
+
+  @override
+  String get youtube_productive_mode_tile_title => 'Productive mode';
+
+  @override
+  String get youtube_productive_mode_tile_subtitle =>
+      'Only watch videos from allowed channels.';
+
+  @override
+  String get youtube_allowed_channels_heading => 'Allowed channels';
+
+  @override
+  String get youtube_allowed_channels_empty =>
+      'No channels added yet. Add at least one channel to enable productive mode.';
+
+  @override
+  String get youtube_productive_mode_empty_warning =>
+      'Add at least one allowed channel before turning on productive mode.';
+
+  @override
+  String get youtube_add_channel_tile_title => 'Add channel';
+
+  @override
+  String get youtube_add_channel_dialog_title => 'Add YouTube channel';
+
+  @override
+  String get youtube_add_channel_dialog_info =>
+      'Paste a @handle or YouTube channel URL. Adding the display name as well makes detection faster and more reliable.';
+
+  @override
+  String get youtube_add_channel_handle_label => 'Channel handle or URL';
+
+  @override
+  String get youtube_add_channel_handle_hint =>
+      '@RickAstleyYT or youtube.com/@RickAstleyYT';
+
+  @override
+  String get youtube_add_channel_handle_error =>
+      'Enter a valid channel handle or YouTube @handle URL.';
+
+  @override
+  String get youtube_add_channel_name_label => 'Display name (optional)';
+
+  @override
+  String get youtube_add_channel_name_hint => 'Rick Astley';
+
+  @override
+  String get youtube_add_channel_button => 'Add';
+
+  @override
+  String get youtube_channel_remove_tooltip => 'Remove channel';
 
   @override
   String get facebook_features_tile_title => 'Facebook';

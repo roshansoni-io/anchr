@@ -4650,6 +4650,25 @@ class $WellbeingTableTable extends WellbeingTable
               defaultValue: Constant(jsonEncode([])))
           .withConverter<List<String>>(
               $WellbeingTableTable.$converternsfwWebsites);
+  static const VerificationMeta _youtubeProductiveModeMeta =
+      const VerificationMeta('youtubeProductiveMode');
+  @override
+  late final GeneratedColumn<bool> youtubeProductiveMode =
+      GeneratedColumn<bool>('youtube_productive_mode', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: false,
+          defaultConstraints: GeneratedColumn.constraintIsAlways(
+              'CHECK ("youtube_productive_mode" IN (0, 1))'),
+          defaultValue: const Constant(false));
+  @override
+  late final GeneratedColumnWithTypeConverter<List<YoutubeChannel>, String>
+      allowedYoutubeChannels = GeneratedColumn<String>(
+              'allowed_youtube_channels', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: Constant(jsonEncode([])))
+          .withConverter<List<YoutubeChannel>>(
+              $WellbeingTableTable.$converterallowedYoutubeChannels);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -4657,7 +4676,9 @@ class $WellbeingTableTable extends WellbeingTable
         blockedFeatures,
         blockNsfwSites,
         blockedWebsites,
-        nsfwWebsites
+        nsfwWebsites,
+        youtubeProductiveMode,
+        allowedYoutubeChannels
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4684,6 +4705,12 @@ class $WellbeingTableTable extends WellbeingTable
           blockNsfwSites.isAcceptableOrUnknown(
               data['block_nsfw_sites']!, _blockNsfwSitesMeta));
     }
+    if (data.containsKey('youtube_productive_mode')) {
+      context.handle(
+          _youtubeProductiveModeMeta,
+          youtubeProductiveMode.isAcceptableOrUnknown(
+              data['youtube_productive_mode']!, _youtubeProductiveModeMeta));
+    }
     return context;
   }
 
@@ -4708,6 +4735,13 @@ class $WellbeingTableTable extends WellbeingTable
       nsfwWebsites: $WellbeingTableTable.$converternsfwWebsites.fromSql(
           attachedDatabase.typeMapping.read(
               DriftSqlType.string, data['${effectivePrefix}nsfw_websites'])!),
+      youtubeProductiveMode: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool,
+          data['${effectivePrefix}youtube_productive_mode'])!,
+      allowedYoutubeChannels: $WellbeingTableTable
+          .$converterallowedYoutubeChannels
+          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
+              data['${effectivePrefix}allowed_youtube_channels'])!),
     );
   }
 
@@ -4723,6 +4757,8 @@ class $WellbeingTableTable extends WellbeingTable
       const StringListConverter();
   static TypeConverter<List<String>, String> $converternsfwWebsites =
       const StringListConverter();
+  static TypeConverter<List<YoutubeChannel>, String>
+      $converterallowedYoutubeChannels = const YoutubeChannelListConverter();
 }
 
 class Wellbeing extends DataClass implements Insertable<Wellbeing> {
@@ -4744,13 +4780,21 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
 
   /// List of website hosts which are nsfw.
   final List<String> nsfwWebsites;
+
+  /// Whether YouTube productive mode is enabled.
+  final bool youtubeProductiveMode;
+
+  /// Channels allowed while YouTube productive mode is active.
+  final List<YoutubeChannel> allowedYoutubeChannels;
   const Wellbeing(
       {required this.id,
       required this.allowedShortsTimeSec,
       required this.blockedFeatures,
       required this.blockNsfwSites,
       required this.blockedWebsites,
-      required this.nsfwWebsites});
+      required this.nsfwWebsites,
+      required this.youtubeProductiveMode,
+      required this.allowedYoutubeChannels});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4771,6 +4815,12 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
       map['nsfw_websites'] = Variable<String>(
           $WellbeingTableTable.$converternsfwWebsites.toSql(nsfwWebsites));
     }
+    map['youtube_productive_mode'] = Variable<bool>(youtubeProductiveMode);
+    {
+      map['allowed_youtube_channels'] = Variable<String>($WellbeingTableTable
+          .$converterallowedYoutubeChannels
+          .toSql(allowedYoutubeChannels));
+    }
     return map;
   }
 
@@ -4782,6 +4832,8 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
       blockNsfwSites: Value(blockNsfwSites),
       blockedWebsites: Value(blockedWebsites),
       nsfwWebsites: Value(nsfwWebsites),
+      youtubeProductiveMode: Value(youtubeProductiveMode),
+      allowedYoutubeChannels: Value(allowedYoutubeChannels),
     );
   }
 
@@ -4798,6 +4850,10 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
       blockedWebsites:
           serializer.fromJson<List<String>>(json['blockedWebsites']),
       nsfwWebsites: serializer.fromJson<List<String>>(json['nsfwWebsites']),
+      youtubeProductiveMode:
+          serializer.fromJson<bool>(json['youtubeProductiveMode']),
+      allowedYoutubeChannels: serializer
+          .fromJson<List<YoutubeChannel>>(json['allowedYoutubeChannels']),
     );
   }
   @override
@@ -4811,6 +4867,9 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
       'blockNsfwSites': serializer.toJson<bool>(blockNsfwSites),
       'blockedWebsites': serializer.toJson<List<String>>(blockedWebsites),
       'nsfwWebsites': serializer.toJson<List<String>>(nsfwWebsites),
+      'youtubeProductiveMode': serializer.toJson<bool>(youtubeProductiveMode),
+      'allowedYoutubeChannels':
+          serializer.toJson<List<YoutubeChannel>>(allowedYoutubeChannels),
     };
   }
 
@@ -4820,7 +4879,9 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
           List<PlatformFeatures>? blockedFeatures,
           bool? blockNsfwSites,
           List<String>? blockedWebsites,
-          List<String>? nsfwWebsites}) =>
+          List<String>? nsfwWebsites,
+          bool? youtubeProductiveMode,
+          List<YoutubeChannel>? allowedYoutubeChannels}) =>
       Wellbeing(
         id: id ?? this.id,
         allowedShortsTimeSec: allowedShortsTimeSec ?? this.allowedShortsTimeSec,
@@ -4828,6 +4889,10 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
         blockNsfwSites: blockNsfwSites ?? this.blockNsfwSites,
         blockedWebsites: blockedWebsites ?? this.blockedWebsites,
         nsfwWebsites: nsfwWebsites ?? this.nsfwWebsites,
+        youtubeProductiveMode:
+            youtubeProductiveMode ?? this.youtubeProductiveMode,
+        allowedYoutubeChannels:
+            allowedYoutubeChannels ?? this.allowedYoutubeChannels,
       );
   Wellbeing copyWithCompanion(WellbeingTableCompanion data) {
     return Wellbeing(
@@ -4847,6 +4912,12 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
       nsfwWebsites: data.nsfwWebsites.present
           ? data.nsfwWebsites.value
           : this.nsfwWebsites,
+      youtubeProductiveMode: data.youtubeProductiveMode.present
+          ? data.youtubeProductiveMode.value
+          : this.youtubeProductiveMode,
+      allowedYoutubeChannels: data.allowedYoutubeChannels.present
+          ? data.allowedYoutubeChannels.value
+          : this.allowedYoutubeChannels,
     );
   }
 
@@ -4858,14 +4929,23 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
           ..write('blockedFeatures: $blockedFeatures, ')
           ..write('blockNsfwSites: $blockNsfwSites, ')
           ..write('blockedWebsites: $blockedWebsites, ')
-          ..write('nsfwWebsites: $nsfwWebsites')
+          ..write('nsfwWebsites: $nsfwWebsites, ')
+          ..write('youtubeProductiveMode: $youtubeProductiveMode, ')
+          ..write('allowedYoutubeChannels: $allowedYoutubeChannels')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, allowedShortsTimeSec, blockedFeatures,
-      blockNsfwSites, blockedWebsites, nsfwWebsites);
+  int get hashCode => Object.hash(
+      id,
+      allowedShortsTimeSec,
+      blockedFeatures,
+      blockNsfwSites,
+      blockedWebsites,
+      nsfwWebsites,
+      youtubeProductiveMode,
+      allowedYoutubeChannels);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4875,7 +4955,9 @@ class Wellbeing extends DataClass implements Insertable<Wellbeing> {
           other.blockedFeatures == this.blockedFeatures &&
           other.blockNsfwSites == this.blockNsfwSites &&
           other.blockedWebsites == this.blockedWebsites &&
-          other.nsfwWebsites == this.nsfwWebsites);
+          other.nsfwWebsites == this.nsfwWebsites &&
+          other.youtubeProductiveMode == this.youtubeProductiveMode &&
+          other.allowedYoutubeChannels == this.allowedYoutubeChannels);
 }
 
 class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
@@ -4885,6 +4967,8 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
   final Value<bool> blockNsfwSites;
   final Value<List<String>> blockedWebsites;
   final Value<List<String>> nsfwWebsites;
+  final Value<bool> youtubeProductiveMode;
+  final Value<List<YoutubeChannel>> allowedYoutubeChannels;
   const WellbeingTableCompanion({
     this.id = const Value.absent(),
     this.allowedShortsTimeSec = const Value.absent(),
@@ -4892,6 +4976,8 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
     this.blockNsfwSites = const Value.absent(),
     this.blockedWebsites = const Value.absent(),
     this.nsfwWebsites = const Value.absent(),
+    this.youtubeProductiveMode = const Value.absent(),
+    this.allowedYoutubeChannels = const Value.absent(),
   });
   WellbeingTableCompanion.insert({
     this.id = const Value.absent(),
@@ -4900,6 +4986,8 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
     this.blockNsfwSites = const Value.absent(),
     this.blockedWebsites = const Value.absent(),
     this.nsfwWebsites = const Value.absent(),
+    this.youtubeProductiveMode = const Value.absent(),
+    this.allowedYoutubeChannels = const Value.absent(),
   });
   static Insertable<Wellbeing> custom({
     Expression<int>? id,
@@ -4908,6 +4996,8 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
     Expression<bool>? blockNsfwSites,
     Expression<String>? blockedWebsites,
     Expression<String>? nsfwWebsites,
+    Expression<bool>? youtubeProductiveMode,
+    Expression<String>? allowedYoutubeChannels,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4917,6 +5007,10 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
       if (blockNsfwSites != null) 'block_nsfw_sites': blockNsfwSites,
       if (blockedWebsites != null) 'blocked_websites': blockedWebsites,
       if (nsfwWebsites != null) 'nsfw_websites': nsfwWebsites,
+      if (youtubeProductiveMode != null)
+        'youtube_productive_mode': youtubeProductiveMode,
+      if (allowedYoutubeChannels != null)
+        'allowed_youtube_channels': allowedYoutubeChannels,
     });
   }
 
@@ -4926,7 +5020,9 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
       Value<List<PlatformFeatures>>? blockedFeatures,
       Value<bool>? blockNsfwSites,
       Value<List<String>>? blockedWebsites,
-      Value<List<String>>? nsfwWebsites}) {
+      Value<List<String>>? nsfwWebsites,
+      Value<bool>? youtubeProductiveMode,
+      Value<List<YoutubeChannel>>? allowedYoutubeChannels}) {
     return WellbeingTableCompanion(
       id: id ?? this.id,
       allowedShortsTimeSec: allowedShortsTimeSec ?? this.allowedShortsTimeSec,
@@ -4934,6 +5030,10 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
       blockNsfwSites: blockNsfwSites ?? this.blockNsfwSites,
       blockedWebsites: blockedWebsites ?? this.blockedWebsites,
       nsfwWebsites: nsfwWebsites ?? this.nsfwWebsites,
+      youtubeProductiveMode:
+          youtubeProductiveMode ?? this.youtubeProductiveMode,
+      allowedYoutubeChannels:
+          allowedYoutubeChannels ?? this.allowedYoutubeChannels,
     );
   }
 
@@ -4965,6 +5065,15 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
           .$converternsfwWebsites
           .toSql(nsfwWebsites.value));
     }
+    if (youtubeProductiveMode.present) {
+      map['youtube_productive_mode'] =
+          Variable<bool>(youtubeProductiveMode.value);
+    }
+    if (allowedYoutubeChannels.present) {
+      map['allowed_youtube_channels'] = Variable<String>($WellbeingTableTable
+          .$converterallowedYoutubeChannels
+          .toSql(allowedYoutubeChannels.value));
+    }
     return map;
   }
 
@@ -4976,7 +5085,9 @@ class WellbeingTableCompanion extends UpdateCompanion<Wellbeing> {
           ..write('blockedFeatures: $blockedFeatures, ')
           ..write('blockNsfwSites: $blockNsfwSites, ')
           ..write('blockedWebsites: $blockedWebsites, ')
-          ..write('nsfwWebsites: $nsfwWebsites')
+          ..write('nsfwWebsites: $nsfwWebsites, ')
+          ..write('youtubeProductiveMode: $youtubeProductiveMode, ')
+          ..write('allowedYoutubeChannels: $allowedYoutubeChannels')
           ..write(')'))
         .toString();
   }
@@ -8570,6 +8681,8 @@ typedef $$WellbeingTableTableCreateCompanionBuilder = WellbeingTableCompanion
   Value<bool> blockNsfwSites,
   Value<List<String>> blockedWebsites,
   Value<List<String>> nsfwWebsites,
+  Value<bool> youtubeProductiveMode,
+  Value<List<YoutubeChannel>> allowedYoutubeChannels,
 });
 typedef $$WellbeingTableTableUpdateCompanionBuilder = WellbeingTableCompanion
     Function({
@@ -8579,6 +8692,8 @@ typedef $$WellbeingTableTableUpdateCompanionBuilder = WellbeingTableCompanion
   Value<bool> blockNsfwSites,
   Value<List<String>> blockedWebsites,
   Value<List<String>> nsfwWebsites,
+  Value<bool> youtubeProductiveMode,
+  Value<List<YoutubeChannel>> allowedYoutubeChannels,
 });
 
 class $$WellbeingTableTableFilterComposer
@@ -8616,6 +8731,16 @@ class $$WellbeingTableTableFilterComposer
       get nsfwWebsites => $composableBuilder(
           column: $table.nsfwWebsites,
           builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<bool> get youtubeProductiveMode => $composableBuilder(
+      column: $table.youtubeProductiveMode,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<YoutubeChannel>, List<YoutubeChannel>,
+          String>
+      get allowedYoutubeChannels => $composableBuilder(
+          column: $table.allowedYoutubeChannels,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 }
 
 class $$WellbeingTableTableOrderingComposer
@@ -8649,6 +8774,14 @@ class $$WellbeingTableTableOrderingComposer
   ColumnOrderings<String> get nsfwWebsites => $composableBuilder(
       column: $table.nsfwWebsites,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get youtubeProductiveMode => $composableBuilder(
+      column: $table.youtubeProductiveMode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get allowedYoutubeChannels => $composableBuilder(
+      column: $table.allowedYoutubeChannels,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$WellbeingTableTableAnnotationComposer
@@ -8680,6 +8813,13 @@ class $$WellbeingTableTableAnnotationComposer
   GeneratedColumnWithTypeConverter<List<String>, String> get nsfwWebsites =>
       $composableBuilder(
           column: $table.nsfwWebsites, builder: (column) => column);
+
+  GeneratedColumn<bool> get youtubeProductiveMode => $composableBuilder(
+      column: $table.youtubeProductiveMode, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<YoutubeChannel>, String>
+      get allowedYoutubeChannels => $composableBuilder(
+          column: $table.allowedYoutubeChannels, builder: (column) => column);
 }
 
 class $$WellbeingTableTableTableManager extends RootTableManager<
@@ -8713,6 +8853,9 @@ class $$WellbeingTableTableTableManager extends RootTableManager<
             Value<bool> blockNsfwSites = const Value.absent(),
             Value<List<String>> blockedWebsites = const Value.absent(),
             Value<List<String>> nsfwWebsites = const Value.absent(),
+            Value<bool> youtubeProductiveMode = const Value.absent(),
+            Value<List<YoutubeChannel>> allowedYoutubeChannels =
+                const Value.absent(),
           }) =>
               WellbeingTableCompanion(
             id: id,
@@ -8721,6 +8864,8 @@ class $$WellbeingTableTableTableManager extends RootTableManager<
             blockNsfwSites: blockNsfwSites,
             blockedWebsites: blockedWebsites,
             nsfwWebsites: nsfwWebsites,
+            youtubeProductiveMode: youtubeProductiveMode,
+            allowedYoutubeChannels: allowedYoutubeChannels,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -8730,6 +8875,9 @@ class $$WellbeingTableTableTableManager extends RootTableManager<
             Value<bool> blockNsfwSites = const Value.absent(),
             Value<List<String>> blockedWebsites = const Value.absent(),
             Value<List<String>> nsfwWebsites = const Value.absent(),
+            Value<bool> youtubeProductiveMode = const Value.absent(),
+            Value<List<YoutubeChannel>> allowedYoutubeChannels =
+                const Value.absent(),
           }) =>
               WellbeingTableCompanion.insert(
             id: id,
@@ -8738,6 +8886,8 @@ class $$WellbeingTableTableTableManager extends RootTableManager<
             blockNsfwSites: blockNsfwSites,
             blockedWebsites: blockedWebsites,
             nsfwWebsites: nsfwWebsites,
+            youtubeProductiveMode: youtubeProductiveMode,
+            allowedYoutubeChannels: allowedYoutubeChannels,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

@@ -16,6 +16,7 @@ import 'package:mindful/core/database/converters/bool_list_converter.dart';
 import 'package:mindful/core/database/converters/enum_list_converter.dart';
 import 'package:mindful/core/database/converters/notification_schedule_list_converter.dart';
 import 'package:mindful/core/database/converters/string_list_converter.dart';
+import 'package:mindful/core/database/converters/youtube_channel_list_converter.dart';
 import 'package:mindful/core/database/daos/dynamic_records_dao.dart';
 import 'package:mindful/core/database/daos/unique_records_dao.dart';
 import 'package:mindful/core/database/tables/app_restriction_table.dart';
@@ -44,6 +45,7 @@ import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/core/enums/platform_features.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
 import 'package:mindful/models/notification_schedule.dart';
+import 'package:mindful/models/youtube_channel.dart';
 
 part 'app_database.g.dart';
 
@@ -70,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +81,16 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             await customStatement(
               'UPDATE mindful_settings_table SET use_amoled_dark = 1',
+            );
+          }
+          if (from < 3) {
+            await m.addColumn(
+              wellbeingTable,
+              wellbeingTable.youtubeProductiveMode,
+            );
+            await m.addColumn(
+              wellbeingTable,
+              wellbeingTable.allowedYoutubeChannels,
             );
           }
         },

@@ -226,16 +226,18 @@ class ShortsPlatformManager(
             }
         }
 
-        /**
-         * Checks if YouTube Shorts is currently open.
-         */
+        /** Checks if YouTube Shorts is currently open (official and unofficial clients). */
         private fun isYoutubeFeatureOpen(
             node: AccessibilityNodeInfo,
             blockedFeatures: Set<PlatformFeatures>,
-        ): Boolean {
-            return PlatformFeatures.YOUTUBE_SHORTS in blockedFeatures &&
-                    (doesNodeByIdExists(node, "${node.packageName}:id/reel_player_underlay")
-                            || hasViewIdContaining(node, "reel_player_underlay"))
+        ): Boolean = PlatformFeatures.YOUTUBE_SHORTS in blockedFeatures && isYoutubeShortsVisible(node)
+
+        /** Shared Shorts player detection for Shorts blocking and productive mode. */
+        internal fun isYoutubeShortsVisible(node: AccessibilityNodeInfo): Boolean {
+            val pkg = node.packageName?.toString()
+            return (!pkg.isNullOrEmpty() && doesNodeByIdExists(node, "$pkg:id/reel_player_underlay"))
+                    || doesNodeByIdExists(node, "$YOUTUBE_PACKAGE:id/reel_player_underlay")
+                    || hasViewIdContaining(node, "reel_player_underlay")
         }
 
         /**
@@ -320,14 +322,15 @@ class ShortsPlatformManager(
         }
 
         /** True if [predicate] matches any node in the subtree (bounded DFS). */
-        private fun anyNode(
+        internal fun anyNode(
             node: AccessibilityNodeInfo,
+            maxNodes: Int = 800,
             predicate: (AccessibilityNodeInfo) -> Boolean,
         ): Boolean {
             val stack = ArrayDeque<AccessibilityNodeInfo>()
             stack.addLast(node)
             var guard = 0
-            while (stack.isNotEmpty() && guard++ < 500) {
+            while (stack.isNotEmpty() && guard++ < maxNodes) {
                 val current = stack.removeLast()
                 if (predicate(current)) return true
                 for (i in 0 until current.childCount) {

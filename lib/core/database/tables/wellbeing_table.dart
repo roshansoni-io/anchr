@@ -13,6 +13,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:mindful/core/database/converters/enum_list_converter.dart';
 import 'package:mindful/core/database/converters/string_list_converter.dart';
+import 'package:mindful/core/database/converters/youtube_channel_list_converter.dart';
 import 'package:mindful/core/enums/platform_features.dart';
 
 @DataClassName("Wellbeing")
@@ -45,5 +46,14 @@ class WellbeingTable extends Table {
   /// List of website hosts which are nsfw.
   TextColumn get nsfwWebsites => text()
       .map(const StringListConverter())
+      .withDefault(Constant(jsonEncode([])))();
+
+  /// Whether YouTube productive mode is enabled.
+  BoolColumn get youtubeProductiveMode =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Channels allowed while YouTube productive mode is active.
+  TextColumn get allowedYoutubeChannels => text()
+      .map(const YoutubeChannelListConverter())
       .withDefault(Constant(jsonEncode([])))();
 }

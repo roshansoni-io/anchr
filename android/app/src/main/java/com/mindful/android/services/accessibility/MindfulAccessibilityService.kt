@@ -98,6 +98,7 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
     // Managers
     private lateinit var shortsPlatformManager: ShortsPlatformManager
+    private lateinit var youtubeProductiveModeManager: YoutubeProductiveModeManager
     private lateinit var browserManager: BrowserManager
     private lateinit var deviceFeaturesManager: DeviceFeaturesManager
     private lateinit var trackingManager: TrackingManager
@@ -114,6 +115,14 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         shortsPlatformManager = ShortsPlatformManager(
             context = this,
             blockedContentGoBack = this::goBackWithToast
+        )
+        youtubeProductiveModeManager = YoutubeProductiveModeManager(
+            context = this,
+            onBlockBackWithToast = { toastResId ->
+                goBackWithToast(toastResId = toastResId)
+            },
+            onShowToast = this::showToast,
+            rootProvider = { rootInActiveWindow },
         )
         browserManager = BrowserManager(
             context = this,
@@ -216,6 +225,13 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             if (packageName in shortsPlatformPackages) {
                 shortsPlatformManager.blockDistraction(packageName, node, wellBeing)
             }
+            if (wellBeing.isYoutubeProductiveModeActive) {
+                youtubeProductiveModeManager.enforce(
+                    packageName = packageName,
+                    node = node,
+                    wellbeing = wellBeing,
+                )
+            }
         } catch (e: Exception) {
             Log.e(
                 TAG,
@@ -237,14 +253,15 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         return wellbeing.blockedFeatures.isNotEmpty() ||
                 wellbeing.blockedWebsites.isNotEmpty() ||
                 wellbeing.nsfwWebsites.isNotEmpty() ||
-                wellbeing.blockNsfwSites
+                wellbeing.blockNsfwSites ||
+                wellbeing.isYoutubeProductiveModeActive
     }
 
 
     /**
      * Performs the back action and shows a toast message indicating that the content is blocked.
      */
-    private fun goBackWithToast(customAction: Int? = null) {
+    private fun goBackWithToast(customAction: Int? = null, toastResId: Int? = null) {
         throttler.submit {
             ThreadUtils.runOnMainThread {
                 // Perform the back action (can be done on background thread)
@@ -253,10 +270,21 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                 // Post Toast to main thread
                 Toast.makeText(
                     this@MindfulAccessibilityService,
-                    getString(R.string.toast_blocked_content),
+                    getString(toastResId ?: R.string.toast_blocked_content),
                     Toast.LENGTH_LONG
                 ).show()
             }
+        }
+    }
+
+    /** Shows a toast directly on the main thread without sharing the back-press throttler. */
+    private fun showToast(toastResId: Int) {
+        ThreadUtils.runOnMainThread {
+            Toast.makeText(
+                this@MindfulAccessibilityService,
+                getString(toastResId),
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
@@ -323,22 +351,15 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                         shortsPlatformPackages.add(REDDIT_PACKAGE)
 
                     // Youtube
-                    PlatformFeatures.YOUTUBE_SHORTS -> {
-                        // Add official package
-                        shortsPlatformPackages.add(YOUTUBE_PACKAGE)
-
-                        // Now add other unofficial clients
-                        val ytIntent =
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com"))
-                        pm.queryIntentActivities(ytIntent, PackageManager.MATCH_ALL)
-                            .filterNot { browserPackages.contains(it.activityInfo.packageName) }
-                            .forEach {
-                                shortsPlatformPackages.add(it.activityInfo.packageName)
-                            }
-                    }
+                    PlatformFeatures.YOUTUBE_SHORTS ->
+                        shortsPlatformPackages.addAll(getInstalledYoutubePackages(pm))
                 }
             }
 
+            // Productive mode needs YouTube events even when Shorts blocking is off.
+            if (wellbeing.isYoutubeProductiveModeActive) {
+                shortsPlatformPackages.addAll(getInstalledYoutubePackages(pm))
+            }
 
             // Scope accessibility events to shorts-blocking packages only
             // (fallback to own package if empty).
@@ -368,11 +389,37 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         }
     }
 
+    private fun getInstalledYoutubePackages(pm: PackageManager): Set<String> {
+        val packages = mutableSetOf(YOUTUBE_PACKAGE)
+        val ytIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com"))
+        pm.queryIntentActivities(ytIntent, PackageManager.MATCH_ALL)
+            .map { it.activityInfo.packageName }
+            .filter { pkg ->
+                !browserPackages.contains(pkg) &&
+                        YoutubeProductiveModeManager.isYoutubePackage(pkg)
+            }
+            .forEach { packages.add(it) }
+        return packages
+    }
+
     override fun onSharedPreferenceChanged(prefs: SharedPreferences, changedKey: String?) {
         changedKey?.let { key ->
             if (key == SharedPrefsHelper.PREF_KEY_WELLBEING_SETTINGS) {
                 Log.d(TAG, "OnSharedPrefsChanged: Key changed = $changedKey")
+                val previousHandles = wellbeing.allowedYoutubeChannels
+                    .map { it.normalizedHandle }
+                    .filter { it.isNotEmpty() }
+                    .toSet()
                 wellbeing = SharedPrefsHelper.getSetWellBeingSettings(this, null)
+                val currentHandles = wellbeing.allowedYoutubeChannels
+                    .map { it.normalizedHandle }
+                    .filter { it.isNotEmpty() }
+                    .toSet()
+                val removedHandles = previousHandles - currentHandles
+                if (removedHandles.isNotEmpty()) {
+                    SharedPrefsHelper.removeYoutubeChannelAliasesForHandles(this, removedHandles)
+                }
+                youtubeProductiveModeManager.resetState()
                 refreshServiceConfig()
             }
         }
@@ -384,6 +431,7 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
     override fun onDestroy() {
         try {
             stopHeartbeat()
+            youtubeProductiveModeManager.resetState()
             executorService.shutdownNow()
             trackingManager.startManualTracking()
 

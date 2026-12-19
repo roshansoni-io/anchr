@@ -1767,8 +1767,110 @@ abstract class AppLocalizations {
   /// No description provided for @youtube_features_tile_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Restrict shorts on youtube.'**
+  /// **'Block Shorts or allow only selected channels.'**
   String get youtube_features_tile_subtitle;
+
+  /// No description provided for @youtube_shorts_block_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Block Shorts'**
+  String get youtube_shorts_block_tile_title;
+
+  /// No description provided for @youtube_shorts_block_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restrict Shorts on YouTube.'**
+  String get youtube_shorts_block_tile_subtitle;
+
+  /// No description provided for @youtube_productive_mode_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Productive mode'**
+  String get youtube_productive_mode_tile_title;
+
+  /// No description provided for @youtube_productive_mode_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only watch videos from allowed channels.'**
+  String get youtube_productive_mode_tile_subtitle;
+
+  /// No description provided for @youtube_allowed_channels_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed channels'**
+  String get youtube_allowed_channels_heading;
+
+  /// No description provided for @youtube_allowed_channels_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No channels added yet. Add at least one channel to enable productive mode.'**
+  String get youtube_allowed_channels_empty;
+
+  /// No description provided for @youtube_productive_mode_empty_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one allowed channel before turning on productive mode.'**
+  String get youtube_productive_mode_empty_warning;
+
+  /// No description provided for @youtube_add_channel_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add channel'**
+  String get youtube_add_channel_tile_title;
+
+  /// No description provided for @youtube_add_channel_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add YouTube channel'**
+  String get youtube_add_channel_dialog_title;
+
+  /// No description provided for @youtube_add_channel_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a @handle or YouTube channel URL. Adding the display name as well makes detection faster and more reliable.'**
+  String get youtube_add_channel_dialog_info;
+
+  /// No description provided for @youtube_add_channel_handle_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel handle or URL'**
+  String get youtube_add_channel_handle_label;
+
+  /// No description provided for @youtube_add_channel_handle_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'@RickAstleyYT or youtube.com/@RickAstleyYT'**
+  String get youtube_add_channel_handle_hint;
+
+  /// No description provided for @youtube_add_channel_handle_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid channel handle or YouTube @handle URL.'**
+  String get youtube_add_channel_handle_error;
+
+  /// No description provided for @youtube_add_channel_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name (optional)'**
+  String get youtube_add_channel_name_label;
+
+  /// No description provided for @youtube_add_channel_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rick Astley'**
+  String get youtube_add_channel_name_hint;
+
+  /// No description provided for @youtube_add_channel_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get youtube_add_channel_button;
+
+  /// No description provided for @youtube_channel_remove_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove channel'**
+  String get youtube_channel_remove_tooltip;
 
   /// No description provided for @facebook_features_tile_title.
   ///

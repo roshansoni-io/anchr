@@ -14,6 +14,9 @@
     <string name="admin_description">anchr does not collect, store, or transmit any user data. As Free and Open Source Software (FOSS), you can review and modify the source code. Administrative privileges are required solely for essential system operations, ensuring the app functions correctly without compromising your privacy.</string>
     <string name="toast_enable_notification">Please enable notification</string>
     <string name="toast_blocked_content">Content blocked! going back</string>
+    <string name="toast_yt_productive_channel_blocked">Channel not allowed in Productive mode</string>
+    <string name="toast_yt_productive_channel_allowed">You\'re watching a productive channel</string>
+    <string name="toast_yt_productive_shorts_blocked">Shorts are blocked in Productive mode</string>
     <string name="toast_redirecting">Filtering search results</string>
     <string name="toast_dnd_utilized_by_feature" comment="Placeholder is the name of feature like Focus mode" formatted="true">%s is currently using DND mode.</string>
     <string name="service_running_notification_title">anchr is running</string>

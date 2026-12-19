@@ -39,6 +39,9 @@ object SharedPrefsHelper {
     private const val PREF_KEY_COMPLETED_SCHEDULE_SESSIONS = "completedScheduleSessions"
     private const val PREF_KEY_APP_UPDATE_CACHE = "appUpdateCache"
     private const val PREF_KEY_LAST_NOTIFIED_RELEASE = "lastNotifiedRelease"
+    private const val PREF_KEY_YT_MEDIA_SNAPSHOT = "ytMediaSnapshot"
+    private const val PREF_KEY_YT_CHANNEL_ALIASES = "ytChannelAliases"
+    private const val MAX_YT_CHANNEL_ALIASES = 100
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -299,6 +302,80 @@ object SharedPrefsHelper {
         return result.toString()
     }
 
+
+    /** Returns the latest YouTube MediaSession snapshot JSON, if any. */
+    fun getYoutubeMediaSnapshot(context: Context): JSONObject? {
+        checkAndInitializeUniquePrefs(context)
+        val raw = mUniquePrefs!!.getString(PREF_KEY_YT_MEDIA_SNAPSHOT, null) ?: return null
+        return try {
+            JSONObject(raw)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Stores or clears the YouTube MediaSession snapshot. */
+    fun setYoutubeMediaSnapshot(context: Context, json: String?) {
+        checkAndInitializeUniquePrefs(context)
+        mUniquePrefs!!.edit().apply {
+            if (json == null) remove(PREF_KEY_YT_MEDIA_SNAPSHOT)
+            else putString(PREF_KEY_YT_MEDIA_SNAPSHOT, json)
+        }.apply()
+    }
+
+    /** Returns learned display-name -> handle aliases. */
+    fun getYoutubeChannelAliases(context: Context): MutableMap<String, String> {
+        checkAndInitializeUniquePrefs(context)
+        val result = mutableMapOf<String, String>()
+        val raw = mUniquePrefs!!.getString(PREF_KEY_YT_CHANNEL_ALIASES, "{}") ?: "{}"
+        try {
+            val obj = JSONObject(raw)
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = obj.optString(key, "")
+                if (key.isNotEmpty() && value.isNotEmpty()) {
+                    result[key] = value
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return result
+    }
+
+    /** Saves a display-name -> handle alias without overwriting conflicts. */
+    fun putYoutubeChannelAlias(context: Context, normalizedName: String, normalizedHandle: String) {
+        if (normalizedName.isEmpty() || normalizedHandle.isEmpty()) return
+        val aliases = getYoutubeChannelAliases(context)
+        if (aliases.containsKey(normalizedName)) return
+        aliases[normalizedName] = normalizedHandle
+        while (aliases.size > MAX_YT_CHANNEL_ALIASES) {
+            val firstKey = aliases.keys.firstOrNull() ?: break
+            aliases.remove(firstKey)
+        }
+        saveYoutubeChannelAliases(context, aliases)
+    }
+
+    /** Removes aliases pointing to any of the given normalized handles. */
+    fun removeYoutubeChannelAliasesForHandles(context: Context, normalizedHandles: Set<String>) {
+        if (normalizedHandles.isEmpty()) return
+        val aliases = getYoutubeChannelAliases(context)
+        if (!aliases.entries.removeAll { it.value in normalizedHandles }) return
+        saveYoutubeChannelAliases(context, aliases)
+    }
+
+    /** Clears all learned YouTube channel aliases. */
+    fun clearYoutubeChannelAliases(context: Context) {
+        checkAndInitializeUniquePrefs(context)
+        mUniquePrefs!!.edit().remove(PREF_KEY_YT_CHANNEL_ALIASES).apply()
+    }
+
+    private fun saveYoutubeChannelAliases(context: Context, aliases: Map<String, String>) {
+        val obj = JSONObject()
+        aliases.forEach { (key, value) -> obj.put(key, value) }
+        checkAndInitializeUniquePrefs(context)
+        mUniquePrefs!!.edit().putString(PREF_KEY_YT_CHANNEL_ALIASES, obj.toString()).apply()
+    }
 
     /**
      * Creates and Inserts a new crash log into SharedPreferences based on the passed exception.

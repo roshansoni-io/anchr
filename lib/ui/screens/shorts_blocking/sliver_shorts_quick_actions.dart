@@ -8,6 +8,7 @@
  *
  */
 
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,6 +21,9 @@ import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/default_expandable_list_tile.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/sliver_shimmer_list.dart';
+import 'package:mindful/ui/common/styled_text.dart';
+import 'package:mindful/ui/dialogs/add_youtube_channel_dialog.dart';
+import 'package:mindful/ui/transitions/default_hero.dart';
 
 class SliverShortsQuickActions extends ConsumerWidget {
   const SliverShortsQuickActions({
@@ -51,6 +55,20 @@ class SliverShortsQuickActions extends ConsumerWidget {
     ref.read(wellBeingProvider.notifier).insertRemoveBlockedFeature(feature);
   }
 
+  static const _addChannelHeroTag = 'add_youtube_channel_dialog';
+
+  Future<void> _addYoutubeChannel(BuildContext context, WidgetRef ref) async {
+    final channel = await showAddYoutubeChannelDialog(
+      context: context,
+      heroTag: _addChannelHeroTag,
+    );
+    if (channel == null) return;
+    ref.read(wellBeingProvider.notifier).addYoutubeChannel(
+          handle: channel.handle,
+          name: channel.name,
+        );
+  }
+
   Widget _buildIcon(BuildContext context, String path) => Opacity(
         opacity: haveNecessaryPerms ? 1 : 0.5,
         child: SvgPicture.asset(
@@ -66,6 +84,11 @@ class SliverShortsQuickActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final blockedFeatures =
         ref.watch(wellBeingProvider.select((v) => v.blockedFeatures));
+    final productiveMode =
+        ref.watch(wellBeingProvider.select((v) => v.youtubeProductiveMode));
+    final allowedChannels = ref.watch(
+      wellBeingProvider.select((v) => v.allowedYoutubeChannels),
+    );
     final appsInfo = ref.watch(appsInfoProvider);
 
     /// Show shimmer placeholders while installed apps are still being fetched.
@@ -193,19 +216,103 @@ class SliverShortsQuickActions extends ConsumerWidget {
           ),
         ),
 
-        /// Block youtube shorts
-        if (hasYoutube) DefaultListTile(
+        /// YouTube Shorts blocking and productive mode
+        if (hasYoutube) DefaultExpandableListTile(
           position: ItemPosition.mid,
           leading: _buildIcon(context, "assets/vectors/youtube.svg"),
           enabled: haveNecessaryPerms,
           titleText: context.locale.youtube_features_tile_title,
           subtitleText: context.locale.youtube_features_tile_subtitle,
-          switchValue: blockedFeatures.contains(PlatformFeatures.youtubeShorts),
-          onPressed: () => _toggleFeature(
-            context,
-            ref,
-            blockedFeatures,
-            PlatformFeatures.youtubeShorts,
+          content: Column(
+            children: [
+              /// Block Shorts
+              DefaultListTile(
+                position: ItemPosition.mid,
+                titleText: context.locale.youtube_shorts_block_tile_title,
+                subtitleText:
+                    context.locale.youtube_shorts_block_tile_subtitle,
+                switchValue: blockedFeatures
+                    .contains(PlatformFeatures.youtubeShorts),
+                onPressed: () => _toggleFeature(
+                  context,
+                  ref,
+                  blockedFeatures,
+                  PlatformFeatures.youtubeShorts,
+                ),
+              ),
+
+              /// Productive mode
+              DefaultListTile(
+                position: ItemPosition.mid,
+                titleText: context.locale.youtube_productive_mode_tile_title,
+                subtitleText:
+                    context.locale.youtube_productive_mode_tile_subtitle,
+                switchValue: productiveMode,
+                onPressed: () {
+                  final changed = ref
+                      .read(wellBeingProvider.notifier)
+                      .toggleYoutubeProductiveMode();
+                  if (!changed) {
+                    context.showSnackAlert(
+                      context.locale.youtube_productive_mode_empty_warning,
+                    );
+                  }
+                },
+              ),
+
+              /// Allowed channels heading
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: StyledText(
+                    context.locale.youtube_allowed_channels_heading,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+
+              /// Allowed channels list
+              if (allowedChannels.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: StyledText(
+                    context.locale.youtube_allowed_channels_empty,
+                    fontSize: 13,
+                    isSubtitle: true,
+                  ),
+                )
+              else
+                ...allowedChannels.map(
+                  (channel) => DefaultListTile(
+                    position: ItemPosition.mid,
+                    titleText: channel.displayHandle,
+                    subtitleText: channel.name.isEmpty ? null : channel.name,
+                    trailing: IconButton(
+                      tooltip: context.locale.youtube_channel_remove_tooltip,
+                      icon: const Icon(FluentIcons.delete_20_regular),
+                      onPressed: () => ref
+                          .read(wellBeingProvider.notifier)
+                          .removeYoutubeChannel(channel.handle),
+                    ),
+                  ),
+                ),
+
+              /// Add channel
+              DefaultHero(
+                tag: _addChannelHeroTag,
+                child: DefaultListTile(
+                  position: ItemPosition.bottom,
+                  leadingIcon: FluentIcons.add_20_filled,
+                  titleText: context.locale.youtube_add_channel_tile_title,
+                  onPressed: () => _addYoutubeChannel(context, ref),
+                ),
+              ),
+            ],
           ),
         ),
 

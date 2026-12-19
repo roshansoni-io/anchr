@@ -33,12 +33,26 @@ data class Wellbeing(
      * Set of NSFW website hosts.
      */
     val nsfwWebsites: Set<String> = emptySet(),
+
+    /**
+     * Whether YouTube productive mode is enabled.
+     */
+    val youtubeProductiveMode: Boolean = false,
+
+    /**
+     * Channels allowed while YouTube productive mode is active.
+     */
+    val allowedYoutubeChannels: List<YoutubeChannel> = emptyList(),
 ) {
+    val isYoutubeProductiveModeActive: Boolean
+        get() = youtubeProductiveMode && allowedYoutubeChannels.isNotEmpty()
+
     val hasActiveBlocking: Boolean
         get() = blockNsfwSites ||
                 blockedFeatures.isNotEmpty() ||
                 blockedWebsites.isNotEmpty() ||
-                nsfwWebsites.isNotEmpty()
+                nsfwWebsites.isNotEmpty() ||
+                isYoutubeProductiveModeActive
 
     companion object {
         private const val DEFAULT_SHORTS_TIME_SEC = 30 * 60
@@ -63,6 +77,13 @@ data class Wellbeing(
                 ),
                 nsfwWebsites = JsonUtils.parseStringSet(
                     jsonObject.optJSONArray("nsfwWebsites")?.toString()
+                ),
+                youtubeProductiveMode = jsonObject.optBoolean(
+                    "youtubeProductiveMode",
+                    false
+                ),
+                allowedYoutubeChannels = YoutubeChannel.listFromJson(
+                    jsonObject.optJSONArray("allowedYoutubeChannels")
                 ),
             )
         }
