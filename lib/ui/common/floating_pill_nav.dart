@@ -25,16 +25,56 @@ class FloatingPillNav extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.tabController,
   }) : assert(items.length >= 2, 'FloatingPillNav requires at least 2 items');
 
   final List<NavbarItem> items;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final TabController? tabController;
 
   @override
   Widget build(BuildContext context) {
+    final animation = tabController?.animation;
+    if (animation == null) {
+      return _buildNav(context, null);
+    }
+
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) => _buildNav(context, animation.value),
+    );
+  }
+
+  int _resolveSelectedIndex(double? animValue) {
+    final controller = tabController;
+    if (controller == null || animValue == null) return selectedIndex;
+    if (controller.indexIsChanging) return controller.index;
+    return animValue.round().clamp(0, items.length - 1);
+  }
+
+  double? _resolveSelectionProgress(int index, double? animValue) {
+    final controller = tabController;
+    if (controller == null || animValue == null) return null;
+
+    if (controller.indexIsChanging) {
+      final prev = controller.previousIndex;
+      final target = controller.index;
+      if (prev != target) {
+        final t = ((animValue - prev) / (target - prev)).clamp(0.0, 1.0);
+        if (index == target) return t;
+        if (index == prev) return 1.0 - t;
+        return 0.0;
+      }
+    }
+
+    return (1.0 - (animValue - index).abs()).clamp(0.0, 1.0);
+  }
+
+  Widget _buildNav(BuildContext context, double? animValue) {
     final splitLastPill = items.length >= 4;
     final primaryCount = splitLastPill ? items.length - 1 : items.length;
+    final activeIndex = _resolveSelectedIndex(animValue);
 
     return SafeArea(
       top: false,
@@ -51,7 +91,9 @@ class FloatingPillNav extends StatelessWidget {
                     (i) => Expanded(
                       child: _NavPillItem(
                         item: items[i],
-                        isSelected: selectedIndex == i,
+                        isSelected: activeIndex == i,
+                        selectionProgress:
+                            _resolveSelectionProgress(i, animValue),
                         onTap: () => onDestinationSelected(i),
                       ),
                     ),
@@ -64,7 +106,9 @@ class FloatingPillNav extends StatelessWidget {
               _NavPillContainer(
                 child: _NavPillItem(
                   item: items.last,
-                  isSelected: selectedIndex == items.length - 1,
+                  isSelected: activeIndex == items.length - 1,
+                  selectionProgress:
+                      _resolveSelectionProgress(items.length - 1, animValue),
                   horizontalPadding: 16,
                   onTap: () => onDestinationSelected(items.length - 1),
                 ),
@@ -108,21 +152,77 @@ class _NavPillItem extends StatelessWidget {
     required this.item,
     required this.isSelected,
     required this.onTap,
+    this.selectionProgress,
     this.horizontalPadding = 8,
   });
 
   final NavbarItem item;
   final bool isSelected;
   final VoidCallback onTap;
+  final double? selectionProgress;
   final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final label = item.titleText ?? '';
-    final fgColor = isSelected
-        ? colorScheme.onSecondaryContainer
-        : colorScheme.onSurfaceVariant;
+    final progress = selectionProgress;
+
+    final fgColor = progress != null
+        ? Color.lerp(
+            colorScheme.onSurfaceVariant,
+            colorScheme.onSecondaryContainer,
+            progress,
+          )!
+        : (isSelected
+            ? colorScheme.onSecondaryContainer
+            : colorScheme.onSurfaceVariant);
+
+    final bgColor = progress != null
+        ? colorScheme.secondaryContainer.withValues(
+            alpha: colorScheme.secondaryContainer.a * progress,
+          )
+        : (isSelected ? colorScheme.secondaryContainer : Colors.transparent);
+
+    final icon = Icon(
+      isSelected ? item.filledIcon : item.icon,
+      size: 21,
+      color: fgColor,
+    );
+
+    final content = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        progress != null
+            ? Transform.scale(
+                scale: 1.0 + (0.06 * progress),
+                child: icon,
+              )
+            : AnimatedScale(
+                scale: isSelected ? 1.06 : 1.0,
+                duration: AppConstants.defaultAnimDuration,
+                curve: AppConstants.defaultCurve,
+                child: icon,
+              ),
+        if (label.isNotEmpty) ...[
+          2.vBox,
+          StyledText(
+            label,
+            fontSize: 11,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: fgColor,
+          ),
+        ],
+      ],
+    );
+
+    final decoration = ShapeDecoration(
+      shape: const StadiumBorder(),
+      color: bgColor,
+    );
 
     return Semantics(
       selected: isSelected,
@@ -134,45 +234,21 @@ class _NavPillItem extends StatelessWidget {
           onTap: onTap,
           customBorder: const StadiumBorder(),
           splashFactory: InkSparkle.splashFactory,
-          child: AnimatedContainer(
-            duration: AppConstants.defaultAnimDuration,
-            curve: AppConstants.defaultCurve,
-            height: 52,
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              color: isSelected
-                  ? colorScheme.secondaryContainer
-                  : Colors.transparent,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedScale(
-                  scale: isSelected ? 1.06 : 1.0,
+          child: progress != null
+              ? Container(
+                  height: 52,
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  decoration: decoration,
+                  child: content,
+                )
+              : AnimatedContainer(
                   duration: AppConstants.defaultAnimDuration,
                   curve: AppConstants.defaultCurve,
-                  child: Icon(
-                    isSelected ? item.filledIcon : item.icon,
-                    size: 21,
-                    color: fgColor,
-                  ),
+                  height: 52,
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  decoration: decoration,
+                  child: content,
                 ),
-                if (label.isNotEmpty) ...[
-                  2.vBox,
-                  StyledText(
-                    label,
-                    fontSize: 11,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: fgColor,
-                  ),
-                ],
-              ],
-            ),
-          ),
         ),
       ),
     );

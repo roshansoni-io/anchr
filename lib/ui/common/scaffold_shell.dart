@@ -53,6 +53,7 @@ class _ScaffoldShellState extends State<ScaffoldShell>
 
   late final bool _haveMultiTabs = widget.items.length > 1;
   int _selectedTabIndex = 0;
+  int _liveTabIndex = 0;
   final List<int> _tabHistory = [];
   bool _isNavigatingBack = false;
   DateTime? _lastBackPressedAt;
@@ -63,6 +64,7 @@ class _ScaffoldShellState extends State<ScaffoldShell>
 
     /// Resolve initial tab index
     _selectedTabIndex = (widget.initialTab ?? 0) % widget.items.length;
+    _liveTabIndex = _selectedTabIndex;
     _tabAppBarOffsets = List.generate(
       widget.items.length,
       (_) => ValueNotifier<double>(0),
@@ -76,23 +78,42 @@ class _ScaffoldShellState extends State<ScaffoldShell>
       vsync: this,
     );
 
-    _tabController.addListener(() {
-      if (!mounted || _selectedTabIndex == _tabController.index) return;
-      if (!_isNavigatingBack &&
-          (_tabHistory.isEmpty || _tabHistory.last != _selectedTabIndex)) {
-        _tabHistory.add(_selectedTabIndex);
-        if (_tabHistory.length > 20) _tabHistory.removeAt(0);
-      }
-      _isNavigatingBack = false;
-      setState(() {
-        _selectedTabIndex = _tabController.index;
-        _isBottomNavVisible.value = true;
-      });
+    _tabController.addListener(_onTabChanged);
+    _tabController.animation?.addListener(_onTabAnimationChanged);
+  }
+
+  void _onTabChanged() {
+    if (!mounted || _selectedTabIndex == _tabController.index) return;
+    if (!_isNavigatingBack &&
+        (_tabHistory.isEmpty || _tabHistory.last != _selectedTabIndex)) {
+      _tabHistory.add(_selectedTabIndex);
+      if (_tabHistory.length > 20) _tabHistory.removeAt(0);
+    }
+    _isNavigatingBack = false;
+    setState(() {
+      _selectedTabIndex = _tabController.index;
+      _liveTabIndex = _tabController.index;
+      _isBottomNavVisible.value = true;
+    });
+  }
+
+  void _onTabAnimationChanged() {
+    if (!mounted) return;
+    final nextIndex = _tabController.indexIsChanging
+        ? _tabController.index
+        : (_tabController.animation?.value ?? _tabController.index.toDouble())
+            .round()
+            .clamp(0, widget.items.length - 1);
+    if (_liveTabIndex == nextIndex) return;
+    setState(() {
+      _liveTabIndex = nextIndex;
     });
   }
 
   @override
   void dispose() {
+    _tabController.animation?.removeListener(_onTabAnimationChanged);
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _isBottomNavVisible.dispose();
     for (final offset in _tabAppBarOffsets) {
@@ -148,7 +169,7 @@ class _ScaffoldShellState extends State<ScaffoldShell>
       },
       child: Scaffold(
         floatingActionButton:
-            widget.items[_selectedTabIndex].fab ?? const SizedBox.shrink(),
+            widget.items[_liveTabIndex].fab ?? const SizedBox.shrink(),
         floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
         extendBody: true,
         extendBodyBehindAppBar: true,
@@ -168,7 +189,7 @@ class _ScaffoldShellState extends State<ScaffoldShell>
                           : 0);
 
                   /// Show/Hide bottom bar for the active tab only
-                  if (i == _selectedTabIndex) {
+                  if (i == _liveTabIndex) {
                     if (currentOffset >= widget.appBarExpandedHeight &&
                         (currentOffset >= _tabWholeOffsets[i] + 1)) {
                       _isBottomNavVisible.value = false;
@@ -294,7 +315,8 @@ class _ScaffoldShellState extends State<ScaffoldShell>
       ),
       child: FloatingPillNav(
         items: widget.items,
-        selectedIndex: _selectedTabIndex,
+        selectedIndex: _liveTabIndex,
+        tabController: _tabController,
         onDestinationSelected: (index) => _tabController.animateTo(
           index,
           duration: AppConstants.defaultAnimDuration,
