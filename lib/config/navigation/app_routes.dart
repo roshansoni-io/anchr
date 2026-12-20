@@ -28,6 +28,7 @@ import 'package:mindful/ui/screens/settings/settings_screen.dart';
 import 'package:mindful/ui/screens/shorts_blocking/shorts_blocking_screen.dart';
 import 'package:mindful/ui/screens/notifications/notifications_screen.dart';
 import 'package:mindful/ui/screens/websites_blocking/websites_blocking_screen.dart';
+import 'package:mindful/ui/screens/youtube_productive_mode/youtube_productive_mode_screen.dart';
 import 'package:mindful/ui/splash_screen.dart';
 
 class AppRoutes {
@@ -46,6 +47,7 @@ class AppRoutes {
   static const String restrictionGroupsPath = '/restrictionGroups';
   static const String appsBlockingPath = '/appsBlocking';
   static const String shortsBlockingPath = '/shortsBlocking';
+  static const String youtubeProductiveModePath = '/youtubeProductiveMode';
   static const String websitesBlockingPath = '/websitesBlocking';
 
   static const String appDashboardPath = '/appDashboard';
@@ -86,6 +88,9 @@ class AppRoutes {
 
     /// Shorts blocking screen
     shortsBlockingPath: (context) => const ShortsBlockingScreen(),
+
+    /// YouTube productive mode screen
+    youtubeProductiveModePath: (context) => const YoutubeProductiveModeScreen(),
 
     /// Websites blocking screen
     websitesBlockingPath: (context) => const WebsitesBlockingScreen(),

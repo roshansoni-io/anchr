@@ -1001,9 +1001,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Block Shorts or allow only selected channels.';
 
   @override
-  String get youtube_shorts_block_tile_title => 'Block Shorts';
-
-  @override
   String get youtube_shorts_block_tile_subtitle =>
       'Restrict Shorts on YouTube.';
 
@@ -1013,6 +1010,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get youtube_productive_mode_tile_subtitle =>
       'Only watch videos from allowed channels.';
+
+  @override
+  String get youtube_productive_mode_requires_permission =>
+      'Grant accessibility permission above to enable.';
+
+  @override
+  String get youtube_permission_accessibility_required =>
+      'Anchr needs accessibility permission to verify YouTube channels and block Shorts.';
+
+  @override
+  String get youtube_grant_permission_button => 'Grant permission';
+
+  @override
+  String get youtube_productive_mode_page_title => 'YouTube productive mode';
+
+  @override
+  String get youtube_productive_mode_page_info =>
+      'Allow only videos from selected channels while blocking Shorts. During Focus Mode, YouTube automatically runs in productive mode and requires Accessibility Service.';
+
+  @override
+  String get youtube_productive_screen_time_today => 'Productive YouTube today';
 
   @override
   String get youtube_allowed_channels_heading => 'Allowed channels';
@@ -1033,7 +1051,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youtube_add_channel_dialog_info =>
-      'Paste a @handle or YouTube channel URL. Adding the display name as well makes detection faster and more reliable.';
+      'Paste a channel @handle or YouTube URL. Adding the display name as well makes detection faster and more reliable.';
 
   @override
   String get youtube_add_channel_handle_label => 'Channel handle or URL';
@@ -1056,7 +1074,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youtube_add_channel_button => 'Add';
 
   @override
+  String get youtube_channel_added_label => 'Added';
+
+  @override
   String get youtube_channel_remove_tooltip => 'Remove channel';
+
+  @override
+  String get youtube_add_channel_tab_search => 'Search';
+
+  @override
+  String get youtube_add_channel_tab_manual => 'Manual';
+
+  @override
+  String get youtube_search_channel_hint => 'Search YouTube channels';
+
+  @override
+  String get youtube_search_channel_prompt =>
+      'Type at least 2 characters to search channels.';
+
+  @override
+  String get youtube_search_channel_empty => 'No channels found.';
+
+  @override
+  String get youtube_search_all_added =>
+      'All matching channels are already added.';
+
+  @override
+  String get youtube_search_channel_error =>
+      'Couldn\'t search YouTube right now. Check your connection or add manually.';
+
+  @override
+  String get youtube_search_channel_retry => 'Retry';
+
+  @override
+  String get youtube_search_filter_relevance => 'Relevance';
+
+  @override
+  String get youtube_search_filter_subscribers => 'Most subscribers';
+
+  @override
+  String get youtube_search_filter_exact => 'Exact handle';
+
+  @override
+  String get youtube_search_filter_hide_added => 'Hide added';
+
+  @override
+  String get youtube_allowed_channels_filter_hint => 'Filter allowed channels';
+
+  @override
+  String get youtube_allowed_channels_no_match =>
+      'No allowed channels match your filter.';
 
   @override
   String get facebook_features_tile_title => 'Facebook';
@@ -1811,6 +1878,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy_policy_heading => 'Privacy policy';
+
+  @override
+  String get privacy_policy_tile_subtitle =>
+      'View how anchr handles your data.';
 
   @override
   String get privacy_policy_info =>

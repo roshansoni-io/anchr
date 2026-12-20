@@ -132,9 +132,7 @@ class TabAbout extends ConsumerWidget {
 
         /// Idea
         DefaultListTile(
-          position: AppConstants.supportEmailUrl.isEmpty
-              ? ItemPosition.bottom
-              : ItemPosition.mid,
+          position: ItemPosition.mid,
           leadingIcon: FluentIcons.lightbulb_filament_20_regular,
           titleText: context.locale.suggest_idea_tile_title,
           subtitleText: context.locale.redirected_to_github_subtitle,
@@ -145,7 +143,7 @@ class TabAbout extends ConsumerWidget {
         /// Email
         if (AppConstants.supportEmailUrl.isNotEmpty)
           DefaultListTile(
-            position: ItemPosition.bottom,
+            position: ItemPosition.mid,
             leadingIcon: FluentIcons.mail_20_regular,
             titleText: context.locale.write_email_tile_title,
             subtitleText: context.locale.write_email_tile_subtitle,
@@ -154,37 +152,14 @@ class TabAbout extends ConsumerWidget {
           ).sliver,
 
         /// Privacy policy
-        ContentSectionHeader(title: context.locale.privacy_policy_heading)
-            .sliver,
-        StyledText(context.locale.privacy_policy_info).sliver,
-        if (AppConstants.privacyPolicyUrl.isNotEmpty) ...[
-          12.vSliverBox,
-          FilledButton.tonalIcon(
-            icon: const Icon(FluentIcons.info_20_regular),
-            label: Text(context.locale.more_details_button),
-            onPressed: () => MethodChannelService.instance
-                .launchUrl(AppConstants.privacyPolicyUrl),
-          ).rightCentered.sliver,
-        ],
-
-        /// Fork attribution
-        ContentSectionHeader(title: context.locale.fork_notice_heading).sliver,
-        StyledText(context.locale.fork_notice_info).sliver,
-        DefaultListTile(
-          position: ItemPosition.top,
-          leadingIcon: FluentIcons.code_20_regular,
-          titleText: context.locale.original_project_tile_title,
-          subtitleText: context.locale.original_project_tile_subtitle,
-          onPressed: () => MethodChannelService.instance
-              .launchUrl(AppConstants.upstreamGithubUrl),
-        ).sliver,
         DefaultListTile(
           position: ItemPosition.bottom,
-          leadingIcon: FluentIcons.info_20_regular,
-          titleText: context.locale.maintainer_tile_title,
-          subtitleText: context.locale.maintainer_tile_subtitle,
-          onPressed: () =>
-              MethodChannelService.instance.launchUrl(AppConstants.githubUrl),
+          leadingIcon: FluentIcons.shield_lock_20_regular,
+          titleText: context.locale.privacy_policy_heading,
+          subtitleText: context.locale.privacy_policy_tile_subtitle,
+          trailing: const Icon(FluentIcons.open_20_regular),
+          onPressed: () => MethodChannelService.instance
+              .launchUrl(AppConstants.privacyPolicyUrl),
         ).sliver,
 
         const SliverTabsBottomPadding(),

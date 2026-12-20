@@ -20,7 +20,8 @@ import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/distracting_apps_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
-import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
+import 'package:mindful/providers/usage/todays_usage_provider.dart';
+import 'package:mindful/providers/usage/youtube_productive_time_provider.dart';
 
 /// Provides aggregated weekly device usage optionally filtered by [AppCategory].
 /// When category is null, returns the full weekly device usage synchronously.
@@ -36,6 +37,9 @@ final weeklyCategoryUsageProvider = FutureProvider.family<
     final distractingApps = ref.watch(distractingAppsProvider);
     final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
     final todaysUsage = ref.watch(todaysAppsUsageProvider).value ?? {};
+    final ytProductiveByDay =
+        ref.watch(youtubeProductiveWeeklyTimeProvider(range)).valueOrNull ??
+            const {};
 
     final byDay = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyAppsUsageByDay(weekRange: range);
@@ -46,6 +50,7 @@ final weeklyCategoryUsageProvider = FutureProvider.family<
 
     return byDay.map((day, pkgMap) {
       var dayTotal = const UsageModel();
+      final dayYtProductive = ytProductiveByDay[day] ?? const <String, int>{};
       for (final entry in pkgMap.entries) {
         final appCategory = AppCategory.classify(
           packageName: entry.key,
@@ -54,6 +59,21 @@ final weeklyCategoryUsageProvider = FutureProvider.family<
           knownCategory: knownCategories?[entry.key],
           androidCategory: appsMap[entry.key]?.category,
         );
+        final ytProductive = AppCategory.isYoutubePackage(entry.key)
+            ? (dayYtProductive[entry.key] ?? 0)
+            : 0;
+        if (ytProductive > 0) {
+          final split = AppCategory.splitYoutubeScreenTime(
+            totalSecs: entry.value.screenTime,
+            productiveSecs: ytProductive,
+          );
+          if (category == AppCategory.productive) {
+            dayTotal = dayTotal + UsageModel(screenTime: split.productive);
+          } else if (category == AppCategory.distracting) {
+            dayTotal = dayTotal + entry.value.copyWith(screenTime: split.distracting);
+          }
+          continue;
+        }
         if (appCategory == category) {
           dayTotal = dayTotal + entry.value;
         }
@@ -76,6 +96,9 @@ final weeklyCategoryBreakdownProvider =
     final todaysScreenTime =
         ref.watch(todaysScreenTimeUsageProvider).valueOrNull ??
             const <String, int>{};
+    final ytProductiveByDay =
+        ref.watch(youtubeProductiveWeeklyTimeProvider(range)).valueOrNull ??
+            const {};
 
     final byDay = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyAppsUsageByDay(weekRange: range);
@@ -94,6 +117,7 @@ final weeklyCategoryBreakdownProvider =
         restrictions: restrictions,
         distractingApps: distractingApps,
         knownCategories: knownCategories,
+        youtubeProductiveSecs: ytProductiveByDay[entry.key] ?? const {},
       );
     }
 
@@ -104,6 +128,7 @@ final weeklyCategoryBreakdownProvider =
         restrictions: restrictions,
         distractingApps: distractingApps,
         knownCategories: knownCategories,
+        youtubeProductiveSecs: ytProductiveByDay[dateToday] ?? const {},
       );
     }
 

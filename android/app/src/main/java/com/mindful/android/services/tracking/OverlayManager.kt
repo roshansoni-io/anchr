@@ -18,6 +18,7 @@ import android.widget.LinearLayout
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.mindful.android.R
+import com.mindful.android.enums.RestrictionType
 import com.mindful.android.helpers.device.NotificationHelper
 import com.mindful.android.helpers.device.NotificationHelper.USAGE_REMINDERS_CHANNEL_ID
 import com.mindful.android.helpers.storage.SharedPrefsHelper
@@ -77,6 +78,16 @@ class OverlayManager(
             runCatching {
 
                 // Notify, stop and return if don't have overlay permission
+                if (restrictionState.type == RestrictionType.YOUTUBE_ACCESSIBILITY_REQUIRED &&
+                    !Settings.canDrawOverlays(context)
+                ) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastAccessibilityNotifyMs >= ACCESSIBILITY_NOTIFY_COOLDOWN_MS) {
+                        lastAccessibilityNotifyMs = now
+                        NotificationHelper.pushAskAccessibilityPermissionNotification(context)
+                    }
+                    return@runOnMainThread
+                }
                 if (!haveOverlayPermission(context)) {
                     return@runOnMainThread
                 }
@@ -217,6 +228,10 @@ class OverlayManager(
 
         private const val SLIDE_UP_START_Y = 640f
         private const val SLIDE_DOWN_END_Y = 1280f
+        private const val ACCESSIBILITY_NOTIFY_COOLDOWN_MS = 60_000L
+
+        @Volatile
+        private var lastAccessibilityNotifyMs = 0L
 
         private val sheetLayoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,

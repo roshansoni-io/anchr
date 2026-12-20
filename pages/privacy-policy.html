@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — anchr</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --text: #16181f;
+      --muted: #5b6170;
+      --accent: #4c5bd4;
+      --border: rgba(22, 24, 31, 0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0c10;
+        --surface: #14161e;
+        --text: #edf0f7;
+        --muted: #9aa2b4;
+        --accent: #8fa0ff;
+        --border: rgba(237, 240, 247, 0.1);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .updated {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    p:last-child,
+    ul:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Privacy Policy for anchr</h1>
+      <p class="updated">Last updated: December 20, 2026</p>
+    </header>
+
+    <section>
+      <h2>Overview</h2>
+      <p>
+        <strong>anchr</strong> is a free and open-source digital wellbeing app for Android.
+        We do not operate tracking servers, show ads, use analytics SDKs, or sell or share
+        your personal data.
+      </p>
+    </section>
+
+    <section>
+      <h2>Data Stored on Your Device</h2>
+      <p>
+        All app data—including usage statistics, app timers, focus sessions, schedules,
+        notification history, blocked websites, YouTube productive mode allowlists, and
+        crash logs—is stored locally on your device in an on-device database and shared
+        preferences.
+      </p>
+      <p>
+        You can export, delete, or reset this data at any time from the app settings or
+        by uninstalling the app.
+      </p>
+    </section>
+
+    <section>
+      <h2>Network Requests</h2>
+      <p>
+        Core blocking and tracking features work entirely offline. The app only makes
+        outbound network requests for optional convenience features:
+      </p>
+      <ul>
+        <li>
+          <strong>Update checks:</strong> Requests the latest public release metadata from
+          the GitHub API (<code>api.github.com/repos/roshansoni-io/anchr/releases/latest</code>).
+        </li>
+        <li>
+          <strong>YouTube channel search:</strong> When you actively search for a channel
+          inside YouTube productive mode, your search query is sent directly to YouTube's
+          public search endpoint (<code>youtube.com/youtubei/v1/search</code>) to retrieve
+          channel names, handles, avatars, and subscriber counts. No account sign-in or
+          anchr server is involved.
+        </li>
+      </ul>
+      <p>
+        Android's local VPN interface is used strictly on-device to block distracting apps'
+        internet access without routing traffic through an external VPN server.
+      </p>
+    </section>
+
+    <section>
+      <h2>Permissions Used</h2>
+      <ul>
+        <li><strong>Usage Access:</strong> Tracks screen time and enforces app limits and focus sessions locally.</li>
+        <li><strong>Accessibility Service:</strong> Detects Shorts/Reels, blocked websites, and active YouTube channels for productive mode. Screen content is inspected locally in memory and never uploaded.</li>
+        <li><strong>Notification Access:</strong> Supports notification batching/history and reads local YouTube playback metadata to identify the active channel.</li>
+        <li><strong>Display Over Other Apps:</strong> Shows blocking overlays and reminders when limits are reached.</li>
+        <li><strong>Do Not Disturb &amp; Notifications:</strong> Toggles DND during focus sessions and displays active session timers and alerts.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Open Source &amp; Changes</h2>
+      <p>
+        anchr is licensed under GPL-2.0. You can review the full source code and report
+        questions or privacy concerns on GitHub at
+        <a href="https://github.com/roshansoni-io/anchr">github.com/roshansoni-io/anchr</a>.
+      </p>
+      <p>
+        If this privacy policy changes, the updated version will be published on this page
+        with a revised date.
+      </p>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 anchr &middot; <a href="https://github.com/roshansoni-io/anchr">Source Code</a></p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -5,10 +5,12 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.util.Log
 import com.mindful.android.enums.RestrictionType
+import com.mindful.android.helpers.device.PermissionsHelper
 import com.mindful.android.helpers.usages.ScreenUsageHelper
 import com.mindful.android.models.AppRestriction
 import com.mindful.android.models.RestrictionGroup
 import com.mindful.android.models.RestrictionState
+import com.mindful.android.services.accessibility.YoutubeProductiveModeManager
 import com.mindful.android.utils.DateTimeUtils
 
 class RestrictionManager(
@@ -137,6 +139,16 @@ class RestrictionManager(
     }
 
     private fun evaluateIfAlreadyRestricted(packageName: String): RestrictionState? {
+        val isFocusYoutube = focusedApps.isNotEmpty() &&
+                YoutubeProductiveModeManager.isYoutubePackage(packageName)
+        if (isFocusYoutube) {
+            return if (!PermissionsHelper.getAndAskAccessibilityPermission(context, false)) {
+                RestrictionState(type = RestrictionType.YOUTUBE_ACCESSIBILITY_REQUIRED)
+            } else {
+                // Accessibility is running: let productive mode govern YouTube while keeping timers active.
+                alreadyRestrictedApps[packageName]
+            }
+        }
         return when {
             focusedApps.contains(packageName) -> RestrictionState(
                 type = RestrictionType.FOCUS

@@ -29,6 +29,12 @@ class AppUpdateService {
     } else {
       try {
         release = await _fetchLatestRelease();
+        final latestCache =
+            await MethodChannelService.instance.getAppUpdateCache();
+        final dismissed = latestCache['dismissedVersion'];
+        if (dismissed is String && dismissed.isNotEmpty) {
+          release = {...release, 'dismissedVersion': dismissed};
+        }
         await MethodChannelService.instance.setAppUpdateCache(release);
       } catch (_) {
         if (_hasValidRelease(cache)) {

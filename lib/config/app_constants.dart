@@ -40,13 +40,15 @@ class AppConstants {
   static const githubLatestReleaseApiUrl =
       "https://api.github.com/repos/roshansoni-io/anchr/releases/latest";
 
+  static const privacyPolicyUrl =
+      "https://roshansoni-io.github.io/anchr/privacy-policy.html";
+
   /// Links this fork does not provide yet. Keep them blank instead of
   /// pointing users to the upstream project's pages.
   static const bmcUrl = "";
   static const instagramUrl = "";
   static const telegramUrl = "";
   static const supportEmailUrl = "";
-  static const privacyPolicyUrl = "";
   static const faqsUrl = "";
 
   static String githubChangeLogUrl(String appVersion) =>

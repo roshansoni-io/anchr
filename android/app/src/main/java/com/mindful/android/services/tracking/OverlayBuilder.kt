@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
@@ -120,8 +121,20 @@ object OverlayBuilder {
             state.screenTimeUsed >= state.screenTimeLimit
         }
 
-        // Emergency button (Visible only if limit is exhausted)
-        if (isLimitExhausted) {
+        // Primary action button (Emergency, or Turn on Accessibility for focus YouTube prompt)
+        if (state.type == RestrictionType.YOUTUBE_ACCESSIBILITY_REQUIRED) {
+            val actionBtn = sheetView.findViewById<Button>(R.id.overlay_sheet_btn_emergency)
+            actionBtn.visibility = View.VISIBLE
+            actionBtn.text = context.getString(R.string.app_paused_overlay_button_enable_accessibility)
+            actionBtn.setOnClickListener {
+                ThreadUtils.runOnMainThread {
+                    val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    context.applicationContext.startActivity(intent)
+                    dismissOverlay.invoke()
+                }
+            }
+        } else if (isLimitExhausted) {
             val emergencyBtn = sheetView.findViewById<Button>(R.id.overlay_sheet_btn_emergency)
             emergencyBtn.visibility = View.VISIBLE
             emergencyBtn.setOnClickListener {
@@ -145,6 +158,7 @@ object OverlayBuilder {
         limitType.text = context.getString(
             when (state.type) {
                 RestrictionType.FOCUS -> R.string.app_paused_restriction_focus_mode
+                RestrictionType.YOUTUBE_ACCESSIBILITY_REQUIRED -> R.string.app_paused_restriction_youtube_accessibility
                 RestrictionType.LAUNCH_COUNT -> R.string.app_paused_restriction_launch_count
                 RestrictionType.APP_TIMER -> R.string.app_paused_restriction_app_timer
                 RestrictionType.APP_ACTIVE_PERIOD -> R.string.app_paused_restriction_app_active_period
@@ -286,6 +300,9 @@ object OverlayBuilder {
         return when (state.type) {
             RestrictionType.FOCUS ->
                 context.getString(R.string.app_paused_reason_focus_session)
+
+            RestrictionType.YOUTUBE_ACCESSIBILITY_REQUIRED ->
+                context.getString(R.string.app_paused_reason_youtube_accessibility)
 
             RestrictionType.LAUNCH_COUNT ->
                 context.getString(R.string.app_paused_reason_launch_count_out)

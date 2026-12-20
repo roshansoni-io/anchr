@@ -245,6 +245,33 @@ object NotificationHelper {
         )
     }
 
+    /** Prompts the user to enable Accessibility Service for YouTube productive mode in Focus. */
+    fun pushAskAccessibilityPermissionNotification(context: Context) {
+        val notificationManager =
+            context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        val pendingIntent = PendingIntent.getActivity(
+            context.applicationContext,
+            303,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val msg = context.getString(R.string.accessibility_permission_required_notification_info)
+        notificationManager.notify(
+            303,
+            NotificationCompat.Builder(context, CRITICAL_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_anchr)
+                .setAutoCancel(true)
+                .setContentTitle(context.getString(R.string.accessibility_permission_required_notification_title))
+                .setContentText(msg)
+                .setContentIntent(pendingIntent)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
+                .addAction(0, context.getString(R.string.app_paused_overlay_button_enable_accessibility), pendingIntent)
+                .build()
+        )
+    }
+
     /**
      * Toggles the Do Not Disturb (DND) mode on or off based on the provided flag.
      *

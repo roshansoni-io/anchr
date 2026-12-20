@@ -31,7 +31,8 @@ import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/providers/usage/weekly_device_usage_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/filtered_packages_provider.dart';
-import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
+import 'package:mindful/providers/usage/todays_usage_provider.dart';
+import 'package:mindful/providers/usage/youtube_productive_time_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/default_refresh_indicator.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
@@ -91,6 +92,11 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
               restrictions: ref.watch(appsRestrictionsProvider),
               distractingApps: ref.watch(distractingAppsProvider),
               knownCategories: ref.watch(appCategoriesProvider).valueOrNull,
+              youtubeProductiveSecs: ref
+                      .watch(youtubeProductiveWeeklyTimeProvider(
+                          _filter.selectedWeek))
+                      .valueOrNull?[dateToday] ??
+                  const {},
             ),
         };
 
@@ -104,6 +110,9 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
         /// Refresh apps info, today's usage, and retry weekly backfill if needed
         ref.read(appsInfoProvider.notifier).refreshAppsInfo();
         ref.invalidate(appsCategoryMapProvider);
+        ref.invalidate(
+          youtubeProductiveWeeklyTimeProvider(_filter.selectedWeek),
+        );
         unawaited(
           ref.read(todaysScreenTimeUsageProvider.notifier).refreshTodaysUsage(),
         );
@@ -230,6 +239,7 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
                           packageName: package,
                           usageType: _filter.usageType,
                           selectedDay: _filter.selectedDay,
+                          selectedCategory: _filter.category,
                           position: itemPosition,
                         ),
                       ),

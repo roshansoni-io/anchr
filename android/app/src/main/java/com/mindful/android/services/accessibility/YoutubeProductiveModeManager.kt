@@ -13,6 +13,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import com.mindful.android.AppConstants.YOUTUBE_CLIENT_PACKAGE_SUFFIX
@@ -55,9 +56,20 @@ class YoutubeProductiveModeManager(
     @Volatile
     private var lastWellbeing: Wellbeing? = null
 
+    @Volatile
+    private var lastFocusModeActive = false
+
+    private val powerManager by lazy {
+        context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    }
+
     private var unresolvedSinceMs = 0L
     private var lastBlockActionMs = 0L
     private var lastAllowedToastKey: String? = null
+    private var productivePackage: String? = null
+    private var productiveLastMs = 0L
+    private var pendingProductiveMs = 0L
+    private var lastProductiveSaveMs = 0L
 
     // Require 2 consistent sightings before saving a display-name -> handle alias.
     private val pendingAliases = mutableMapOf<Pair<String, String>, Int>()
@@ -65,10 +77,39 @@ class YoutubeProductiveModeManager(
     private val recheckRunnable = Runnable {
         synchronized(lock) {
             val wellbeing = lastWellbeing ?: return@synchronized
-            if (!wellbeing.isYoutubeProductiveModeActive) return@synchronized
+            if (!isEffectivelyActive(wellbeing, lastFocusModeActive)) return@synchronized
             val root = rootProvider() ?: return@synchronized
-            if (isYoutubePackage(root.packageName?.toString().orEmpty())) {
-                evaluateLocked(root, wellbeing)
+            val pkg = root.packageName?.toString().orEmpty()
+            if (isYoutubePackage(pkg)) {
+                evaluateLocked(pkg, root, wellbeing, lastFocusModeActive)
+            }
+        }
+    }
+
+    private val productiveTickRunnable: Runnable = object : Runnable {
+        override fun run() {
+            synchronized(lock) {
+                val activePkg = productivePackage ?: return
+                val wellbeing = lastWellbeing ?: return
+                if (!isEffectivelyActive(wellbeing, lastFocusModeActive) || !powerManager.isInteractive) {
+                    stopTrackingLocked(flush = false)
+                    return
+                }
+                val root = rootProvider()
+                val rootPkg = root?.packageName?.toString().orEmpty()
+                if (root == null || rootPkg != activePkg) {
+                    // User left YouTube; avoid crediting up to 30s spent in another app.
+                    stopTrackingLocked(flush = false)
+                    return
+                }
+                if (ShortsPlatformManager.isYoutubeShortsVisible(root) ||
+                    findWatchPlayerBounds(root) == null
+                ) {
+                    stopTrackingLocked(flush = true)
+                    return
+                }
+                flushProductiveLocked(force = true)
+                handler.postDelayed(this, PRODUCTIVE_TICK_INTERVAL_MS)
             }
         }
     }
@@ -77,49 +118,127 @@ class YoutubeProductiveModeManager(
         packageName: String,
         node: AccessibilityNodeInfo,
         wellbeing: Wellbeing,
+        isFocusModeActive: Boolean = false,
     ) {
-        if (!wellbeing.isYoutubeProductiveModeActive) {
+        if (!isEffectivelyActive(wellbeing, isFocusModeActive)) {
             resetState()
             return
         }
         if (!isYoutubePackage(packageName)) return
         synchronized(lock) {
             lastWellbeing = wellbeing
-            evaluateLocked(node, wellbeing)
+            lastFocusModeActive = isFocusModeActive
+            evaluateLocked(packageName, node, wellbeing, isFocusModeActive)
         }
     }
 
     fun resetState() {
         synchronized(lock) {
+            stopTrackingLocked(flush = true)
             unresolvedSinceMs = 0L
             lastAllowedToastKey = null
+            lastFocusModeActive = false
             pendingAliases.clear()
             handler.removeCallbacks(recheckRunnable)
         }
     }
 
-    private fun evaluateLocked(root: AccessibilityNodeInfo, wellbeing: Wellbeing) {
+    private fun isEffectivelyActive(wellbeing: Wellbeing, isFocusModeActive: Boolean): Boolean =
+        wellbeing.isYoutubeProductiveModeActive || isFocusModeActive
+
+    private fun trackProductiveLocked(packageName: String) {
+        val now = System.currentTimeMillis()
+        if (!powerManager.isInteractive) {
+            stopTrackingLocked(flush = false)
+            return
+        }
+        if (productivePackage == packageName) {
+            flushProductiveLocked(now = now, force = false)
+        } else {
+            if (productivePackage != null) {
+                flushProductiveLocked(now = now, force = true)
+            }
+            productivePackage = packageName
+            productiveLastMs = now
+            lastProductiveSaveMs = now
+            handler.removeCallbacks(productiveTickRunnable)
+            handler.postDelayed(productiveTickRunnable, PRODUCTIVE_TICK_INTERVAL_MS)
+        }
+    }
+
+    private fun clearPendingStateLocked(resetToastKey: Boolean = true) {
+        unresolvedSinceMs = 0L
+        if (resetToastKey) lastAllowedToastKey = null
+        handler.removeCallbacks(recheckRunnable)
+    }
+
+    private fun stopTrackingLocked(flush: Boolean) {
+        handler.removeCallbacks(productiveTickRunnable)
+        if (flush) {
+            flushProductiveLocked(force = true)
+        } else {
+            pendingProductiveMs = 0L
+        }
+        productivePackage = null
+        productiveLastMs = 0L
+        lastProductiveSaveMs = 0L
+    }
+
+    private fun flushProductiveLocked(
+        now: Long = System.currentTimeMillis(),
+        force: Boolean = false,
+    ) {
+        val pkg = productivePackage ?: return
+        val last = productiveLastMs
+        if (last <= 0L) {
+            productiveLastMs = now
+            return
+        }
+        val delta = now - last
+        productiveLastMs = now
+        if (delta in 1L..MAX_PRODUCTIVE_FLUSH_MS) {
+            pendingProductiveMs += delta
+        }
+        if (pendingProductiveMs > 0L && (force || now - lastProductiveSaveMs >= PRODUCTIVE_TICK_INTERVAL_MS)) {
+            SharedPrefsHelper.addYoutubeProductiveScreenTimeMs(context, pkg, pendingProductiveMs)
+            pendingProductiveMs = 0L
+            lastProductiveSaveMs = now
+        }
+    }
+
+    private fun evaluateLocked(
+        packageName: String,
+        root: AccessibilityNodeInfo,
+        wellbeing: Wellbeing,
+        isFocusModeActive: Boolean,
+    ) {
         try {
             // Always block Shorts in productive mode regardless of Shorts timer.
             if (ShortsPlatformManager.isYoutubeShortsVisible(root)) {
-                unresolvedSinceMs = 0L
-                handler.removeCallbacks(recheckRunnable)
+                stopTrackingLocked(flush = true)
+                clearPendingStateLocked(resetToastKey = false)
                 blockWithBack(BlockKind.SHORTS, "shorts")
                 return
             }
 
             val playerBounds = findWatchPlayerBounds(root) ?: run {
-                unresolvedSinceMs = 0L
-                lastAllowedToastKey = null
-                handler.removeCallbacks(recheckRunnable)
+                stopTrackingLocked(flush = true)
+                clearPendingStateLocked()
+                return
+            }
+
+            if (isFocusModeActive && wellbeing.allowedYoutubeChannels.isEmpty()) {
+                stopTrackingLocked(flush = true)
+                clearPendingStateLocked()
+                blockWithBack(BlockKind.CHANNEL, "focus-no-allowed-channels")
                 return
             }
 
             val decision = decide(root, playerBounds, wellbeing)
             when (decision.outcome) {
                 Outcome.ALLOW -> {
-                    unresolvedSinceMs = 0L
-                    handler.removeCallbacks(recheckRunnable)
+                    clearPendingStateLocked(resetToastKey = false)
+                    trackProductiveLocked(packageName)
                     decision.learnHandle?.let { handle ->
                         decision.mediaNames.forEach { name -> recordAlias(name, handle) }
                     }
@@ -127,13 +246,13 @@ class YoutubeProductiveModeManager(
                 }
 
                 Outcome.BLOCK -> {
-                    unresolvedSinceMs = 0L
-                    lastAllowedToastKey = null
-                    handler.removeCallbacks(recheckRunnable)
+                    stopTrackingLocked(flush = true)
+                    clearPendingStateLocked()
                     blockWithBack(BlockKind.CHANNEL, decision.reason)
                 }
 
                 Outcome.UNKNOWN -> {
+                    stopTrackingLocked(flush = true)
                     val now = System.currentTimeMillis()
                     if (unresolvedSinceMs == 0L) unresolvedSinceMs = now
                     val elapsed = now - unresolvedSinceMs
@@ -460,6 +579,8 @@ class YoutubeProductiveModeManager(
         private const val GRACE_PERIOD_MS = 2000L
         private const val BLOCK_COOLDOWN_MS = 1500L
         private const val PAUSED_SNAPSHOT_VALIDITY_MS = 5 * 60 * 1000L
+        private const val PRODUCTIVE_TICK_INTERVAL_MS = 30_000L
+        private const val MAX_PRODUCTIVE_FLUSH_MS = 2 * 60 * 1000L
         private const val ALIAS_CONFIRMATION_COUNT = 2
         private const val MAX_PENDING_ALIASES = 100
 

@@ -13,6 +13,7 @@ package com.mindful.android.services.timer
 
 import android.app.Service
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import android.service.quicksettings.TileService
@@ -30,6 +31,7 @@ import com.mindful.android.services.quickTiles.FocusQuickTileService
 import com.mindful.android.services.tracking.MindfulTrackerService
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.DateTimeUtils
+import com.mindful.android.utils.Utils
 import java.util.Calendar
 import kotlin.math.max
 
@@ -71,6 +73,7 @@ class FocusSessionService : Service() {
             }
 
             session = focusSession
+            SharedPrefsHelper.setFocusSessionActive(this, true)
             initializeSessionTimer(focusSession)
 
             startForeground(
@@ -161,6 +164,7 @@ class FocusSessionService : Service() {
 
 
     fun giveUpOrStopFocusSession(isTheSessionSuccessful: Boolean) {
+        SharedPrefsHelper.setFocusSessionActive(this, false)
         mTrackerServiceConn.service?.getRestrictionManager?.updateFocusedApps(null)
         if (session?.toggleDnd == true) {
             NotificationHelper.toggleDnd(this, DndWakeLock.FOCUS_MODE, false)
@@ -180,6 +184,7 @@ class FocusSessionService : Service() {
 
 
     override fun onDestroy() {
+        SharedPrefsHelper.setFocusSessionActive(this, false)
         mTrackerServiceConn.service?.getRestrictionManager?.updateFocusedApps(null)
         mTrackerServiceConn.unBindService()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -201,5 +206,9 @@ class FocusSessionService : Service() {
 
     companion object {
         private const val TAG = "Mindful.FocusSessionService"
+
+        fun isRunning(context: Context): Boolean =
+            SharedPrefsHelper.isFocusSessionActive(context) &&
+                    Utils.isServiceRunning(context, FocusSessionService::class.java)
     }
 }

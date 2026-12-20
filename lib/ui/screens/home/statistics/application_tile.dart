@@ -12,8 +12,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
+import 'package:mindful/core/enums/app_category.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/enums/usage_type.dart';
+import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_int.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
@@ -23,6 +25,7 @@ import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/usage/dated_apps_usage_provider.dart';
+import 'package:mindful/providers/usage/youtube_productive_time_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/common/application_icon.dart';
@@ -37,12 +40,14 @@ class ApplicationTile extends ConsumerWidget {
     required this.packageName,
     required this.usageType,
     required this.selectedDay,
+    this.selectedCategory,
     this.position,
   });
 
   final String packageName;
   final UsageType usageType;
   final DateTime selectedDay;
+  final AppCategory? selectedCategory;
   final ItemPosition? position;
 
   @override
@@ -67,6 +72,33 @@ class ApplicationTile extends ConsumerWidget {
         0;
 
     final isPurged = appTimer > 0 && appTimer <= screenTimeToday;
+    final ytProductive = AppCategory.isYoutubePackage(packageName)
+        ? (ref.watch(
+              youtubeProductiveDayTimeProvider(selectedDay)
+                  .select((m) => m[packageName]),
+            ) ??
+            0)
+        : 0;
+
+    String usageSubtitle() {
+      if (usageType == UsageType.networkUsage) return usage.totalData.toData();
+      if (ytProductive > 0) {
+        final split = AppCategory.splitYoutubeScreenTime(
+          totalSecs: usage.screenTime,
+          productiveSecs: ytProductive,
+        );
+        if (selectedCategory == AppCategory.productive) {
+          return split.productive.seconds.toTimeFull(context);
+        }
+        if (selectedCategory == AppCategory.distracting) {
+          return split.distracting.seconds.toTimeFull(context);
+        }
+        return '${usage.screenTime.seconds.toTimeShort(context)} · '
+            '${split.productive.seconds.toTimeShort(context)} '
+            '${context.locale.category_productive_label.toLowerCase()}';
+      }
+      return usage.screenTime.seconds.toTimeFull(context);
+    }
 
     return appInfo == null
         ? 0.vBox
@@ -94,9 +126,7 @@ class ApplicationTile extends ConsumerWidget {
 
               /// App's Screen Time OR Data Usage
               subtitle: StyledText(
-                usageType == UsageType.networkUsage
-                    ? usage.totalData.toData()
-                    : usage.screenTime.seconds.toTimeFull(context),
+                usageSubtitle(),
                 fontSize: 14,
                 color: Theme.of(context).hintColor,
               ),

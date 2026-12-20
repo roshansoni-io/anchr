@@ -21,6 +21,9 @@ import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.JsonUtils
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Helper class to manage SharedPreferences operations.
@@ -41,7 +44,10 @@ object SharedPrefsHelper {
     private const val PREF_KEY_LAST_NOTIFIED_RELEASE = "lastNotifiedRelease"
     private const val PREF_KEY_YT_MEDIA_SNAPSHOT = "ytMediaSnapshot"
     private const val PREF_KEY_YT_CHANNEL_ALIASES = "ytChannelAliases"
+    private const val PREF_KEY_YT_PRODUCTIVE_TIME_BY_DAY = "ytProductiveTimeByDay"
+    const val PREF_KEY_FOCUS_SESSION_ACTIVE = "focusSessionActive"
     private const val MAX_YT_CHANNEL_ALIASES = 100
+    private const val MAX_YT_PRODUCTIVE_DAYS = 60
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -375,6 +381,87 @@ object SharedPrefsHelper {
         aliases.forEach { (key, value) -> obj.put(key, value) }
         checkAndInitializeUniquePrefs(context)
         mUniquePrefs!!.edit().putString(PREF_KEY_YT_CHANNEL_ALIASES, obj.toString()).apply()
+    }
+
+    /** Returns whether a focus session is currently active. */
+    fun isFocusSessionActive(context: Context): Boolean {
+        checkAndInitializeUniquePrefs(context)
+        return mUniquePrefs!!.getBoolean(PREF_KEY_FOCUS_SESSION_ACTIVE, false)
+    }
+
+    /** Stores whether a focus session is currently active. */
+    fun setFocusSessionActive(context: Context, isActive: Boolean) {
+        checkAndInitializeUniquePrefs(context)
+        mUniquePrefs!!.edit().putBoolean(PREF_KEY_FOCUS_SESSION_ACTIVE, isActive).apply()
+    }
+
+    /** Adds productive YouTube watch time (ms) for [packageName] into today's bucket. */
+    @Synchronized
+    fun addYoutubeProductiveScreenTimeMs(context: Context, packageName: String, deltaMs: Long) {
+        if (packageName.isEmpty() || deltaMs <= 0L) return
+        checkAndInitializeUniquePrefs(context)
+        val root = parseYoutubeProductiveByDay()
+        val todayKey = formatLocalDateKey(System.currentTimeMillis())
+        val dayObj = root.optJSONObject(todayKey) ?: JSONObject()
+        dayObj.put(packageName, dayObj.optLong(packageName, 0L) + deltaMs)
+        root.put(todayKey, dayObj)
+        pruneYoutubeProductiveDays(root)
+        mUniquePrefs!!.edit().putString(PREF_KEY_YT_PRODUCTIVE_TIME_BY_DAY, root.toString()).apply()
+    }
+
+    /** Returns JSON mapping `yyyy-MM-dd` -> `{packageName: seconds}` for the given interval. */
+    @Synchronized
+    fun getYoutubeProductiveScreenTimeByDayJson(
+        context: Context,
+        startMsEpoch: Long,
+        endMsEpoch: Long,
+    ): String {
+        checkAndInitializeUniquePrefs(context)
+        val root = parseYoutubeProductiveByDay()
+        val startKey = formatLocalDateKey(startMsEpoch)
+        val endKey = formatLocalDateKey(endMsEpoch)
+        val result = JSONObject()
+        val keys = root.keys()
+        while (keys.hasNext()) {
+            val dayKey = keys.next()
+            if (dayKey < startKey || dayKey > endKey) continue
+            val dayObj = root.optJSONObject(dayKey) ?: continue
+            val pkgResult = JSONObject()
+            val pkgs = dayObj.keys()
+            while (pkgs.hasNext()) {
+                val pkg = pkgs.next()
+                val secs = (dayObj.optLong(pkg, 0L) / 1000L).coerceAtLeast(0L)
+                if (secs > 0L) pkgResult.put(pkg, secs)
+            }
+            if (pkgResult.length() > 0) result.put(dayKey, pkgResult)
+        }
+        return result.toString()
+    }
+
+    private fun parseYoutubeProductiveByDay(): JSONObject {
+        val raw = mUniquePrefs?.getString(PREF_KEY_YT_PRODUCTIVE_TIME_BY_DAY, "{}") ?: "{}"
+        return try {
+            JSONObject(raw)
+        } catch (_: Exception) {
+            JSONObject()
+        }
+    }
+
+    private fun pruneYoutubeProductiveDays(root: JSONObject) {
+        val sortedKeys = mutableListOf<String>()
+        val keys = root.keys()
+        while (keys.hasNext()) sortedKeys.add(keys.next())
+        if (sortedKeys.size <= MAX_YT_PRODUCTIVE_DAYS) return
+        sortedKeys.sort()
+        val removeCount = sortedKeys.size - MAX_YT_PRODUCTIVE_DAYS
+        for (i in 0 until removeCount) {
+            root.remove(sortedKeys[i])
+        }
+    }
+
+    private fun formatLocalDateKey(epochMs: Long): String {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        return fmt.format(Date(epochMs))
     }
 
     /**

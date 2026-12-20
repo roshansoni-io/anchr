@@ -179,6 +179,18 @@ class FgMethodCallHandler(
                 result.success(SharedPrefsHelper.getSetShortsScreenTimeMs(context, null))
             }
 
+            "getYoutubeProductiveScreenTimeByDay" -> {
+                val startMs = call.argument<Long>("startDateTime") ?: 0L
+                val endMs = call.argument<Long>("endDateTime") ?: System.currentTimeMillis()
+                result.success(
+                    SharedPrefsHelper.getYoutubeProductiveScreenTimeByDayJson(
+                        context = context,
+                        startMsEpoch = startMs,
+                        endMsEpoch = endMs,
+                    )
+                )
+            }
+
             "getNativeCrashLogs" -> {
                 result.success(SharedPrefsHelper.getCrashLogsArrayJsonString(context))
             }

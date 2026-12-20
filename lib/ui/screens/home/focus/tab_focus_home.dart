@@ -15,6 +15,7 @@ import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/screens/home/focus/focus_ring_card.dart';
 import 'package:mindful/ui/screens/home/focus/screen_time_card.dart';
 import 'package:mindful/ui/screens/home/focus/upcoming_schedule_card.dart';
+import 'package:mindful/ui/screens/home/focus/update_available_card.dart';
 
 /// Home Focus tab featuring the daily focus progress ring, screen-time
 /// summary, and upcoming schedule preview.
@@ -26,6 +27,7 @@ class TabFocusHome extends StatelessWidget {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
+        const UpdateAvailableCard().sliver,
         const FocusRingCard().sliver,
         12.vSliverBox,
         const ScreenTimeCard().sliver,

@@ -22,6 +22,7 @@ import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/providers/focus/focus_mode_provider.dart';
 import 'package:mindful/providers/focus/focus_schedules_provider.dart';
+import 'package:mindful/providers/system/app_update_provider.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
 import 'package:mindful/ui/common/default_fab_button.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
@@ -204,15 +205,25 @@ class _NotificationsButton extends StatelessWidget {
   }
 }
 
-class _SettingsButton extends StatelessWidget {
+class _SettingsButton extends ConsumerWidget {
   const _SettingsButton({this.useHero = false});
 
   final bool useHero;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasUpdate = ref.watch(
+      appUpdateProvider.select((v) => v.valueOrNull?.isAvailable ?? false),
+    );
+    const icon = Icon(FluentIcons.settings_20_filled);
     final button = IconButton(
-      icon: const Icon(FluentIcons.settings_20_filled),
+      icon: hasUpdate
+          ? Badge(
+              smallSize: 8,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              child: icon,
+            )
+          : icon,
       onPressed: () =>
           Navigator.of(context).pushNamed(AppRoutes.settingsPath),
     );

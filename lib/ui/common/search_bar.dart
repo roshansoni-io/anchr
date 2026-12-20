@@ -20,10 +20,12 @@ class DefaultSearchBar extends StatefulWidget {
     this.hintText = "",
     required this.onSubmitted,
     this.debounceDelay = const Duration(milliseconds: 250),
+    this.color,
   });
 
   final String hintText;
   final Duration debounceDelay;
+  final Color? color;
 
   /// Will be call instantly when submitted otherwise it will be called after
   /// the debounce delay when the query is changed but haven't submitted.
@@ -45,7 +47,7 @@ class _DefaultSearchBarState extends State<DefaultSearchBar> {
   @override
   Widget build(BuildContext context) {
     return DefaultListTile(
-      color: Theme.of(context).colorScheme.secondaryContainer,
+      color: widget.color ?? Theme.of(context).colorScheme.secondaryContainer,
       leading: Icon(
         FluentIcons.search_20_filled,
         color: Theme.of(context).hintColor,

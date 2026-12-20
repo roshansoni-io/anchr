@@ -13,7 +13,7 @@ import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/providers/restrictions/restriction_groups_provider.dart';
 import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
-import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
+import 'package:mindful/providers/usage/todays_usage_provider.dart';
 import 'package:mindful/ui/common/application_icon.dart';
 import 'package:mindful/ui/common/default_slide_to_remove.dart';
 import 'package:mindful/ui/common/rounded_container.dart';

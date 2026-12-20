@@ -44,6 +44,24 @@ enum AppCategory {
     return AppCategory.others;
   }
 
+  /// Returns true for official and unofficial YouTube video client packages.
+  static bool isYoutubePackage(String packageName) =>
+      packageName == 'com.google.android.youtube' ||
+      packageName.endsWith('.android.youtube');
+
+  /// Splits YouTube screen time into clamped productive and remaining distracting seconds.
+  static ({int productive, int distracting}) splitYoutubeScreenTime({
+    required int totalSecs,
+    required int productiveSecs,
+  }) {
+    if (totalSecs <= 0) return (productive: 0, distracting: 0);
+    final clampedProductive = productiveSecs.clamp(0, totalSecs);
+    return (
+      productive: clampedProductive,
+      distracting: totalSecs - clampedProductive,
+    );
+  }
+
   /// Aggregates per-package screen time (seconds) into [AppCategory] totals.
   static Map<AppCategory, int> aggregateByCategory({
     required Iterable<MapEntry<String, int>> screenTimeEntries,
@@ -51,11 +69,26 @@ enum AppCategory {
     required Map<String, AppRestriction> restrictions,
     required Set<String> distractingApps,
     AppCategories? knownCategories,
+    Map<String, int> youtubeProductiveSecs = const {},
   }) {
     final totals = {for (final category in AppCategory.values) category: 0};
 
     for (final entry in screenTimeEntries) {
       if (entry.value <= 0) continue;
+      final ytProductive = isYoutubePackage(entry.key)
+          ? (youtubeProductiveSecs[entry.key] ?? 0)
+          : 0;
+      if (ytProductive > 0) {
+        final split = splitYoutubeScreenTime(
+          totalSecs: entry.value,
+          productiveSecs: ytProductive,
+        );
+        totals[AppCategory.productive] =
+            (totals[AppCategory.productive] ?? 0) + split.productive;
+        totals[AppCategory.distracting] =
+            (totals[AppCategory.distracting] ?? 0) + split.distracting;
+        continue;
+      }
       final category = classify(
         packageName: entry.key,
         distractingApps: distractingApps,

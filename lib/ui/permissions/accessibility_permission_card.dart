@@ -21,7 +21,12 @@ import 'package:mindful/ui/permissions/permission_sheet.dart';
 class AccessibilityPermissionCard extends ConsumerWidget {
   const AccessibilityPermissionCard({
     super.key,
+    this.information,
+    this.positiveLabel,
   });
+
+  final String? information;
+  final String? positiveLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,7 +38,7 @@ class AccessibilityPermissionCard extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(vertical: 4),
       icon: FluentIcons.accessibility_20_regular,
       title: context.locale.permission_accessibility_title,
-      information: context.locale.permission_accessibility_required,
+      information: information ?? context.locale.permission_accessibility_required,
       negativeBtn: AppConstants.faqsUrl.isEmpty
           ? null
           : TextButton(
@@ -42,7 +47,9 @@ class AccessibilityPermissionCard extends ConsumerWidget {
               child: Text(context.locale.permission_button_help),
             ),
       positiveBtn: FilledButton(
-        child: Text(context.locale.permission_button_grant_permission),
+        child: Text(
+          positiveLabel ?? context.locale.permission_button_grant_permission,
+        ),
         onPressed: () => showAccessibilityPermissionSheet(context, ref),
       ),
     );

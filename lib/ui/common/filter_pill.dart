@@ -19,14 +19,14 @@ class FilterPill extends StatelessWidget {
     super.key,
     required this.label,
     required this.isSelected,
-    required this.onPressed,
+    this.onPressed,
     this.dotColor,
     this.icon,
   });
 
   final String label;
   final bool isSelected;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? dotColor;
   final IconData? icon;
 

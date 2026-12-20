@@ -16,11 +16,13 @@ import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
+import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/distracting_apps_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
-import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
+import 'package:mindful/providers/usage/todays_usage_provider.dart';
+import 'package:mindful/providers/usage/youtube_productive_time_provider.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/controllers/tab_controller_provider.dart';
@@ -40,6 +42,8 @@ class ScreenTimeCard extends ConsumerWidget {
     final restrictions = ref.watch(appsRestrictionsProvider);
     final distractingApps = ref.watch(distractingAppsProvider);
     final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+    final ytProductiveToday =
+        ref.watch(youtubeProductiveDayTimeProvider(dateToday));
     final usageMap = usageAsync.valueOrNull ?? const <String, int>{};
     final totals = AppCategory.aggregateByCategory(
       screenTimeEntries: usageMap.entries,
@@ -47,6 +51,7 @@ class ScreenTimeCard extends ConsumerWidget {
       restrictions: restrictions,
       distractingApps: distractingApps,
       knownCategories: knownCategories,
+      youtubeProductiveSecs: ytProductiveToday,
     );
     final totalSecs = totals.values.fold<int>(0, (sum, secs) => sum + secs);
 

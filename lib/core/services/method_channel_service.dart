@@ -89,6 +89,47 @@ class MethodChannelService {
     return time ~/ 1000;
   }
 
+  /// Returns YouTube productive watch time (seconds) grouped by local day and package.
+  Future<Map<DateTime, Map<String, int>>> getYoutubeProductiveScreenTimeByDay({
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    try {
+      final raw = await _methodChannel.invokeMethod<String>(
+        'getYoutubeProductiveScreenTimeByDay',
+        {
+          'startDateTime': start.millisecondsSinceEpoch,
+          'endDateTime': end.millisecondsSinceEpoch,
+        },
+      );
+      if (raw == null || raw.isEmpty) return const {};
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final result = <DateTime, Map<String, int>>{};
+      for (final entry in decoded.entries) {
+        final parts = entry.key.split('-');
+        if (parts.length != 3) continue;
+        final year = int.tryParse(parts[0]);
+        final month = int.tryParse(parts[1]);
+        final day = int.tryParse(parts[2]);
+        if (year == null || month == null || day == null) continue;
+        final pkgMap = <String, int>{};
+        if (entry.value is Map) {
+          for (final pkgEntry in (entry.value as Map).entries) {
+            final secs = (pkgEntry.value as num?)?.toInt() ?? 0;
+            if (secs > 0) pkgMap[pkgEntry.key.toString()] = secs;
+          }
+        }
+        if (pkgMap.isNotEmpty) result[DateTime(year, month, day)] = pkgMap;
+      }
+      return result;
+    } catch (e) {
+      debugPrint(
+        "MethodChannelService.getYoutubeProductiveScreenTimeByDay() Error: $e",
+      );
+      return const {};
+    }
+  }
+
   /// Gets all the stored native crash logs and clears them afterward.
   Future<List<CrashLogsTableCompanion>> getNativeCrashLogs() async {
     List<CrashLogsTableCompanion> crashLogs = [];

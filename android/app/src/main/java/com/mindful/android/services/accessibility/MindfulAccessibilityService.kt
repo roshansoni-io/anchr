@@ -41,6 +41,7 @@ import com.mindful.android.helpers.device.PermissionsHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.Wellbeing
 import com.mindful.android.receivers.DeviceAppsChangedReceiver
+import com.mindful.android.services.timer.FocusSessionService
 import com.mindful.android.utils.ThreadUtils
 import com.mindful.android.utils.executors.Throttler
 import java.util.concurrent.ExecutorService
@@ -191,11 +192,13 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                     val node = rootInActiveWindow ?: event.source
 
                     node?.let {
-                        if (shouldBlockContent()) {
+                        val focusActive = FocusSessionService.isRunning(this)
+                        if (shouldBlockContent(focusActive)) {
                             processEventInBackground(
                                 packageName = eventPackageName,
                                 node = it,
-                                wellBeing = wellbeing.copy()
+                                wellBeing = wellbeing.copy(),
+                                focusActive = focusActive,
                             )
                         }
                     }
@@ -220,16 +223,18 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         packageName: String,
         node: AccessibilityNodeInfo,
         wellBeing: Wellbeing,
+        focusActive: Boolean,
     ) {
         try {
             if (packageName in shortsPlatformPackages) {
                 shortsPlatformManager.blockDistraction(packageName, node, wellBeing)
             }
-            if (wellBeing.isYoutubeProductiveModeActive) {
+            if (wellBeing.isYoutubeProductiveModeActive || focusActive) {
                 youtubeProductiveModeManager.enforce(
                     packageName = packageName,
                     node = node,
                     wellbeing = wellBeing,
+                    isFocusModeActive = focusActive,
                 )
             }
         } catch (e: Exception) {
@@ -249,12 +254,13 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
      * @return `true` if content should be blocked based on the current settings,
      * `false` otherwise.
      */
-    private fun shouldBlockContent(): Boolean {
+    private fun shouldBlockContent(focusActive: Boolean): Boolean {
         return wellbeing.blockedFeatures.isNotEmpty() ||
                 wellbeing.blockedWebsites.isNotEmpty() ||
                 wellbeing.nsfwWebsites.isNotEmpty() ||
                 wellbeing.blockNsfwSites ||
-                wellbeing.isYoutubeProductiveModeActive
+                wellbeing.isYoutubeProductiveModeActive ||
+                focusActive
     }
 
 
@@ -356,8 +362,8 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                 }
             }
 
-            // Productive mode needs YouTube events even when Shorts blocking is off.
-            if (wellbeing.isYoutubeProductiveModeActive) {
+            // Productive mode (manual or enforced during Focus) needs YouTube events even when Shorts blocking is off.
+            if (wellbeing.isYoutubeProductiveModeActive || FocusSessionService.isRunning(this)) {
                 shortsPlatformPackages.addAll(getInstalledYoutubePackages(pm))
             }
 
@@ -419,6 +425,10 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                 if (removedHandles.isNotEmpty()) {
                     SharedPrefsHelper.removeYoutubeChannelAliasesForHandles(this, removedHandles)
                 }
+                youtubeProductiveModeManager.resetState()
+                refreshServiceConfig()
+            } else if (key == SharedPrefsHelper.PREF_KEY_FOCUS_SESSION_ACTIVE) {
+                Log.d(TAG, "OnSharedPrefsChanged: Key changed = $changedKey")
                 youtubeProductiveModeManager.resetState()
                 refreshServiceConfig()
             }

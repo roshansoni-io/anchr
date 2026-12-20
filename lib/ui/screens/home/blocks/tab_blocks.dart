@@ -63,6 +63,15 @@ class TabBlocks extends StatelessWidget {
               Navigator.of(context).pushNamed(AppRoutes.shortsBlockingPath),
         ).sliver,
         DefaultListTile(
+          position: ItemPosition.mid,
+          leadingIcon: FluentIcons.video_person_20_regular,
+          titleText: context.locale.youtube_productive_mode_page_title,
+          subtitleText: context.locale.youtube_productive_mode_tile_subtitle,
+          trailing: const Icon(FluentIcons.chevron_right_20_regular),
+          onPressed: () => Navigator.of(context)
+              .pushNamed(AppRoutes.youtubeProductiveModePath),
+        ).sliver,
+        DefaultListTile(
           position: ItemPosition.bottom,
           leadingIcon: FluentIcons.earth_20_regular,
           titleText: context.locale.websites_blocking_tab_title,

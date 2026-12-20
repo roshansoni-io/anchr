@@ -17,6 +17,7 @@ import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/apps/distracting_apps_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/providers/usage/dated_apps_usage_provider.dart';
+import 'package:mindful/providers/usage/youtube_productive_time_provider.dart';
 
 /// A provider that filters and sorts app packages based on [UsageFilterModel]
 final filteredPackagesProvider =
@@ -27,6 +28,25 @@ final filteredPackagesProvider =
   final restrictions = ref.watch(appsRestrictionsProvider);
   final distractingApps = ref.watch(distractingAppsProvider);
   final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+  final ytProductiveMap =
+      ref.watch(youtubeProductiveDayTimeProvider(filter.selectedDay));
+
+  int screenTimeForCategory(String packageName) {
+    final total = appsUsage[packageName]?.screenTime ?? 0;
+    if (!AppCategory.isYoutubePackage(packageName)) return total;
+    final prod = ytProductiveMap[packageName] ?? 0;
+    if (prod <= 0 || filter.category == null) return total;
+    final split = AppCategory.splitYoutubeScreenTime(
+      totalSecs: total,
+      productiveSecs: prod,
+    );
+    return switch (filter.category!) {
+      AppCategory.productive => split.productive,
+      AppCategory.distracting => split.distracting,
+      AppCategory.others => 0,
+    };
+  }
+
   return ref.watch(appsInfoProvider).when(
         loading: () => const AsyncLoading(),
         error: (e, st) => AsyncError(e, st),
@@ -60,17 +80,22 @@ final filteredPackagesProvider =
 
           /// Filter by category if selected
           if (filter.category != null) {
-            apps.removeWhere(
-              (e) =>
-                  AppCategory.classify(
+            apps.removeWhere((e) {
+              final ytProd = AppCategory.isYoutubePackage(e.packageName)
+                  ? (ytProductiveMap[e.packageName] ?? 0)
+                  : 0;
+              if (ytProd > 0) {
+                return screenTimeForCategory(e.packageName) <= 0;
+              }
+              return AppCategory.classify(
                     packageName: e.packageName,
                     distractingApps: distractingApps,
                     userCategory: restrictions[e.packageName]?.category,
                     knownCategory: knownCategories?[e.packageName],
                     androidCategory: e.category,
                   ) !=
-                  filter.category,
-            );
+                  filter.category;
+            });
           }
 
           /// If alphabetically is true the sort alphabetically,
@@ -81,8 +106,8 @@ final filteredPackagesProvider =
               break;
             case UsageType.screenUsage:
               apps.sort(
-                (a, b) => (appsUsage[b.packageName]?.screenTime ?? 0)
-                    .compareTo(appsUsage[a.packageName]?.screenTime ?? 0),
+                (a, b) => screenTimeForCategory(b.packageName)
+                    .compareTo(screenTimeForCategory(a.packageName)),
               );
               break;
             case UsageType.networkUsage:

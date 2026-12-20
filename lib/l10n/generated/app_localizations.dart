@@ -1770,12 +1770,6 @@ abstract class AppLocalizations {
   /// **'Block Shorts or allow only selected channels.'**
   String get youtube_features_tile_subtitle;
 
-  /// No description provided for @youtube_shorts_block_tile_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Block Shorts'**
-  String get youtube_shorts_block_tile_title;
-
   /// No description provided for @youtube_shorts_block_tile_subtitle.
   ///
   /// In en, this message translates to:
@@ -1793,6 +1787,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only watch videos from allowed channels.'**
   String get youtube_productive_mode_tile_subtitle;
+
+  /// No description provided for @youtube_productive_mode_requires_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant accessibility permission above to enable.'**
+  String get youtube_productive_mode_requires_permission;
+
+  /// No description provided for @youtube_permission_accessibility_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Anchr needs accessibility permission to verify YouTube channels and block Shorts.'**
+  String get youtube_permission_accessibility_required;
+
+  /// No description provided for @youtube_grant_permission_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant permission'**
+  String get youtube_grant_permission_button;
+
+  /// No description provided for @youtube_productive_mode_page_title.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube productive mode'**
+  String get youtube_productive_mode_page_title;
+
+  /// No description provided for @youtube_productive_mode_page_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow only videos from selected channels while blocking Shorts. During Focus Mode, YouTube automatically runs in productive mode and requires Accessibility Service.'**
+  String get youtube_productive_mode_page_info;
+
+  /// No description provided for @youtube_productive_screen_time_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Productive YouTube today'**
+  String get youtube_productive_screen_time_today;
 
   /// No description provided for @youtube_allowed_channels_heading.
   ///
@@ -1827,7 +1857,7 @@ abstract class AppLocalizations {
   /// No description provided for @youtube_add_channel_dialog_info.
   ///
   /// In en, this message translates to:
-  /// **'Paste a @handle or YouTube channel URL. Adding the display name as well makes detection faster and more reliable.'**
+  /// **'Paste a channel @handle or YouTube URL. Adding the display name as well makes detection faster and more reliable.'**
   String get youtube_add_channel_dialog_info;
 
   /// No description provided for @youtube_add_channel_handle_label.
@@ -1866,11 +1896,101 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get youtube_add_channel_button;
 
+  /// No description provided for @youtube_channel_added_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get youtube_channel_added_label;
+
   /// No description provided for @youtube_channel_remove_tooltip.
   ///
   /// In en, this message translates to:
   /// **'Remove channel'**
   String get youtube_channel_remove_tooltip;
+
+  /// No description provided for @youtube_add_channel_tab_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get youtube_add_channel_tab_search;
+
+  /// No description provided for @youtube_add_channel_tab_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get youtube_add_channel_tab_manual;
+
+  /// No description provided for @youtube_search_channel_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search YouTube channels'**
+  String get youtube_search_channel_hint;
+
+  /// No description provided for @youtube_search_channel_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 characters to search channels.'**
+  String get youtube_search_channel_prompt;
+
+  /// No description provided for @youtube_search_channel_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No channels found.'**
+  String get youtube_search_channel_empty;
+
+  /// No description provided for @youtube_search_all_added.
+  ///
+  /// In en, this message translates to:
+  /// **'All matching channels are already added.'**
+  String get youtube_search_all_added;
+
+  /// No description provided for @youtube_search_channel_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search YouTube right now. Check your connection or add manually.'**
+  String get youtube_search_channel_error;
+
+  /// No description provided for @youtube_search_channel_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get youtube_search_channel_retry;
+
+  /// No description provided for @youtube_search_filter_relevance.
+  ///
+  /// In en, this message translates to:
+  /// **'Relevance'**
+  String get youtube_search_filter_relevance;
+
+  /// No description provided for @youtube_search_filter_subscribers.
+  ///
+  /// In en, this message translates to:
+  /// **'Most subscribers'**
+  String get youtube_search_filter_subscribers;
+
+  /// No description provided for @youtube_search_filter_exact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact handle'**
+  String get youtube_search_filter_exact;
+
+  /// No description provided for @youtube_search_filter_hide_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide added'**
+  String get youtube_search_filter_hide_added;
+
+  /// No description provided for @youtube_allowed_channels_filter_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter allowed channels'**
+  String get youtube_allowed_channels_filter_hint;
+
+  /// No description provided for @youtube_allowed_channels_no_match.
+  ///
+  /// In en, this message translates to:
+  /// **'No allowed channels match your filter.'**
+  String get youtube_allowed_channels_no_match;
 
   /// No description provided for @facebook_features_tile_title.
   ///
@@ -3179,6 +3299,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get privacy_policy_heading;
+
+  /// No description provided for @privacy_policy_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View how anchr handles your data.'**
+  String get privacy_policy_tile_subtitle;
 
   /// No description provided for @privacy_policy_info.
   ///

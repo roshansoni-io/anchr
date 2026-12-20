@@ -32,6 +32,7 @@ import com.mindful.android.helpers.storage.DriftDbHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.Notification
 import com.mindful.android.models.NotificationSettings
+import com.mindful.android.services.timer.FocusSessionService
 import com.mindful.android.utils.executors.Throttler
 import org.json.JSONObject
 import java.util.concurrent.ExecutorService
@@ -75,7 +76,7 @@ class MindfulNotificationListenerService : NotificationListenerService() {
         Log.d(TAG, "onListenerConnected: Notifications listener CONNECTED")
         // Refresh the YouTube MediaSession snapshot from existing notifications
         try {
-            if (SharedPrefsHelper.getSetWellBeingSettings(this, null).isYoutubeProductiveModeActive) {
+            if (shouldTrackYoutubeMedia()) {
                 activeNotifications
                     ?.filter { YoutubeProductiveModeManager.isYoutubePackage(it.packageName) }
                     ?.forEach { updateYoutubeMediaSnapshot(it) }
@@ -84,6 +85,10 @@ class MindfulNotificationListenerService : NotificationListenerService() {
         }
         super.onListenerConnected()
     }
+
+    private fun shouldTrackYoutubeMedia(): Boolean =
+        SharedPrefsHelper.getSetWellBeingSettings(this, null).isYoutubeProductiveModeActive ||
+                FocusSessionService.isRunning(this)
 
     override fun onListenerDisconnected() {
         isListenerActive = false
@@ -105,7 +110,7 @@ class MindfulNotificationListenerService : NotificationListenerService() {
             // Track YouTube playback metadata for productive mode before the filters below,
             // since media notifications are typically ongoing (and would be skipped).
             if (YoutubeProductiveModeManager.isYoutubePackage(packageName) &&
-                SharedPrefsHelper.getSetWellBeingSettings(this, null).isYoutubeProductiveModeActive
+                shouldTrackYoutubeMedia()
             ) {
                 updateYoutubeMediaSnapshot(sbn)
             }
@@ -146,9 +151,7 @@ class MindfulNotificationListenerService : NotificationListenerService() {
                     YoutubeProductiveModeManager.isYoutubePackage(it.packageName) &&
                             it.notification.extras?.containsKey(AndroidNotification.EXTRA_MEDIA_SESSION) == true
                 }
-                if (remaining != null &&
-                    SharedPrefsHelper.getSetWellBeingSettings(this, null).isYoutubeProductiveModeActive
-                ) {
+                if (remaining != null && shouldTrackYoutubeMedia()) {
                     updateYoutubeMediaSnapshot(remaining)
                 } else {
                     clearYoutubeMediaController(clearSnapshot = true)
@@ -180,11 +183,7 @@ class MindfulNotificationListenerService : NotificationListenerService() {
                     val newController = MediaController(this, token)
                     val callback = object : MediaController.Callback() {
                         override fun onMetadataChanged(metadata: MediaMetadata?) {
-                            if (!SharedPrefsHelper.getSetWellBeingSettings(
-                                    this@MindfulNotificationListenerService,
-                                    null
-                                ).isYoutubeProductiveModeActive
-                            ) {
+                            if (!shouldTrackYoutubeMedia()) {
                                 clearYoutubeMediaController(clearSnapshot = false)
                                 return
                             }
@@ -192,11 +191,7 @@ class MindfulNotificationListenerService : NotificationListenerService() {
                         }
 
                         override fun onPlaybackStateChanged(state: PlaybackState?) {
-                            if (!SharedPrefsHelper.getSetWellBeingSettings(
-                                    this@MindfulNotificationListenerService,
-                                    null
-                                ).isYoutubeProductiveModeActive
-                            ) {
+                            if (!shouldTrackYoutubeMedia()) {
                                 clearYoutubeMediaController(clearSnapshot = false)
                                 return
                             }

@@ -36,7 +36,10 @@
     <string name="app_blocker_running_notification_info">anchr is now tracking app usage to help you stay focused and manage your digital habits.</string>
     <string name="overlay_permission_denied_notification_title">Permission denied</string>
     <string name="overlay_permission_denied_notification_info">Please grant display overlay permission to anchr by clicking on the notification. On the next screen, find anchr in the list of apps and click on allow.</string>
+    <string name="accessibility_permission_required_notification_title">Turn on Accessibility</string>
+    <string name="accessibility_permission_required_notification_info">Focus mode allows YouTube in productive mode only. Turn on Accessibility so anchr can verify channels and block Shorts.</string>
     <string name="app_paused_reason_focus_session">It\'s focus time! This app is paused to help you stay on track and make the most of your session.</string>
+    <string name="app_paused_reason_youtube_accessibility">Focus mode allows YouTube in productive mode only. Turn on Accessibility so anchr can verify allowed channels and block Shorts.</string>
     <string name="app_paused_reason_launch_count_out">You\'ve reached the maximum number of launches for this app today. It\'s time to step away and refocus on your priorities.</string>
     <string name="app_paused_reason_app_timer_left">You\'ve been using this app for a while now. Let\'s shift gears and take a break from the screen and focus on something productive.</string>
     <string name="app_paused_reason_app_timer_out">You\'ve hit your daily limit on this app. Embrace this opportunity to supercharge your productivity.</string>
@@ -46,6 +49,7 @@
     <string name="app_paused_reason_group_active_period_over" formatted="true">Apps in the \'%s\' group are currently paused as it\'s outside your set active hours. Use this opportunity to recharge or focus on your tasks, and return during the designated time.</string>
 
     <string name="app_paused_restriction_focus_mode">Focus mode</string>
+    <string name="app_paused_restriction_youtube_accessibility">Accessibility required</string>
     <string name="app_paused_restriction_launch_count">Launch count</string>
     <string name="app_paused_restriction_app_timer">App timer</string>
     <string name="app_paused_restriction_app_active_period">App active period</string>
@@ -53,6 +57,7 @@
     <string name="app_paused_restriction_group_active_period">Group active period</string>
 
     <string name="app_paused_overlay_button_emergency">Emergency</string>
+    <string name="app_paused_overlay_button_enable_accessibility">Turn on Accessibility</string>
     <string name="app_paused_overlay_label_spent_today">Spent today</string>
     <string name="app_paused_overlay_label_left_today">Left today</string>
     <string name="app_paused_overlay_ask_need_more_time">Need a few more minutes?</string>
