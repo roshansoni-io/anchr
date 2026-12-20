@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0 - 2026-12-20
+
+### Added
+
+- **YouTube productive mode** with a channel allowlist, a dedicated screen, and channel search with filters. Shorts and videos from non-allowed channels are blocked, productive YouTube time is tracked separately, and Focus Mode enforces productive mode while prompting for Accessibility when needed.
+- **Full-screen focus schedule alarm** on the lock screen with slide-to-start, snooze, dismiss, and motivational quotes. The upcoming schedule card can also start Focus manually during an active window.
+- **Dismissible update banner** on Home and a Settings badge dot, backed by the cached GitHub release check.
+- **Privacy policy page** hosted on GitHub Pages and linked from About.
+
+### Changed
+
+- Consolidated YouTube Shorts and productive mode settings, and simplified the About tab.
+- Refreshed the README, moved GitHub issue templates to YAML forms, and added Fastlane phone screenshots.
+
+### Fixed
+
+- Bottom navigation and the floating action button now follow tab swipes in real time.
+
 ## 1.1.0 - 2026-12-17
 
 ### Added

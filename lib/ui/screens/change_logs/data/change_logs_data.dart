@@ -34,12 +34,44 @@ class ChangeLogsData {
 
   /// Map of all app versions and the list of[ChangeLog]
   late final Map<String, List<ChangeLog>> _allChangeLogs = {
-    MethodChannelService.instance.deviceInfo.mindfulVersion: _v1_1_0,
+    MethodChannelService.instance.deviceInfo.mindfulVersion: _v1_2_0,
+    "v1.1.0": _v1_1_0,
     "v1.0.2": _latest,
     "v1.2.8": _v1_2_8,
     "v1.2.4": _v1_2_4,
-    "v1.2.0": _v1_2_0,
   };
+
+  /// Change logs for 1.2.0
+  final List<ChangeLog> _v1_2_0 = const [
+    ChangeLog(
+      icon: FluentIcons.video_20_filled,
+      label: "YouTube productive mode",
+      bulletPoints: [
+        "Allow only videos from your selected channels.",
+        "Block Shorts and distracting YouTube content.",
+        "Search channels with filters and manage the allowlist.",
+        "Track productive YouTube time and enforce it in Focus Mode.",
+      ],
+    ),
+    ChangeLog(
+      icon: FluentIcons.alert_20_filled,
+      label: "Full-screen schedule alarm",
+      bulletPoints: [
+        "Lock-screen alarm when a focus schedule starts.",
+        "Slide to start, snooze, or dismiss the session.",
+        "Start Focus manually from the upcoming schedule card.",
+      ],
+    ),
+    ChangeLog(
+      icon: FluentIcons.arrow_download_20_filled,
+      label: "Update banner & privacy policy",
+      bulletPoints: [
+        "Dismissible update banner on Home with a Settings badge.",
+        "Privacy policy page linked from About.",
+        "Bottom nav and FAB now follow tab swipes in real time.",
+      ],
+    ),
+  ];
 
   /// Change logs for 1.1.0
   final List<ChangeLog> _v1_1_0 = const [
@@ -198,36 +230,6 @@ class ChangeLogsData {
       label: "Usage exclusion",
       bulletPoints: [
         "Exclude apps from total screen usage.",
-      ],
-    ),
-  ];
-
-  /// Change logs for v1.2.0
-  final List<ChangeLog> _v1_2_0 = [
-    const ChangeLog(
-      icon: FluentIcons.prohibited_20_filled,
-      label: "App restrictions",
-      bulletPoints: [
-        "Set timer for apps",
-        "Restrict app from accessing internet.",
-      ],
-    ),
-    const ChangeLog(
-      icon: FluentIcons.brain_20_filled,
-      label: "Wellbeing",
-      bulletPoints: [
-        "Block short content on multiple platforms",
-        "Block adult websites.",
-        "Block custom websites.",
-      ],
-    ),
-    const ChangeLog(
-      icon: FluentIcons.sleep_20_filled,
-      label: "Bedtime",
-      bulletPoints: [
-        "Set daily bedtime routine.",
-        "Block distracting apps at bedtime.",
-        "Apply routine to selected days of week.",
       ],
     ),
   ];
