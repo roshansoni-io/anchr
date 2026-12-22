@@ -99,6 +99,7 @@ object NewActivitiesLaunchHelper {
             if (devicePolicyManager.isAdminActive(componentName)) {
                 devicePolicyManager.removeActiveAdmin(componentName)
             }
+            PermissionsHelper.setDeviceAdminComponentEnabled(context, false)
         } catch (e: Exception) {
             Log.e(TAG, "disableDeviceAdmin: Failed to deactivate admin", e)
             SharedPrefsHelper.insertCrashLogToPrefs(context, e)

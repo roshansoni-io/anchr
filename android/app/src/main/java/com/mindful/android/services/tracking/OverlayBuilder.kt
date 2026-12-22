@@ -2,7 +2,6 @@ package com.mindful.android.services.tracking
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -284,12 +283,8 @@ object OverlayBuilder {
         context: Context,
         packageName: String,
     ): Pair<String, Drawable> {
-        val packageManager = context.packageManager
-        val info = packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA)
-        val appName = packageManager.getApplicationLabel(info).toString()
-        val appIcon = packageManager.getApplicationIcon(info)
-
-        return appName to appIcon
+        val (appName, appIcon) = AppUtils.getAppLabelAndIcon(context, packageName)
+        return appName to (appIcon ?: context.packageManager.defaultActivityIcon)
     }
 
     private fun getRestrictionInfo(

@@ -8,8 +8,6 @@ import android.util.Log
 import androidx.annotation.WorkerThread
 import com.mindful.android.receivers.AccessibilityReceiver
 import com.mindful.android.receivers.DeviceLockUnlockReceiver
-import com.mindful.android.services.accessibility.MindfulAccessibilityService
-import com.mindful.android.utils.Utils
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -62,23 +60,16 @@ class LaunchTrackingManager(
 
     @WorkerThread
     private fun onDeviceUnlocked() {
-        // Check if accessibility is already running
-        isManualTrackingOn =
-            !Utils.isServiceRunning(context, MindfulAccessibilityService::class.java)
+        // Accessibility is scoped to shorts/YouTube and does not broadcast general app launches.
+        isManualTrackingOn = true
 
-        // Start tracking manually only if accessibility is not running
-        if (isManualTrackingOn) {
-            // First cancel earlier task if already not cancelled
-            periodicTaskHandle?.cancel(true)
-
-            // Schedule new task
-            periodicTaskHandle = executorService.scheduleWithFixedDelay(
-                { findLaunchedApp() },
-                0L,
-                TIMER_RATE,
-                TimeUnit.MILLISECONDS
-            )
-        }
+        periodicTaskHandle?.cancel(true)
+        periodicTaskHandle = executorService.scheduleWithFixedDelay(
+            { findLaunchedApp() },
+            0L,
+            TIMER_RATE,
+            TimeUnit.MILLISECONDS
+        )
 
         Log.d(TAG, "onDeviceUnlocked: Usage tracking started (isManual=$isManualTrackingOn)")
         executorService.submit { invokeNewAppLaunched(lastLaunchedApp) }
@@ -120,19 +111,21 @@ class LaunchTrackingManager(
 
                 val packageName = currentEvent.packageName
                 when (currentEvent.eventType) {
-                    UsageEvents.Event.ACTIVITY_RESUMED,
-                        -> activeApps.add(packageName)
+                    UsageEvents.Event.ACTIVITY_RESUMED -> {
+                        activeApps.removeAll { it == packageName }
+                        activeApps.add(packageName)
+                    }
 
                     UsageEvents.Event.ACTIVITY_PAUSED,
                     UsageEvents.Event.ACTIVITY_STOPPED,
-                        -> activeApps.remove(packageName)
+                    -> activeApps.removeAll { it == packageName }
 
                     else -> {}
                 }
             }
         }
 
-        activeApps.firstOrNull()?.let {
+        activeApps.lastOrNull()?.let {
             if (lastLaunchedApp == it) return
             invokeNewAppLaunched(it)
         }

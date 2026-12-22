@@ -31,7 +31,6 @@ import com.mindful.android.services.quickTiles.FocusQuickTileService
 import com.mindful.android.services.tracking.MindfulTrackerService
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.DateTimeUtils
-import com.mindful.android.utils.Utils
 import java.util.Calendar
 import kotlin.math.max
 
@@ -73,6 +72,7 @@ class FocusSessionService : Service() {
             }
 
             session = focusSession
+            isActive = true
             SharedPrefsHelper.setFocusSessionActive(this, true)
             initializeSessionTimer(focusSession)
 
@@ -184,6 +184,7 @@ class FocusSessionService : Service() {
 
 
     override fun onDestroy() {
+        isActive = false
         SharedPrefsHelper.setFocusSessionActive(this, false)
         mTrackerServiceConn.service?.getRestrictionManager?.updateFocusedApps(null)
         mTrackerServiceConn.unBindService()
@@ -207,8 +208,10 @@ class FocusSessionService : Service() {
     companion object {
         private const val TAG = "Mindful.FocusSessionService"
 
+        @Volatile
+        private var isActive: Boolean = false
+
         fun isRunning(context: Context): Boolean =
-            SharedPrefsHelper.isFocusSessionActive(context) &&
-                    Utils.isServiceRunning(context, FocusSessionService::class.java)
+            isActive && SharedPrefsHelper.isFocusSessionActive(context)
     }
 }

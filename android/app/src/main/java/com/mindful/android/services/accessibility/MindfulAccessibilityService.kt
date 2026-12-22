@@ -61,8 +61,12 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             "com.mindful.android.action.tamperProtectionChanged"
 
         // Liveness heartbeat: detects service dead despite "enabled" in Settings
-        private const val HEARTBEAT_INTERVAL_MS = 20_000L
-        private const val HEARTBEAT_WRITE_THROTTLE_MS = 5_000L
+        private const val HEARTBEAT_INTERVAL_MS = 60_000L
+        private const val HEARTBEAT_WRITE_THROTTLE_MS = 30_000L
+
+        @Volatile
+        var isConnected: Boolean = false
+            private set
 
         // Text/content events re-check in-tab browser navigations (no window change)
         private val desiredEvents = setOf(
@@ -73,9 +77,12 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
             TYPE_WINDOW_CONTENT_CHANGED
         )
 
-        private val browserPackages = mutableSetOf<String>()
-        private val shortsPlatformPackages = mutableSetOf<String>()
-        private val devicePlatformPackages = mutableSetOf<String>()
+        @Volatile
+        private var browserPackages: Set<String> = emptySet()
+        @Volatile
+        private var shortsPlatformPackages: Set<String> = emptySet()
+        @Volatile
+        private var devicePlatformPackages: Set<String> = emptySet()
     }
 
 
@@ -162,6 +169,7 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        isConnected = true
         refreshServiceConfig()
         // Keep manual tracking active because accessibility is scoped to shorts apps only
         trackingManager.startManualTracking()
@@ -189,7 +197,7 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
             executorService.submit {
                 try {
-                    val node = rootInActiveWindow ?: event.source
+                    val node = rootInActiveWindow
 
                     node?.let {
                         val focusActive = FocusSessionService.isRunning(this)
@@ -316,21 +324,19 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
      */
     private fun refreshServiceConfig() {
         try {
-            // Using hashset to avoid duplicates
-            browserPackages.clear()
-            devicePlatformPackages.clear()
-            shortsPlatformPackages.clear()
+            val nextBrowserPackages = mutableSetOf<String>()
+            val nextDevicePlatformPackages = mutableSetOf<String>()
+            val nextShortsPlatformPackages = mutableSetOf<String>()
             val pm = packageManager
 
-            // Check admin and add settings to blocked packages
             if (PermissionsHelper.getAndAskAdminPermission(this, false)) {
-                devicePlatformPackages.add(SETTINGS_PACKAGE)
+                nextDevicePlatformPackages.add(SETTINGS_PACKAGE)
             }
 
             // Fetch installed browser packages
             val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("http://www.google.com"))
             pm.queryIntentActivities(browserIntent, PackageManager.MATCH_ALL).forEach {
-                browserPackages.add(it.activityInfo.packageName)
+                nextBrowserPackages.add(it.activityInfo.packageName)
             }
 
             wellbeing.blockedFeatures.forEach { feature ->
@@ -338,34 +344,42 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                     /// Instagram
                     PlatformFeatures.INSTAGRAM_REELS,
                     PlatformFeatures.INSTAGRAM_EXPLORE,
-                        -> shortsPlatformPackages.add(INSTAGRAM_PACKAGE)
+                        -> nextShortsPlatformPackages.add(INSTAGRAM_PACKAGE)
                     PlatformFeatures.INSTAGRAM_LITE_REELS,
                     PlatformFeatures.INSTAGRAM_LITE_EXPLORE ->
-                        shortsPlatformPackages.add(INSTAGRAM_LITE_PACKAGE)
+                        nextShortsPlatformPackages.add(INSTAGRAM_LITE_PACKAGE)
 
                     // Snapchat
                     PlatformFeatures.SNAPCHAT_SPOTLIGHT,
                     PlatformFeatures.SNAPCHAT_DISCOVER,
-                        -> shortsPlatformPackages.add(SNAPCHAT_PACKAGE)
+                        -> nextShortsPlatformPackages.add(SNAPCHAT_PACKAGE)
 
                     // Facebook
                     PlatformFeatures.FACEBOOK_REELS ->
-                        shortsPlatformPackages.add(FACEBOOK_PACKAGE)
+                        nextShortsPlatformPackages.add(FACEBOOK_PACKAGE)
 
                     // Reddit
                     PlatformFeatures.REDDIT_SHORTS ->
-                        shortsPlatformPackages.add(REDDIT_PACKAGE)
+                        nextShortsPlatformPackages.add(REDDIT_PACKAGE)
 
                     // Youtube
                     PlatformFeatures.YOUTUBE_SHORTS ->
-                        shortsPlatformPackages.addAll(getInstalledYoutubePackages(pm))
+                        nextShortsPlatformPackages.addAll(
+                            getInstalledYoutubePackages(pm, nextBrowserPackages)
+                        )
                 }
             }
 
             // Productive mode (manual or enforced during Focus) needs YouTube events even when Shorts blocking is off.
             if (wellbeing.isYoutubeProductiveModeActive || FocusSessionService.isRunning(this)) {
-                shortsPlatformPackages.addAll(getInstalledYoutubePackages(pm))
+                nextShortsPlatformPackages.addAll(
+                    getInstalledYoutubePackages(pm, nextBrowserPackages)
+                )
             }
+
+            browserPackages = nextBrowserPackages
+            devicePlatformPackages = nextDevicePlatformPackages
+            shortsPlatformPackages = nextShortsPlatformPackages
 
             // Scope accessibility events to shorts-blocking packages only
             // (fallback to own package if empty).
@@ -395,13 +409,16 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         }
     }
 
-    private fun getInstalledYoutubePackages(pm: PackageManager): Set<String> {
+    private fun getInstalledYoutubePackages(
+        pm: PackageManager,
+        installedBrowsers: Set<String>,
+    ): Set<String> {
         val packages = mutableSetOf(YOUTUBE_PACKAGE)
         val ytIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com"))
         pm.queryIntentActivities(ytIntent, PackageManager.MATCH_ALL)
             .map { it.activityInfo.packageName }
             .filter { pkg ->
-                !browserPackages.contains(pkg) &&
+                !installedBrowsers.contains(pkg) &&
                         YoutubeProductiveModeManager.isYoutubePackage(pkg)
             }
             .forEach { packages.add(it) }
@@ -435,10 +452,17 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
         }
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        isConnected = false
+        stopHeartbeat()
+        return super.onUnbind(intent)
+    }
+
     override fun onInterrupt() {
     }
 
     override fun onDestroy() {
+        isConnected = false
         try {
             stopHeartbeat()
             youtubeProductiveModeManager.resetState()

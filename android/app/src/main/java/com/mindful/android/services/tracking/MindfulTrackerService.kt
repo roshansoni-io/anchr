@@ -1,21 +1,29 @@
 package com.mindful.android.services.tracking
 
 import android.app.Service
+import android.app.usage.UsageStatsManager
 import android.content.Intent
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.WorkerThread
 import com.mindful.android.AppConstants
-import com.mindful.android.R
 import com.mindful.android.enums.RestrictionType
 import com.mindful.android.generics.ServiceBinder
 import com.mindful.android.helpers.device.NotificationHelper
+import com.mindful.android.helpers.device.PermissionsHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.helpers.usages.ScreenUsageHelper
 import com.mindful.android.models.RestrictionState
+import com.mindful.android.services.accessibility.YoutubeProductiveModeManager
+import com.mindful.android.utils.AppUtils
 
 class MindfulTrackerService : Service() {
     companion object {
         private const val TAG = "Mindful.MindfulTrackerService"
+        private const val USAGE_NOTIFICATION_REFRESH_MS = 30_000L
     }
 
     private val mBinder = ServiceBinder(this@MindfulTrackerService)
@@ -28,6 +36,22 @@ class MindfulTrackerService : Service() {
 
     private lateinit var launchTrackingManager: LaunchTrackingManager
     val getLaunchTrackingManager get() = launchTrackingManager
+
+    private val notificationHandler = Handler(Looper.getMainLooper())
+    @Volatile
+    private var currentForegroundPackage: String = ""
+    private val usageNotificationRefreshRunnable = object : Runnable {
+        override fun run() {
+            val packageName = currentForegroundPackage
+            val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+            if (packageName.isEmpty() || !powerManager.isInteractive) return
+
+            launchTrackingManager.submitTrackingTask {
+                updateActiveAppUsageNotification(packageName)
+            }
+            notificationHandler.postDelayed(this, USAGE_NOTIFICATION_REFRESH_MS)
+        }
+    }
 
     override fun onCreate() {
         overlayManager = OverlayManager(this)
@@ -59,16 +83,23 @@ class MindfulTrackerService : Service() {
 
     private fun startFgService() {
         try {
-            val notification = NotificationHelper.buildFgServiceNotification(
-                this,
-                getString(R.string.app_blocker_running_notification_info)
+            val initialPackage = currentForegroundPackage.ifEmpty { packageName }
+            val notification = NotificationHelper.buildTrackerAppUsageNotification(
+                context = this,
+                appName = AppUtils.getAppLabel(this, initialPackage),
+                appSeconds = 0L,
+                totalDeviceSeconds = 0L,
             )
             startForeground(AppConstants.TRACKER_SERVICE_NOTIFICATION_ID, notification)
+            scheduleUsageNotificationRefresh(initialPackage, updateImmediately = false)
+            launchTrackingManager.submitTrackingTask {
+                updateActiveAppUsageNotification(initialPackage)
+            }
             Log.d(TAG, "startFgService: TRACKER service started successfully")
         } catch (e: Exception) {
             Log.e(TAG, "startFgService: Failed to start TRACKER service", e)
             SharedPrefsHelper.insertCrashLogToPrefs(this, e)
-            stopIfNoUsage()
+            stopIfNoUsage(forceStop = true)
         }
     }
 
@@ -104,6 +135,10 @@ class MindfulTrackerService : Service() {
     @WorkerThread
     private fun evaluateAppLaunch(packageName: String, countAsLaunch: Boolean) {
         try {
+            if (packageName.isNotEmpty()) {
+                scheduleUsageNotificationRefresh(packageName, updateImmediately = true)
+            }
+
             reminderManager.cancelReminders()
             overlayManager.dismissSheetOverlay()
 
@@ -159,9 +194,63 @@ class MindfulTrackerService : Service() {
         }
     }
 
-    private fun stopIfNoUsage() {
-        if (restrictionManager.isIdle) {
+    private fun scheduleUsageNotificationRefresh(
+        packageName: String,
+        updateImmediately: Boolean,
+    ) {
+        currentForegroundPackage = packageName
+        if (updateImmediately) {
+            updateActiveAppUsageNotification(packageName)
+        }
+        notificationHandler.removeCallbacks(usageNotificationRefreshRunnable)
+        notificationHandler.postDelayed(
+            usageNotificationRefreshRunnable,
+            USAGE_NOTIFICATION_REFRESH_MS
+        )
+    }
+
+    @WorkerThread
+    private fun updateActiveAppUsageNotification(packageName: String) {
+        runCatching {
+            val usageStatsManager =
+                getSystemService(USAGE_STATS_SERVICE) as UsageStatsManager
+            val usageMap = ScreenUsageHelper.fetchAppUsageTodayTillNow(usageStatsManager)
+            val totalDeviceSeconds = usageMap.values.sum()
+            val appSeconds = usageMap[packageName] ?: 0L
+
+            val distractingSeconds = if (YoutubeProductiveModeManager.isYoutubePackage(packageName)) {
+                val productiveSeconds =
+                    SharedPrefsHelper.getYtProductiveScreenTime(this, packageName)
+                (appSeconds - productiveSeconds).coerceAtLeast(0L)
+            } else {
+                null
+            }
+
+            NotificationHelper.updateTrackerAppUsageNotification(
+                context = this,
+                notificationId = AppConstants.TRACKER_SERVICE_NOTIFICATION_ID,
+                appName = AppUtils.getAppLabel(this, packageName),
+                appSeconds = appSeconds,
+                totalDeviceSeconds = totalDeviceSeconds,
+                distractingSeconds = distractingSeconds,
+            )
+        }.onFailure {
+            Log.e(TAG, "updateActiveAppUsageNotification: Failed for $packageName", it)
+        }
+    }
+
+    private fun stopUsageNotificationRefresh() {
+        currentForegroundPackage = ""
+        notificationHandler.removeCallbacks(usageNotificationRefreshRunnable)
+    }
+
+    private fun stopIfNoUsage(forceStop: Boolean = false) {
+        val keepAliveForAccessibility =
+            SharedPrefsHelper.getSetWellBeingSettings(this, null).hasActiveBlocking &&
+                PermissionsHelper.isAccessibilityServiceEnabled(this)
+        if (forceStop || (restrictionManager.isIdle && !keepAliveForAccessibility)) {
             Log.d(TAG, "Service no longer needed, stopping")
+            stopUsageNotificationRefresh()
             launchTrackingManager.dispose()
             reminderManager.cancelReminders()
             overlayManager.dismissSheetOverlay()
@@ -171,6 +260,7 @@ class MindfulTrackerService : Service() {
     }
 
     override fun onDestroy() {
+        stopUsageNotificationRefresh()
         Log.d(TAG, "onDestroy: TRACKER service destroyed successfully")
         super.onDestroy()
     }

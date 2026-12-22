@@ -205,6 +205,70 @@ object NotificationHelper {
             .build()
     }
 
+    fun buildTrackerAppUsageNotification(
+        context: Context,
+        appName: String,
+        appSeconds: Long,
+        totalDeviceSeconds: Long,
+        distractingSeconds: Long? = null,
+    ): Notification {
+        val appText = formatCompactDuration(appSeconds)
+        val totalText = formatCompactDuration(totalDeviceSeconds)
+        val title = if (distractingSeconds != null) {
+            "$appName • $appText (${formatCompactDuration(distractingSeconds)} distracting)"
+        } else {
+            "$appName • $appText"
+        }
+
+        return NotificationCompat.Builder(context, SERVICE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_anchr)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setContentTitle(title)
+            .setContentText("Total today: $totalText")
+            .setContentIntent(AppUtils.getPendingIntentForMindfulUri(context))
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+    }
+
+    fun updateTrackerAppUsageNotification(
+        context: Context,
+        notificationId: Int,
+        appName: String,
+        appSeconds: Long,
+        totalDeviceSeconds: Long,
+        distractingSeconds: Long? = null,
+    ) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+
+        val notification = buildTrackerAppUsageNotification(
+            context = context,
+            appName = appName,
+            appSeconds = appSeconds,
+            totalDeviceSeconds = totalDeviceSeconds,
+            distractingSeconds = distractingSeconds,
+        )
+
+        try {
+            manager.notify(notificationId, notification)
+        } catch (ignored: SecurityException) {
+        }
+    }
+
+    private fun formatCompactDuration(totalSeconds: Long): String {
+        val safeSeconds = totalSeconds.coerceAtLeast(0L)
+        val hours = safeSeconds / 3600L
+        val minutes = (safeSeconds % 3600L) / 60L
+        val seconds = safeSeconds % 60L
+        return when {
+            hours > 0L -> if (minutes > 0L) "${hours}h ${minutes}m" else "${hours}h"
+            minutes > 0L -> "${minutes}m"
+            else -> "${seconds}s"
+        }
+    }
+
     /**
      * Displays a notification that prompts the user to enable overlay permission.
      */

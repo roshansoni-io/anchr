@@ -52,6 +52,24 @@ object PermissionsHelper {
     // Heartbeat older than this = service dead (still shown "enabled" in Settings)
     private const val ACCESSIBILITY_HEARTBEAT_STALE_MS = 90_000L
 
+    fun setDeviceAdminComponentEnabled(context: Context, enabled: Boolean) {
+        try {
+            val componentName = ComponentName(context, DeviceAdminReceiver::class.java)
+            val newState = if (enabled) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } else {
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            }
+            context.packageManager.setComponentEnabledSetting(
+                componentName,
+                newState,
+                PackageManager.DONT_KILL_APP
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "setDeviceAdminComponentEnabled: Failed to update component state", e)
+        }
+    }
+
     /**
      * Checks if the device administration permission is granted and optionally asks for it if not granted.
      *
@@ -65,11 +83,13 @@ object PermissionsHelper {
             context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
         if (devicePolicyManager.isAdminActive(componentName)) {
+            setDeviceAdminComponentEnabled(context, true)
             return true
         }
 
         if (askPermissionToo) {
             try {
+                setDeviceAdminComponentEnabled(context, true)
                 val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, componentName)
                     .putExtra(
@@ -78,6 +98,7 @@ object PermissionsHelper {
                     )
                 context.startActivity(intent)
             } catch (e: ActivityNotFoundException) {
+                setDeviceAdminComponentEnabled(context, false)
                 Log.e(TAG, "getAndAskAdminPermission: Unable to open device ADMIN settings", e)
             }
         }
@@ -122,10 +143,13 @@ object PermissionsHelper {
         }
     }
 
-    /** True if running with a fresh heartbeat (falls back to running-list before first heartbeat). */
     fun isAccessibilityServiceAlive(context: Context): Boolean {
         if (!Utils.isServiceRunning(context, MindfulAccessibilityService::class.java)) {
             return false
+        }
+
+        if (MindfulAccessibilityService.isConnected) {
+            return true
         }
 
         val lastHeartbeat = SharedPrefsHelper.getSetAccessibilityHeartbeatMs(context, null)

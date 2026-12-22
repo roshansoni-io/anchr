@@ -48,7 +48,7 @@ class PermissionsModel {
     this.haveAccessibilityPermission = true,
     this.haveAlarmsPermission = true,
     this.haveIgnoreOptimizationPermission = true,
-    this.haveAdminPermission = true,
+    this.haveAdminPermission = false,
     this.haveNotificationAccessPermission = true,
   });
 

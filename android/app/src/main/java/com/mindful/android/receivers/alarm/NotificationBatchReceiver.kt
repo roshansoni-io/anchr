@@ -138,9 +138,9 @@ class NotificationBatchReceiver : BroadcastReceiver() {
                 val appGroupedNotifications = notifications.groupBy { it.packageName }
                 for ((packageName, appNotifications) in appGroupedNotifications) {
 
-                    val appInfo = packageManager.getApplicationInfo(packageName, 0)
-                    val appName = packageManager.getApplicationLabel(appInfo).toString()
-                    val appIcon = packageManager.getApplicationIcon(appInfo).toBitmap()
+                    val (appName, appIconDrawable) =
+                        AppUtils.getAppLabelAndIcon(context, packageName, flags = 0)
+                    val appIcon = appIconDrawable?.let { runCatching { it.toBitmap() }.getOrNull() }
                     val appIntent = runCatching {
                         PendingIntent.getActivity(
                             context,

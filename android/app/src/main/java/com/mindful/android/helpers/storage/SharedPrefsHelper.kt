@@ -409,6 +409,17 @@ object SharedPrefsHelper {
         mUniquePrefs!!.edit().putString(PREF_KEY_YT_PRODUCTIVE_TIME_BY_DAY, root.toString()).apply()
     }
 
+    /** Returns today's productive YouTube watch time (seconds) for [packageName]. */
+    @Synchronized
+    fun getYtProductiveScreenTime(context: Context, packageName: String): Long {
+        if (packageName.isEmpty()) return 0L
+        checkAndInitializeUniquePrefs(context)
+        val root = parseYoutubeProductiveByDay()
+        val todayKey = formatLocalDateKey(System.currentTimeMillis())
+        val dayObj = root.optJSONObject(todayKey) ?: return 0L
+        return (dayObj.optLong(packageName, 0L) / 1000L).coerceAtLeast(0L)
+    }
+
     /** Returns JSON mapping `yyyy-MM-dd` -> `{packageName: seconds}` for the given interval. */
     @Synchronized
     fun getYoutubeProductiveScreenTimeByDayJson(

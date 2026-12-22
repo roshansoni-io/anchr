@@ -3,6 +3,7 @@ package com.mindful.android.utils
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -61,6 +62,36 @@ object AppUtils {
         )
     }
 
+
+    fun getAppLabel(
+        context: Context,
+        packageName: String,
+        flags: Int = 0,
+    ): String {
+        val packageManager = context.packageManager
+        return runCatching {
+            val info = packageManager.getApplicationInfo(packageName, flags)
+            packageManager.getApplicationLabel(info).toString()
+        }.getOrDefault(packageName)
+    }
+
+    fun getAppLabelAndIcon(
+        context: Context,
+        packageName: String,
+        flags: Int = PackageManager.GET_META_DATA,
+    ): Pair<String, Drawable?> {
+        val packageManager = context.packageManager
+        val info = runCatching {
+            packageManager.getApplicationInfo(packageName, flags)
+        }.getOrNull()
+        val appName = info?.let {
+            runCatching { packageManager.getApplicationLabel(it).toString() }.getOrNull()
+        } ?: packageName
+        val appIcon = info?.let {
+            runCatching { packageManager.getApplicationIcon(it) }.getOrNull()
+        }
+        return appName to appIcon
+    }
 
     /**
      * Get the current app version.
