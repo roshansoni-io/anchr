@@ -11,7 +11,6 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
@@ -146,7 +145,7 @@ class _DurationPickerDialog extends StatefulWidget {
     this.showActionButton = true,
 
     // ignore: unused_element_parameter
-    this.minuteInterval = 1,
+    this.minuteInterval = 15,
   });
 
   final Widget icon;
@@ -164,10 +163,53 @@ class _DurationPickerDialog extends StatefulWidget {
 }
 
 class _DurationPickerDialogState extends State<_DurationPickerDialog> {
-  Duration? _selectedDuration;
+  static const int _maxHours = 24;
+  static const double _itemExtent = 32;
+
+  late final List<int> _minuteValues;
+  late final FixedExtentScrollController _hourController;
+  late final FixedExtentScrollController _minuteController;
+  late int _selectedHours;
+  late int _selectedMinutes;
+
+  @override
+  void initState() {
+    super.initState();
+    final interval = widget.minuteInterval;
+    _minuteValues = [
+      for (var m = 0; m < 60; m += interval) m,
+    ];
+
+    final totalMinutes = (widget.initialTimeInSec / 60).round();
+    final snappedMinutes = ((totalMinutes / interval).round() * interval)
+        .clamp(0, (_maxHours * 60) - interval);
+
+    _selectedHours = snappedMinutes ~/ 60;
+    _selectedMinutes = snappedMinutes % 60;
+
+    final minuteIndex = _minuteValues.indexOf(_selectedMinutes);
+    _hourController = FixedExtentScrollController(initialItem: _selectedHours);
+    _minuteController = FixedExtentScrollController(
+      initialItem: minuteIndex >= 0 ? minuteIndex : 0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _hourController.dispose();
+    _minuteController.dispose();
+    super.dispose();
+  }
+
+  int get _selectedDurationSecs => (_selectedHours * 60 + _selectedMinutes) * 60;
 
   @override
   Widget build(BuildContext context) {
+    final textStyle = TextStyle(
+      fontSize: 21,
+      color: Theme.of(context).colorScheme.onSurface,
+    );
+
     return SafeArea(
       child: Container(
         margin: const EdgeInsets.all(48),
@@ -181,9 +223,9 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
               title: StyledText(widget.title, fontSize: 16),
               insetPadding: EdgeInsets.zero,
               content: Container(
-                width: MediaQuery.of(context).size.width,
+                width: MediaQuery.sizeOf(context).width,
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.6,
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.6,
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -192,13 +234,30 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
                       Container(
                         height: 124,
                         margin: const EdgeInsets.symmetric(vertical: 12),
-                        child: CupertinoTimerPicker(
-                          itemExtent: 32,
-                          minuteInterval: widget.minuteInterval,
-                          mode: CupertinoTimerPickerMode.hm,
-                          initialTimerDuration: widget.initialTimeInSec.seconds,
-                          onTimerDurationChanged: (val) =>
-                              _selectedDuration = val,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: _DurationWheel(
+                                controller: _hourController,
+                                itemExtent: _itemExtent,
+                                values: List.generate(_maxHours, (i) => i),
+                                unit: 'h',
+                                textStyle: textStyle,
+                                onChanged: (h) => _selectedHours = h,
+                              ),
+                            ),
+                            Expanded(
+                              child: _DurationWheel(
+                                controller: _minuteController,
+                                itemExtent: _itemExtent,
+                                values: _minuteValues,
+                                unit: 'min',
+                                textStyle: textStyle,
+                                onChanged: (m) => _selectedMinutes = m,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       18.vBox,
@@ -229,12 +288,46 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
                   child: Text(widget.positiveButtonLabel),
                   onPressed: () => Navigator.maybePop(
                     context,
-                    _selectedDuration?.inSeconds ?? widget.initialTimeInSec,
+                    _selectedDurationSecs,
                   ),
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DurationWheel extends StatelessWidget {
+  const _DurationWheel({
+    required this.controller,
+    required this.itemExtent,
+    required this.values,
+    required this.unit,
+    required this.textStyle,
+    required this.onChanged,
+  });
+
+  final FixedExtentScrollController controller;
+  final double itemExtent;
+  final List<int> values;
+  final String unit;
+  final TextStyle? textStyle;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPicker.builder(
+      scrollController: controller,
+      itemExtent: itemExtent,
+      onSelectedItemChanged: (index) => onChanged(values[index]),
+      childCount: values.length,
+      itemBuilder: (context, index) => Center(
+        child: Text(
+          '${values[index]} $unit',
+          style: textStyle,
         ),
       ),
     );

@@ -47,13 +47,13 @@ class ScaffoldShell extends StatefulWidget {
 class _ScaffoldShellState extends State<ScaffoldShell>
     with SingleTickerProviderStateMixin {
   final _isBottomNavVisible = ValueNotifier<bool>(true);
+  late final ValueNotifier<int> _liveTabIndex;
   late final TabController _tabController;
   late final List<ValueNotifier<double>> _tabAppBarOffsets;
   late final List<double> _tabWholeOffsets;
 
   late final bool _haveMultiTabs = widget.items.length > 1;
   int _selectedTabIndex = 0;
-  int _liveTabIndex = 0;
   final List<int> _tabHistory = [];
   bool _isNavigatingBack = false;
   DateTime? _lastBackPressedAt;
@@ -64,7 +64,7 @@ class _ScaffoldShellState extends State<ScaffoldShell>
 
     /// Resolve initial tab index
     _selectedTabIndex = (widget.initialTab ?? 0) % widget.items.length;
-    _liveTabIndex = _selectedTabIndex;
+    _liveTabIndex = ValueNotifier<int>(_selectedTabIndex);
     _tabAppBarOffsets = List.generate(
       widget.items.length,
       (_) => ValueNotifier<double>(0),
@@ -90,11 +90,9 @@ class _ScaffoldShellState extends State<ScaffoldShell>
       if (_tabHistory.length > 20) _tabHistory.removeAt(0);
     }
     _isNavigatingBack = false;
-    setState(() {
-      _selectedTabIndex = _tabController.index;
-      _liveTabIndex = _tabController.index;
-      _isBottomNavVisible.value = true;
-    });
+    _selectedTabIndex = _tabController.index;
+    _liveTabIndex.value = _tabController.index;
+    _isBottomNavVisible.value = true;
   }
 
   void _onTabAnimationChanged() {
@@ -104,10 +102,8 @@ class _ScaffoldShellState extends State<ScaffoldShell>
         : (_tabController.animation?.value ?? _tabController.index.toDouble())
             .round()
             .clamp(0, widget.items.length - 1);
-    if (_liveTabIndex == nextIndex) return;
-    setState(() {
-      _liveTabIndex = nextIndex;
-    });
+    if (_liveTabIndex.value == nextIndex) return;
+    _liveTabIndex.value = nextIndex;
   }
 
   @override
@@ -115,6 +111,7 @@ class _ScaffoldShellState extends State<ScaffoldShell>
     _tabController.animation?.removeListener(_onTabAnimationChanged);
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
+    _liveTabIndex.dispose();
     _isBottomNavVisible.dispose();
     for (final offset in _tabAppBarOffsets) {
       offset.dispose();
@@ -168,8 +165,11 @@ class _ScaffoldShellState extends State<ScaffoldShell>
         _handleRootBackPress();
       },
       child: Scaffold(
-        floatingActionButton:
-            widget.items[_liveTabIndex].fab ?? const SizedBox.shrink(),
+        floatingActionButton: ValueListenableBuilder<int>(
+          valueListenable: _liveTabIndex,
+          builder: (context, index, _) =>
+              widget.items[index].fab ?? const SizedBox.shrink(),
+        ),
         floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
         extendBody: true,
         extendBodyBehindAppBar: true,
@@ -179,50 +179,56 @@ class _ScaffoldShellState extends State<ScaffoldShell>
           physics: const BouncingScrollPhysics(),
           children: List.generate(
             widget.items.length,
-            (i) => NotificationListener<ScrollNotification>(
-              onNotification: (notification) {
-                if (notification is ScrollUpdateNotification) {
-                  /// Add app bar offset if current scroll offset is from body
-                  final currentOffset = notification.metrics.pixels +
-                      (notification.depth == 1
-                          ? _tabAppBarOffsets[i].value
-                          : 0);
+            (i) {
+              final tabView = NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is ScrollUpdateNotification) {
+                    /// Add app bar offset if current scroll offset is from body
+                    final currentOffset = notification.metrics.pixels +
+                        (notification.depth == 1
+                            ? _tabAppBarOffsets[i].value
+                            : 0);
 
-                  /// Show/Hide bottom bar for the active tab only
-                  if (i == _liveTabIndex) {
-                    if (currentOffset >= widget.appBarExpandedHeight &&
-                        (currentOffset >= _tabWholeOffsets[i] + 1)) {
-                      _isBottomNavVisible.value = false;
-                    } else if (currentOffset <= _tabWholeOffsets[i] - 1) {
-                      _isBottomNavVisible.value = true;
+                    /// Show/Hide bottom bar for the active tab only
+                    if (i == _liveTabIndex.value) {
+                      if (currentOffset >= widget.appBarExpandedHeight &&
+                          (currentOffset >= _tabWholeOffsets[i] + 1)) {
+                        _isBottomNavVisible.value = false;
+                      } else if (currentOffset <= _tabWholeOffsets[i] - 1) {
+                        _isBottomNavVisible.value = true;
+                      }
+                    }
+
+                    /// Cache offset for whole screen
+                    if (currentOffset != 0) {
+                      _tabWholeOffsets[i] = currentOffset;
+                    }
+
+                    /// Cache offset for just the app bar only
+                    if (notification.depth == 0 && currentOffset != 0) {
+                      _tabAppBarOffsets[i].value = currentOffset;
                     }
                   }
-
-                  /// Cache offset for whole screen
-                  if (currentOffset != 0) {
-                    _tabWholeOffsets[i] = currentOffset;
-                  }
-
-                  /// Cache offset for just the app bar only
-                  if (notification.depth == 0 && currentOffset != 0) {
-                    _tabAppBarOffsets[i].value = currentOffset;
-                  }
-                }
-                return false;
-              },
-              child: NestedScrollView(
-                physics: const BouncingScrollPhysics(),
-                headerSliverBuilder: (_, innerBoxIsScrolled) =>
-                    [_sliverAppBar(i, innerBoxIsScrolled)],
-                body: TabControllerProvider(
-                  controller: _tabController,
-                  child: Padding(
-                    padding: widget.bodyPadding,
-                    child: widget.items[i].sliverBody,
+                  return false;
+                },
+                child: NestedScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  headerSliverBuilder: (_, innerBoxIsScrolled) =>
+                      [_sliverAppBar(i, innerBoxIsScrolled)],
+                  body: TabControllerProvider(
+                    controller: _tabController,
+                    child: Padding(
+                      padding: widget.bodyPadding,
+                      child: widget.items[i].sliverBody,
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+
+              return _haveMultiTabs
+                  ? _KeepAliveTab(child: RepaintBoundary(child: tabView))
+                  : tabView;
+            },
           ),
         ),
       ),
@@ -313,17 +319,40 @@ class _ScaffoldShellState extends State<ScaffoldShell>
           ),
         ),
       ),
-      child: FloatingPillNav(
-        items: widget.items,
-        selectedIndex: _liveTabIndex,
-        tabController: _tabController,
-        onDestinationSelected: (index) => _tabController.animateTo(
-          index,
-          duration: AppConstants.defaultAnimDuration,
-          curve: AppConstants.defaultCurve,
+      child: RepaintBoundary(
+        child: FloatingPillNav(
+          items: widget.items,
+          selectedIndex: _selectedTabIndex,
+          tabController: _tabController,
+          onDestinationSelected: (index) => _tabController.animateTo(
+            index,
+            duration: AppConstants.defaultAnimDuration,
+            curve: AppConstants.defaultCurve,
+          ),
         ),
       ),
     );
+  }
+}
+
+class _KeepAliveTab extends StatefulWidget {
+  const _KeepAliveTab({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAliveTab> createState() => _KeepAliveTabState();
+}
+
+class _KeepAliveTabState extends State<_KeepAliveTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

@@ -454,6 +454,10 @@ class _ScheduleDashboardScreenState
                     value: 5,
                   ),
                   DefaultDropdownItem(
+                    label: context.locale.schedule_reminder_mins_label(10),
+                    value: 10,
+                  ),
+                  DefaultDropdownItem(
                     label: context.locale.schedule_reminder_mins_label(15),
                     value: 15,
                   ),
