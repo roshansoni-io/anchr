@@ -290,16 +290,31 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
 
   /// Adds or removes an app from the distracting apps list.
   /// Updates the session service if an active session is present.
-  void insertRemoveDistractingApp(String appPackage, bool shouldInsert) async {
+  void insertRemoveDistractingApp(String appPackage, bool shouldInsert) =>
+      updateDistractingApps([appPackage], shouldInsert);
+
+  /// Adds or removes multiple apps from the distracting apps list in one update.
+  /// Updates the session service if an active session is present.
+  void updateDistractingApps(
+    Iterable<String> appPackages,
+    bool shouldInsert,
+  ) async {
+    final targets = appPackages.toSet();
+    if (targets.isEmpty) return;
+
+    final current = state.focusProfile.distractingApps;
+    final currentSet = current.toSet();
+    final next = shouldInsert
+        ? [
+            ...current,
+            ...targets.where((pkg) => !currentSet.contains(pkg)),
+          ]
+        : current.where((pkg) => !targets.contains(pkg)).toList();
+
+    if (next.length == current.length) return;
+
     state = state.copyWith(
-      focusProfile: state.focusProfile.copyWith(
-        distractingApps: shouldInsert
-            ? [...state.focusProfile.distractingApps, appPackage]
-            : [
-                ...state.focusProfile.distractingApps
-                    .where((e) => e != appPackage)
-              ],
-      ),
+      focusProfile: state.focusProfile.copyWith(distractingApps: next),
     );
 
     _updateFocusProfileInDb();
