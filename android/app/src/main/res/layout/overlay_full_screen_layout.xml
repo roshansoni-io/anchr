@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!--  Background  -->
     <View
         android:id="@+id/overlay_background"
         android:layout_width="match_parent"
@@ -19,276 +18,147 @@
         android:gravity="bottom"
         android:orientation="vertical">
 
-        <!-- Quote Panel-->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp">
-
-            <!-- Quote -->
-            <TextView
-                android:id="@+id/overlay_sheet_quote"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-condensed"
-                android:gravity="start"
-                android:text='"The secret of health for both mind and body is not to mourn for the past, nor to worry about the future, but to live the present moment wisely and earnestly"'
-                android:textColor="@color/textSecondary"
-                android:textSize="16sp"
-                android:textStyle="italic"
-                tools:ignore="HardcodedText,RtlHardcoded" />
-
-            <!-- Author -->
-            <TextView
-                android:id="@+id/overlay_sheet_quote_author"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="cursive"
-                android:gravity="end"
-                android:text="Buddha"
-                android:textColor="@color/accent"
-                android:textSize="24sp"
-                android:textStyle="bold|italic"
-                tools:ignore="HardcodedText,RtlHardcoded" />
-
-        </LinearLayout>
-
-
-        <!-- Bottom Sheet -->
         <LinearLayout
             android:id="@+id/overlay_sheet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:background="@drawable/shape_rounded_top_lg"
-            android:backgroundTint="@color/tertiaryContainer"
+            android:background="@drawable/overlay_sheet_bg"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="0dp">
+            android:paddingHorizontal="24dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp">
 
-            <!--  Sheet handle-->
             <View
-                android:layout_width="48dp"
-                android:layout_height="6dp"
+                android:layout_width="36dp"
+                android:layout_height="4dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginVertical="8dp"
-                android:background="@drawable/shape_rounded_sm"
-                android:backgroundTint="@color/primaryContainer" />
+                android:layout_marginBottom="24dp"
+                android:background="@drawable/overlay_handle_bg" />
 
             <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:overScrollMode="always">
+                android:overScrollMode="never"
+                android:scrollbars="none">
 
-                <!--  Sheet body    -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingTop="8dp">
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
+                    <ImageView
+                        android:id="@+id/overlay_sheet_app_icon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/overlay_icon_bg"
+                        android:clipToOutline="true"
+                        android:contentDescription="@string/app_name"
+                        android:scaleType="centerCrop"
+                        android:src="@mipmap/ic_launcher"
+                        tools:ignore="UnusedAttribute" />
 
-                    <!--  Main card  -->
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/overlay_sheet_app_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:alpha="0.65"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/app_name"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/overlay_sheet_limit_type"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/app_paused_restriction_limit_reached"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/overlay_sheet_limit_info"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/shape_rounded_md"
-                        android:backgroundTint="@color/secondaryContainer"
-                        android:orientation="vertical">
+                        android:layout_marginTop="6dp"
+                        android:alpha="0.72"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/overlay_subtitle_app_limit_reached"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="14sp" />
 
-                        <!--  Header row  -->
+                    <!-- Slim progress bar -->
+                    <LinearLayout
+                        android:id="@+id/overlay_sheet_limit_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <ProgressBar
+                            android:id="@+id/overlay_sheet_limit_progress"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:indeterminate="false"
+                            android:max="100"
+                            android:progress="50"
+                            android:progressDrawable="@drawable/overlay_progress_bar" />
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
+                            android:layout_marginTop="8dp"
                             android:orientation="horizontal">
 
-                            <!--   App icon   -->
-                            <ImageView
-                                android:id="@+id/overlay_sheet_app_icon"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:background="@drawable/shape_rounded_sm"
-                                android:clipToOutline="true"
-                                android:contentDescription="@string/app_name"
-                                android:padding="0dp"
-                                android:src="@mipmap/ic_launcher"
-                                tools:ignore="UnusedAttribute" />
-
-                            <!--   App info column  -->
-                            <LinearLayout
+                            <TextView
+                                android:id="@+id/overlay_sheet_limit_spent"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_gravity="center_vertical"
                                 android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:paddingHorizontal="12dp">
+                                android:alpha="0.72"
+                                android:textColor="@color/textSecondary"
+                                android:textSize="13sp"
+                                tools:text="30m used" />
 
-                                <!--   App name   -->
-                                <TextView
-                                    android:id="@+id/overlay_sheet_app_name"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="@color/textPrimary"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold" />
-
-                                <!--   Limit type   -->
-                                <TextView
-                                    android:id="@+id/overlay_sheet_limit_type"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/focus_session_notification_title"
-                                    android:textColor="@color/textSecondary"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
-
-                            <!--  Emergency button    -->
-                            <Button
-                                android:id="@+id/overlay_sheet_btn_emergency"
+                            <TextView
+                                android:id="@+id/overlay_sheet_limit_left"
                                 android:layout_width="wrap_content"
-                                android:layout_height="40dp"
-                                android:background="@drawable/shape_rounded_md"
-                                android:backgroundTint="@color/primaryContainer"
-                                android:paddingVertical="0dp"
-                                android:text="@string/app_paused_overlay_button_emergency"
-                                android:textAllCaps="false"
-                                android:textColor="@color/textPrimary"
-                                android:visibility="gone" />
-
-                        </LinearLayout>
-
-                        <!-- Divider -->
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="2dp"
-                            android:layout_marginTop="12dp"
-                            android:background="@color/primaryContainer" />
-
-                        <!--   Exhausted limit text   -->
-                        <TextView
-                            android:id="@+id/overlay_sheet_limit_info"
-
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingVertical="12dp"
-                            android:text="@string/app_paused_reason_app_timer_left"
-                            android:textColor="@color/textSecondary"
-                            android:textSize="14sp" />
-
-                        <!--   Within limit content   -->
-                        <LinearLayout
-                            android:id="@+id/overlay_sheet_limit_container"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-
-                            <!-- Progress bar -->
-                            <ProgressBar
-                                android:id="@+id/overlay_sheet_limit_progress"
-                                style="?android:attr/progressBarStyleHorizontal"
-                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginVertical="10dp"
-                                android:indeterminate="false"
-                                android:max="100"
-                                android:minHeight="32dp"
-                                android:progress="50"
-                                android:progressDrawable="@drawable/progress_bar" />
-
-                            <!-- Limit spent and left-->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="start"
-                                android:orientation="horizontal">
-
-                                <!--  Limit spent  -->
-                                <LinearLayout
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="vertical">
-
-                                    <!--  Time text  -->
-                                    <TextView
-                                        android:id="@+id/overlay_sheet_limit_spent"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="12h 10m"
-                                        android:textColor="@color/textPrimary"
-                                        android:textSize="20sp"
-                                        android:textStyle="bold"
-                                        tools:ignore="HardcodedText" />
-
-                                    <!--  spent text  -->
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="@string/app_paused_overlay_label_spent_today"
-                                        android:textColor="@color/textSecondary"
-                                        android:textSize="12sp" />
-                                </LinearLayout>
-
-                                <!-- Spacer -->
-                                <View
-                                    android:layout_width="0dp"
-                                    android:layout_height="0dp"
-                                    android:layout_weight="1" />
-
-                                <!--  Limit left -->
-                                <LinearLayout
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="end"
-                                    android:orientation="vertical">
-
-                                    <!--  Time text  -->
-                                    <TextView
-                                        android:id="@+id/overlay_sheet_limit_left"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="11h 50m"
-                                        android:textColor="@color/textPrimary"
-                                        android:textSize="20sp"
-                                        android:textStyle="bold"
-                                        tools:ignore="HardcodedText" />
-
-                                    <!--  left text  -->
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="@string/app_paused_overlay_label_left_today"
-                                        android:textColor="@color/textSecondary"
-                                        android:textSize="12sp" />
-                                </LinearLayout>
-                            </LinearLayout>
+                                android:alpha="0.72"
+                                android:textColor="@color/textSecondary"
+                                android:textSize="13sp"
+                                tools:text="0m left" />
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Reminder options -->
+                    <!-- Time allowance / reminder options -->
                     <LinearLayout
                         android:id="@+id/overlay_sheet_limit_options_use_more"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
                         android:orientation="vertical"
                         android:visibility="gone">
 
-                        <!--  Text asking to keep using  -->
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:alpha="0.65"
                             android:gravity="center_horizontal"
-                            android:paddingVertical="24dp"
-                            android:text="@string/app_paused_overlay_ask_need_more_time"
-                            android:textColor="@color/textSecondary" />
+                            android:text="@string/overlay_label_use_for"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="13sp" />
 
-
-                        <!-- Options for reminder -->
                         <GridLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -297,92 +167,120 @@
                             android:rowOrderPreserved="true"
                             android:useDefaultMargins="false">
 
-                            <!--   2 minutes reminder     -->
                             <Button
                                 android:id="@+id/overlay_sheet_reminder_option_btn_two_mins"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="46dp"
                                 android:layout_rowWeight="1"
                                 android:layout_columnWeight="1"
                                 android:layout_margin="4dp"
-                                android:background="@drawable/shape_rounded_md"
-                                android:backgroundTint="@color/primaryContainer"
+                                android:background="@drawable/overlay_chip_bg"
+                                android:stateListAnimator="@null"
                                 android:text="@string/app_paused_overlay_button_two_minutes"
                                 android:textAllCaps="false"
-                                android:textColor="@color/textSecondary"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="14sp"
                                 android:visibility="gone" />
 
-                            <!--   5 minutes reminder     -->
                             <Button
                                 android:id="@+id/overlay_sheet_reminder_option_btn_five_mins"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="46dp"
                                 android:layout_rowWeight="1"
                                 android:layout_columnWeight="1"
                                 android:layout_margin="4dp"
-                                android:background="@drawable/shape_rounded_md"
-                                android:backgroundTint="@color/primaryContainer"
+                                android:background="@drawable/overlay_chip_bg"
+                                android:stateListAnimator="@null"
                                 android:text="@string/app_paused_overlay_button_five_minutes"
                                 android:textAllCaps="false"
-                                android:textColor="@color/textSecondary"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="14sp"
                                 android:visibility="gone" />
 
-                            <!--   10 minutes reminder     -->
                             <Button
                                 android:id="@+id/overlay_sheet_reminder_option_btn_ten_mins"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="46dp"
                                 android:layout_rowWeight="1"
                                 android:layout_columnWeight="1"
                                 android:layout_margin="4dp"
-                                android:background="@drawable/shape_rounded_md"
-                                android:backgroundTint="@color/primaryContainer"
+                                android:background="@drawable/overlay_chip_bg"
+                                android:stateListAnimator="@null"
                                 android:text="@string/app_paused_overlay_button_ten_minutes"
                                 android:textAllCaps="false"
-                                android:textColor="@color/textSecondary"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="14sp"
                                 android:visibility="gone" />
 
-                            <!--   20 minutes reminder     -->
                             <Button
                                 android:id="@+id/overlay_sheet_reminder_option_btn_twenty_mins"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="46dp"
                                 android:layout_rowWeight="1"
                                 android:layout_columnWeight="1"
                                 android:layout_margin="4dp"
-                                android:background="@drawable/shape_rounded_md"
-                                android:backgroundTint="@color/primaryContainer"
+                                android:background="@drawable/overlay_chip_bg"
+                                android:stateListAnimator="@null"
                                 android:text="@string/app_paused_overlay_button_twenty_minutes"
                                 android:textAllCaps="false"
-                                android:textColor="@color/textSecondary"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="14sp"
                                 android:visibility="gone" />
                         </GridLayout>
                     </LinearLayout>
 
-                    <!-- Close app button -->
-                    <Button
-                        android:id="@+id/overlay_sheet_btn_close_app"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/shape_rounded_md"
-                        android:backgroundTint="@color/accent"
-                        android:text="@string/app_paused_overlay_button_close_app"
-                        android:textAllCaps="false"
-                        android:textColor="@color/secondaryContainer" />
+                        android:layout_marginTop="24dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
 
-                    <!-- Made in India -->
-                    <TextView
-                        android:id="@+id/overlay_sheet_made"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:layout_marginBottom="32dp"
-                        android:gravity="center"
-                        android:text="Made with ♥️ in 🇮🇳"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="12sp"
-                        tools:ignore="HardcodedText" />
+                        <!-- Secondary action (Start Productive mode / Turn on Accessibility) -->
+                        <Button
+                            android:id="@+id/overlay_sheet_btn_productive_mode"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/overlay_btn_secondary"
+                            android:stateListAnimator="@null"
+                            android:text="@string/app_paused_overlay_button_start_productive_mode"
+                            android:textAllCaps="false"
+                            android:textColor="@color/textPrimary"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <!-- Primary action (Close app) -->
+                        <Button
+                            android:id="@+id/overlay_sheet_btn_close_app"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:background="@drawable/overlay_btn_primary"
+                            android:stateListAnimator="@null"
+                            android:text="@string/app_paused_overlay_button_close_app"
+                            android:textAllCaps="false"
+                            android:textColor="@color/surface"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <!-- Low-emphasis emergency link -->
+                        <Button
+                            android:id="@+id/overlay_sheet_btn_emergency"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="8dp"
+                            android:alpha="0.65"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:paddingHorizontal="20dp"
+                            android:stateListAnimator="@null"
+                            android:text="@string/app_paused_overlay_button_emergency"
+                            android:textAllCaps="false"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
                 </LinearLayout>
             </ScrollView>
         </LinearLayout>

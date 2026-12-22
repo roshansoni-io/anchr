@@ -43,6 +43,18 @@
     <string name="app_paused_reason_launch_count_out">You\'ve reached the maximum number of launches for this app today. It\'s time to step away and refocus on your priorities.</string>
     <string name="app_paused_reason_app_timer_left">You\'ve been using this app for a while now. Let\'s shift gears and take a break from the screen and focus on something productive.</string>
     <string name="app_paused_reason_app_timer_out">You\'ve hit your daily limit on this app. Embrace this opportunity to supercharge your productivity.</string>
+    <string name="overlay_subtitle_app_limit_reached">You\'ve used today\'s limit.</string>
+    <string name="overlay_subtitle_youtube_limit_reached">Start Productive mode for allowed channels.</string>
+    <string name="overlay_subtitle_group_limit_reached" formatted="true">\'%s\' group limit reached.</string>
+    <string name="overlay_subtitle_launch_limit_reached">Daily launch limit reached.</string>
+    <string name="overlay_subtitle_timer_left">Choose time to continue.</string>
+    <string name="overlay_subtitle_group_timer_left" formatted="true">\'%s\' group · take a break.</string>
+    <string name="overlay_subtitle_focus_session">Paused during your focus session.</string>
+    <string name="overlay_subtitle_active_period">Available during active hours.</string>
+    <string name="overlay_subtitle_youtube_accessibility">Needed to allow productive YouTube channels.</string>
+    <string name="overlay_label_use_for">Continue for</string>
+    <string name="overlay_label_spent" formatted="true">%s used</string>
+    <string name="overlay_label_left" formatted="true">%s left</string>
     <string name="app_paused_reason_app_active_period_over">Access to this app is currently paused because it\'s outside your set active hours. Take this time to focus on what matters most, and check back during the allowed time.</string>
     <string name="app_paused_reason_group_timer_left" formatted="true">You\'ve been using apps from the \'%s\' group for a while now. It\'s time to take a step back and concentrate on your tasks, not your screen.</string>
     <string name="app_paused_reason_group_timer_out" comment="Group name as placeholder" formatted="true">You\'ve reached the total time limit for the \'%s\' group today. Take a break and recharge your focus.</string>
@@ -52,12 +64,14 @@
     <string name="app_paused_restriction_youtube_accessibility">Accessibility required</string>
     <string name="app_paused_restriction_launch_count">Launch count</string>
     <string name="app_paused_restriction_app_timer">App timer</string>
+    <string name="app_paused_restriction_limit_reached">App limit reached</string>
     <string name="app_paused_restriction_app_active_period">App active period</string>
     <string name="app_paused_restriction_group_timer">Group timer</string>
     <string name="app_paused_restriction_group_active_period">Group active period</string>
 
     <string name="app_paused_overlay_button_emergency">Emergency</string>
     <string name="app_paused_overlay_button_enable_accessibility">Turn on Accessibility</string>
+    <string name="app_paused_overlay_button_start_productive_mode">Start Productive mode</string>
     <string name="app_paused_overlay_label_spent_today">Spent today</string>
     <string name="app_paused_overlay_label_left_today">Left today</string>
     <string name="app_paused_overlay_ask_need_more_time">Need a few more minutes?</string>
