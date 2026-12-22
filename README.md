@@ -2,7 +2,6 @@
   <img src="docs/assets/anchr.png" width="112" alt="anchr app icon" />
 
   <h1>anchr</h1>
-  <p><strong>Stay anchored to what matters.</strong></p>
   <p>A private, open-source focus and digital wellbeing app for Android — no ads, no accounts, no tracking.</p>
 
   <p>
@@ -27,9 +26,15 @@
 - **Screen-time limits** — Daily limits for individual apps or groups, with Invincible Mode to lock restrictions once a limit is hit.
 - **Usage insights** — Weekly breakdowns of screen time, app usage, and network data usage.
 - **App & internet blocking** — Block distracting apps, cut off their internet access via Android's local VPN, and filter adult content.
+- **Shorts & Reels blocking** — Block reels from instagram, shorts from all youtube clients and other apps.
+- **YouTube Productive mode** — Keep YouTube useful: allow videos only from a list of channels you choose, while Shorts are blocked and browsing stays available.
 - **Notification controls** — Batch, schedule, or mute notifications to cut down interruptions.
 - **Automatic schedules** — Day-and-time focus rules with DND, reminders, alarms, and per-schedule app lists.
 - **Parental controls** — Lock restrictions with device-admin permissions, biometrics, and tamper-resistant settings.
+
+### YouTube Productive mode
+
+Productive mode restricts the YouTube app and other clients like revanced and morphe to an allowlist of channels.
 
 ## Install
 
