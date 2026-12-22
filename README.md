@@ -34,7 +34,7 @@
 
 ### YouTube Productive mode
 
-Productive mode restricts the YouTube app and other clients like revanced and morphe to an allowlist of channels.
+Productive mode restricts the YouTube app and other clients like revanced and morphe to an allowlist of channels. Shorts and videos from channels not on your list are blocked, while browsing and channel search stay available. Focus Mode enforces productive mode, and productive YouTube time is tracked separately from distracting screen time.
 
 ## Install
 
@@ -59,7 +59,7 @@ anchr works entirely offline and collects no personal data. The Android `INTERNE
 Requires Flutter (stable), JDK 17, and the Android SDK.
 
 ```sh
-git clone [https://github.com/roshansoni-io/anchr.git](https://github.com/roshansoni-io/anchr.git)
+git clone https://github.com/roshansoni-io/anchr.git
 cd anchr
 bash tool/fetch_sqlite.sh
 flutter pub get

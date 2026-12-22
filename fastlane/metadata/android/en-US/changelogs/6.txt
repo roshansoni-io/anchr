@@ -1,0 +1,5 @@
+Focus Mode now separates apps into Distracting and Others sections with per-section counts and search.
+
+The tracker notification now shows the active app and today's screen time, including distracting YouTube time. The app-limit overlay has a cleaner layout, a YouTube productive mode prompt, and button cooldowns on timer extensions.
+
+Timer picker wheels use 15-minute increments, the schedule editing crash is fixed, and accessibility tracking and tab switching are more reliable.

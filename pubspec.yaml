@@ -2,7 +2,7 @@ name: mindful
 description: anchr — stay anchored to what matters.
 homepage: https://github.com/roshansoni-io/anchr
 publish_to: "none"
-version: 1.2.0+5
+version: 1.3.0+6
 
 environment:
   sdk: "^3.12.0"

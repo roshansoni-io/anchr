@@ -23,23 +23,61 @@ class ChangeLogsData {
   /// Returns a formatted list with version headers and their respective logs
   List<dynamic> getFormattedChangeLogs() {
     List<dynamic> formattedList = [];
-    _allChangeLogs.forEach(
-      (version, logs) {
-        formattedList.add(version);
-        formattedList.addAll(logs);
-      },
-    );
+    _allChangeLogs.forEach((version, logs) {
+      formattedList.add(version);
+      formattedList.addAll(logs);
+    });
     return formattedList;
   }
 
   /// Map of all app versions and the list of[ChangeLog]
   late final Map<String, List<ChangeLog>> _allChangeLogs = {
-    MethodChannelService.instance.deviceInfo.mindfulVersion: _v1_2_0,
+    MethodChannelService.instance.deviceInfo.mindfulVersion: _v1_3_0,
+    "v1.2.0": _v1_2_0,
     "v1.1.0": _v1_1_0,
     "v1.0.2": _latest,
     "v1.2.8": _v1_2_8,
     "v1.2.4": _v1_2_4,
   };
+
+  /// Change logs for 1.3.0
+  final List<ChangeLog> _v1_3_0 = const [
+    ChangeLog(
+      icon: FluentIcons.apps_20_filled,
+      label: "Focus Mode app sections",
+      bulletPoints: [
+        "Distracting and Others sections with selected/total counts.",
+        "Distracting apps are auto-selected on fresh profiles.",
+        "Sections stay in place while toggling and expand during search.",
+      ],
+    ),
+    ChangeLog(
+      icon: FluentIcons.alert_20_filled,
+      label: "Live tracker notification",
+      bulletPoints: [
+        "See the active app and today's screen time at a glance.",
+        "Daily total includes distracting YouTube screen time.",
+      ],
+    ),
+    ChangeLog(
+      icon: FluentIcons.app_title_20_filled,
+      label: "Redesigned app-limit overlay",
+      bulletPoints: [
+        "Cleaner layout with a prompt to start YouTube productive mode.",
+        "Button cooldowns break impulsive timer extensions.",
+        "Non-repeating 15-minute timer picker.",
+      ],
+    ),
+    ChangeLog(
+      icon: FluentIcons.shield_keyhole_20_filled,
+      label: "Reliability & fixes",
+      bulletPoints: [
+        "Fixed the Evening Wind-Down schedule edit crash.",
+        "Reduced accessibility service kill risk and fixed app-switch tracking.",
+        "Smoother tab switching without rebuilds or empty-state flashes.",
+      ],
+    ),
+  ];
 
   /// Change logs for 1.2.0
   final List<ChangeLog> _v1_2_0 = const [
@@ -109,8 +147,8 @@ class ChangeLogsData {
       icon: FluentIcons.target_arrow_20_filled,
       label: "Quick Focus Tile",
       onTap: (ctx) async {
-        final isSuccess =
-            await MethodChannelService.instance.promptForQuickTile();
+        final isSuccess = await MethodChannelService.instance
+            .promptForQuickTile();
 
         if (!ctx.mounted) return;
 
@@ -145,7 +183,7 @@ class ChangeLogsData {
         "One tap to Batched Notifications.",
         "One tap to Focus Mode.",
         "Automate with third party apps.",
-        "Press and hold app icon for options."
+        "Press and hold app icon for options.",
       ],
     ),
     const ChangeLog(
@@ -209,10 +247,7 @@ class ChangeLogsData {
     const ChangeLog(
       icon: FluentIcons.prohibited_20_filled,
       label: "App restrictions",
-      bulletPoints: [
-        "New app launch count limit.",
-        "New active period limit.",
-      ],
+      bulletPoints: ["New app launch count limit.", "New active period limit."],
     ),
     ChangeLog(
       icon: FluentIcons.prohibited_multiple_20_filled,
@@ -228,9 +263,7 @@ class ChangeLogsData {
     const ChangeLog(
       icon: FluentIcons.data_pie_20_filled,
       label: "Usage exclusion",
-      bulletPoints: [
-        "Exclude apps from total screen usage.",
-      ],
+      bulletPoints: ["Exclude apps from total screen usage."],
     ),
   ];
 }

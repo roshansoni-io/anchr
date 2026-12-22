@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.0 - 2026-12-22
+
+### Added
+
+- **Distracting & Others sections on Focus:** Focus Mode now separates apps into collapsible **Distracting** (expanded) and **Others** (collapsed) sections with per-section `selected/total` counts, auto-selects distracting apps on fresh profiles, keeps apps in place while toggling, and auto-expands both sections during search.
+- **Live usage notification:** Replaced the static "anchr is running" notification with a live notification showing the active app and total daily screen time, including distracting YouTube screen time.
+
+### Changed
+
+- **Redesigned app-limit overlay:** Cleaner layout with a prompt to start YouTube productive mode on YouTube, plus button cooldowns (`5s` for `2m`/`5m`, `8s` for `10m`/`20m`) to break impulsive extensions.
+- **15-minute non-repeating timer picker:** Timer picker wheels now show non-looping 15-minute increments (`0, 15, 30, 45`) and snap existing values cleanly on open.
+- **Permissions & Play Protect hardening:** Made Device Admin opt-in (disabled by default with empty policies), replaced `QUERY_ALL_PACKAGES` with scoped `<queries>`, capped `USE_FINGERPRINT` to API 27, and added missing `specialUse` foreground service subtypes.
+- **Riverpod 3 & dependencies:** Upgraded `flutter_riverpod` to `^3.5.0` (with global retry disabled to match local DB behavior), updated the Dart SDK constraint to `^3.12.0`, refreshed dependencies, extracted shared `PersistentSettingsNotifier` and `_BaseTodaysUsageNotifier` helpers, and updated README with YouTube productive mode details.
+
+### Fixed
+
+- **Accessibility reliability & app tracking:** Reduced accessibility kill risk (`notificationTimeout=100`, `stopWithTask=false`, connection/service checks, tracker keepalive) and fixed active-app switch tracking in `LaunchTrackingManager`.
+- **Schedule edit crash:** Added the missing `10`-minute reminder option to `ScheduleDashboardScreen`, fixing the crash when editing the Evening Wind-Down schedule.
+- **Tab-switching lag & UI flashes:** Removed full `ScaffoldShell` rebuilds during tab transitions using `ValueNotifier`, kept multi-tab views alive with `RepaintBoundary` layers, switched dependent chart/timeline/group providers to `ref.listen` to prevent empty-state flashes, preserved loading/error states in `datedConversationProvider`, fixed `removeSchedule` in-place list mutation, and added `ref.mounted` guards across async notifiers.
+
 ## 1.2.0 - 2026-12-20
 
 ### Added

@@ -6,6 +6,8 @@ FEATURES
 - Screen-time limits: set daily limits per app or per group. Invincible Mode keeps restrictions in place once a limit is reached.
 - Usage insights: see screen time, app usage, and data usage across the week.
 - App and internet blocking: block distracting apps or cut their internet access through a local VPN, and filter adult content.
+- Shorts and Reels blocking: block Shorts on YouTube clients and Reels on Instagram and other apps.
+- YouTube Productive mode: allow videos only from channels you choose, block Shorts, and search channels with filters.
 - Notification control: batch, schedule, or mute app notifications, and keep interruptions low during focus.
 - Focus schedules: turn focus mode on automatically by time and day, with DND, reminders, alarms, and per-schedule app lists.
 - Parental controls: protect restrictions with device-admin permissions, biometrics, and tamper-resistant settings.
