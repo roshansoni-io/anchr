@@ -14,45 +14,47 @@ import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/database/daos/dynamic_records_dao.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
 
-final datedNotificationsProvider = StateNotifierProvider.family<
-    NotificationsNotifier, AsyncValue<List<Notification>>, m.DateTimeRange>(
-  (ref, range) => NotificationsNotifier(range),
+final datedNotificationsProvider = AsyncNotifierProvider.family<
+    NotificationsNotifier, List<Notification>, m.DateTimeRange>(
+  NotificationsNotifier.new,
 );
 
-class NotificationsNotifier
-    extends StateNotifier<AsyncValue<List<Notification>>> {
-  late final DynamicRecordsDao _dao;
+class NotificationsNotifier extends AsyncNotifier<List<Notification>> {
   final m.DateTimeRange range;
+  late DynamicRecordsDao _dao;
 
-  NotificationsNotifier(this.range) : super(const AsyncLoading()) {
+  NotificationsNotifier(this.range);
+
+  @override
+  Future<List<Notification>> build() async {
     _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
-    refreshNotifications();
+    return _dao.fetchAllNotificationsForInterval(range: range);
   }
 
   /// Fetches and updates the state with the latest list of notifications in the provided range.
   Future<bool> refreshNotifications() async {
-    var notifications =
+    final notifications =
         await _dao.fetchAllNotificationsForInterval(range: range);
 
-    /// update state
-    state = AsyncData(notifications);
+    if (ref.mounted) state = AsyncData(notifications);
     return true;
   }
 
   Future<void> markNotificationsAsRead() async {
-    if (state.value == null) return;
+    final notifications = state.value;
+    if (notifications == null) return;
 
-    /// Update
-    final ids = state.value!.map((e) => e.id).toList();
+    final ids = notifications.map((e) => e.id).toList();
     await _dao.markNotificationsAsRead(ids);
+    if (!ref.mounted) return;
     state = AsyncData(
-      state.value!.map((e) => e.copyWith(isRead: true)).toList(),
+      notifications.map((e) => e.copyWith(isRead: true)).toList(),
     );
   }
 
   Future<void> deleteNotification(Notification notification) async {
     final deleted = await _dao.removeNotificationWithId(notification.id);
-    if (deleted > 0) {
+    if (deleted > 0 && ref.mounted) {
       state = AsyncData(
         [...(state.value ?? []).where((e) => e.id != notification.id)],
       );

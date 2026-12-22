@@ -88,8 +88,9 @@ class TabAbout extends ConsumerWidget {
           positiveBtn: FilledButton.icon(
             icon: const Icon(FluentIcons.heart_20_filled),
             label: Text(context.locale.donation_card_button_donate),
-            onPressed: () => MethodChannelService.instance
-                .launchUrl(AppConstants.githubFeedbackSectionUrl),
+            onPressed: () => MethodChannelService.instance.launchUrl(
+              AppConstants.githubFeedbackSectionUrl,
+            ),
           ),
         ),
 
@@ -126,8 +127,9 @@ class TabAbout extends ConsumerWidget {
           leadingIcon: FluentIcons.bug_20_regular,
           titleText: context.locale.report_issue_tile_title,
           subtitleText: context.locale.redirected_to_github_subtitle,
-          onPressed: () => MethodChannelService.instance
-              .launchUrl(AppConstants.githubIssueDirectUrl),
+          onPressed: () => MethodChannelService.instance.launchUrl(
+            AppConstants.githubIssueDirectUrl,
+          ),
         ).sliver,
 
         /// Idea
@@ -136,8 +138,9 @@ class TabAbout extends ConsumerWidget {
           leadingIcon: FluentIcons.lightbulb_filament_20_regular,
           titleText: context.locale.suggest_idea_tile_title,
           subtitleText: context.locale.redirected_to_github_subtitle,
-          onPressed: () => MethodChannelService.instance
-              .launchUrl(AppConstants.githubSuggestionDirectUrl),
+          onPressed: () => MethodChannelService.instance.launchUrl(
+            AppConstants.githubSuggestionDirectUrl,
+          ),
         ).sliver,
 
         /// Email
@@ -147,8 +150,9 @@ class TabAbout extends ConsumerWidget {
             leadingIcon: FluentIcons.mail_20_regular,
             titleText: context.locale.write_email_tile_title,
             subtitleText: context.locale.write_email_tile_subtitle,
-            onPressed: () => MethodChannelService.instance
-                .launchUrl(AppConstants.supportEmailUrl),
+            onPressed: () => MethodChannelService.instance.launchUrl(
+              AppConstants.supportEmailUrl,
+            ),
           ).sliver,
 
         /// Privacy policy
@@ -158,8 +162,9 @@ class TabAbout extends ConsumerWidget {
           titleText: context.locale.privacy_policy_heading,
           subtitleText: context.locale.privacy_policy_tile_subtitle,
           trailing: const Icon(FluentIcons.open_20_regular),
-          onPressed: () => MethodChannelService.instance
-              .launchUrl(AppConstants.privacyPolicyUrl),
+          onPressed: () => MethodChannelService.instance.launchUrl(
+            AppConstants.privacyPolicyUrl,
+          ),
         ).sliver,
 
         const SliverTabsBottomPadding(),
@@ -186,7 +191,7 @@ class _AppUpdateTile extends ConsumerWidget {
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
       ),
-      error: (_, __) => _unavailableTile(context, ref),
+      error: (_, _) => _unavailableTile(context, ref),
       data: (info) {
         switch (info.state) {
           case AppUpdateState.available:

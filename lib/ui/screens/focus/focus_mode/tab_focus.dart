@@ -48,7 +48,7 @@ class TabFocus extends StatelessWidget {
         /// Swipe to start focus session
         2.vSliverBox,
         Consumer(
-          builder: (_, WidgetRef ref, __) {
+          builder: (_, WidgetRef ref, _) {
             final thumbWidth = MediaQuery.of(context).size.width * 0.25;
 
             return SlideAction(
@@ -76,8 +76,9 @@ class TabFocus extends StatelessWidget {
               thumbBuilder: (context, currentState) => RoundedContainer(
                 color: Theme.of(context).colorScheme.primaryContainer,
                 margin: EdgeInsets.all(0),
-                borderRadius:
-                    BorderRadius.only(bottomLeft: Radius.circular(24)),
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(24),
+                ),
                 child: Icon(
                   FluentIcons.chevron_right_20_filled,
                   color: Theme.of(context).colorScheme.onPrimaryContainer,

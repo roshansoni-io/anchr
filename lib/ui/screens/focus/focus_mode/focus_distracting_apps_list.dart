@@ -65,9 +65,9 @@ class _FocusDistractingAppsListState
   @override
   Widget build(BuildContext context) {
     final allApps = ref.watch(filteredPackagesProvider(_filter));
-    final appInfos = ref.watch(appsInfoProvider).valueOrNull;
+    final appInfos = ref.watch(appsInfoProvider).value;
     final restrictions = ref.watch(appsRestrictionsProvider);
-    final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+    final knownCategories = ref.watch(appCategoriesProvider).value;
     final selectedSet = ref
         .watch(focusModeProvider.select((v) => v.focusProfile.distractingApps))
         .toSet();

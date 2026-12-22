@@ -68,9 +68,12 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
     if (!isActive) return true;
 
     final isLockedByEnforce = schedule.enforceSession;
-    final isInvincibleRestricted = ref.read(parentalControlsProvider.select(
-          (v) => v.isInvincibleModeOn && v.includeFocusSchedules,
-        )) &&
+    final isInvincibleRestricted =
+        ref.read(
+          parentalControlsProvider.select(
+            (v) => v.isInvincibleModeOn && v.includeFocusSchedules,
+          ),
+        ) &&
         !ref.read(parentalControlsProvider.notifier).isBetweenInvincibleWindow;
 
     if (isLockedByEnforce || isInvincibleRestricted) {
@@ -87,10 +90,7 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
     if (schedule != null && !_canModifySchedule(schedule)) return;
     Navigator.of(context).pushNamed(
       AppRoutes.scheduleDashboardPath,
-      arguments: {
-        if (schedule != null) 'schedule': schedule,
-        if (preset != null) 'preset': preset,
-      },
+      arguments: {'schedule': ?schedule, 'preset': ?preset},
     );
   }
 
@@ -106,17 +106,16 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
   bool _isPresetAdded(
     SuggestedSchedulePreset preset,
     List<FocusSchedule> existing,
-  ) =>
-      existing.any(
-        (s) =>
-            s.title.toLowerCase() == preset.title.toLowerCase() ||
-            (s.startTime == preset.startTime && s.endTime == preset.endTime),
-      );
+  ) => existing.any(
+    (s) =>
+        s.title.toLowerCase() == preset.title.toLowerCase() ||
+        (s.startTime == preset.startTime && s.endTime == preset.endTime),
+  );
 
   @override
   Widget build(BuildContext context) {
     final schedulesAsync = ref.watch(focusSchedulesProvider);
-    final schedules = schedulesAsync.valueOrNull ?? const <FocusSchedule>[];
+    final schedules = schedulesAsync.value ?? const <FocusSchedule>[];
     final remainingPresets = suggestedSchedulePresets
         .where((p) => !_isPresetAdded(p, schedules))
         .toList();
@@ -136,8 +135,9 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
           height: 1.4,
         ).sliver,
         8.vSliverBox,
-        ContentSectionHeader(title: context.locale.your_schedules_heading)
-            .sliver,
+        ContentSectionHeader(
+          title: context.locale.your_schedules_heading,
+        ).sliver,
         if (schedulesAsync.isLoading && schedules.isEmpty)
           const SliverToBoxAdapter(
             child: Padding(
@@ -154,19 +154,17 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
                   Icon(
                     FluentIcons.calendar_20_regular,
                     size: 64,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
-                        .withValues(alpha: 0.35),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
                   ),
                   12.vBox,
                   StyledText(
                     context.locale.schedules_empty_title,
                     fontSize: 13,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
-                        .withValues(alpha: 0.55),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -176,7 +174,7 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
         else
           SliverList.separated(
             itemCount: schedules.length,
-            separatorBuilder: (_, __) => 12.vBox,
+            separatorBuilder: (_, _) => 12.vBox,
             itemBuilder: (context, index) {
               final schedule = schedules[index];
               return _ScheduleCard(
@@ -201,7 +199,7 @@ class _TabScheduleState extends ConsumerState<TabSchedule>
           ).sliver,
           SliverList.separated(
             itemCount: remainingPresets.length,
-            separatorBuilder: (_, __) => 12.vBox,
+            separatorBuilder: (_, _) => 12.vBox,
             itemBuilder: (context, index) {
               final preset = remainingPresets[index];
               return _SuggestedScheduleCard(
@@ -322,8 +320,8 @@ class _SuggestedScheduleCard extends StatelessWidget {
     final daysSummary = listEquals(preset.days, weekdayScheduleMask)
         ? context.locale.schedule_days_weekdays
         : listEquals(preset.days, weekendScheduleMask)
-            ? context.locale.schedule_days_weekends
-            : context.locale.schedule_days_everyday;
+        ? context.locale.schedule_days_weekends
+        : context.locale.schedule_days_everyday;
 
     return RoundedContainer(
       circularRadius: 20,

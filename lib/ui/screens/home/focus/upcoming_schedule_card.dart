@@ -85,10 +85,10 @@ class _UpcomingScheduleCardState extends ConsumerState<UpcomingScheduleCard>
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final schedules = ref.watch(focusSchedulesProvider).valueOrNull ??
-        const <FocusSchedule>[];
+    final schedules =
+        ref.watch(focusSchedulesProvider).value ?? const <FocusSchedule>[];
     final activeSession = ref.watch(
-      focusModeProvider.select((v) => v.activeSession.valueOrNull),
+      focusModeProvider.select((v) => v.activeSession.value),
     );
     final activeScheduleId = ref.watch(
       focusModeProvider.select((v) => v.activeScheduleId),

@@ -69,7 +69,7 @@ extension ExtWidget on Widget {
                     if (ref.context.mounted) {
                       ref
                           .read(animatedFlagsProvider.notifier)
-                          .update((v) => v..add(uniqueKey));
+                          .markAnimated(uniqueKey);
                     }
                   },
                 );

@@ -17,22 +17,23 @@ import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/models/monthly_focus_model.dart';
 import 'package:mindful/providers/focus/dated_focus_provider.dart';
 
-/// A Riverpod state notifier provider that manages [MonthlyFocusModel].
-final monthlyFocusProvider = StateNotifierProvider.family<FocusModeNotifier,
-    MonthlyFocusModel, DateTimeRange>((ref, monthRange) {
-  /// Listen to todays focus changes
-  ref.watch(datedFocusProvider(dateToday));
-  return FocusModeNotifier(monthRange);
-});
+/// A Riverpod provider that manages [MonthlyFocusModel].
+final monthlyFocusProvider = NotifierProvider.family<MonthlyFocusNotifier,
+    MonthlyFocusModel, DateTimeRange>(MonthlyFocusNotifier.new);
 
 /// This class manages the state of Focus Timeline.
-class FocusModeNotifier extends StateNotifier<MonthlyFocusModel> {
-  late DynamicRecordsDao _dao;
+class MonthlyFocusNotifier extends Notifier<MonthlyFocusModel> {
   final DateTimeRange monthRange;
+  late DynamicRecordsDao _dao;
 
-  FocusModeNotifier(this.monthRange) : super(const MonthlyFocusModel()) {
+  MonthlyFocusNotifier(this.monthRange);
+
+  @override
+  MonthlyFocusModel build() {
+    ref.listen(datedFocusProvider(dateToday), (_, _) => refreshTimeline());
     _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
     refreshTimeline();
+    return const MonthlyFocusModel();
   }
 
   /// Refresh the state
@@ -45,7 +46,7 @@ class FocusModeNotifier extends StateNotifier<MonthlyFocusModel> {
     final totalProductiveTime =
         productiveDaysMap.values.fold(0, (a, b) => a + b);
 
-    if (mounted) {
+    if (ref.mounted) {
       state = state.copyWith(
         monthlyFocus: productiveDaysMap,
         totalProductiveDays: productiveDaysMap.length,

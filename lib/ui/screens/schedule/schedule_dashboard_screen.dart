@@ -166,7 +166,7 @@ class _ScheduleDashboardScreenState
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final allSchedules =
-        ref.watch(focusSchedulesProvider).valueOrNull ?? const <FocusSchedule>[];
+        ref.watch(focusSchedulesProvider).value ?? const <FocusSchedule>[];
     final conflict = findConflictingSchedule(_draft, allSchedules);
     final focusAppsCount = ref.watch(
       focusModeProvider.select((v) => v.focusProfile.distractingApps.length),

@@ -13,7 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/models/app_info.dart';
 
-/// A state notifier provider that manages a map of Package and installed Android application's info.
+/// Manages a map of package names to installed Android application info.
 final appsInfoProvider =
     AsyncNotifierProvider<AppsInfoNotifier, Map<String, AppInfo>>(() {
   return AppsInfoNotifier();
@@ -39,7 +39,8 @@ class AppsInfoNotifier extends AsyncNotifier<Map<String, AppInfo>> {
     _isRefreshing = true;
     try {
       final next = await _fetchAppsInfo();
-      final current = state.valueOrNull;
+      if (!ref.mounted) return;
+      final current = state.value;
       if (current != null &&
           (next.isEmpty && current.isNotEmpty ||
               _appsMapsEqual(current, next))) {

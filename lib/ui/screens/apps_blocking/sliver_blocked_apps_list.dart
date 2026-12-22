@@ -28,7 +28,7 @@ class SliverBlockedAppsList extends ConsumerWidget {
     final appsAsync = ref.watch(appsInfoProvider);
     final restrictions = ref.watch(appsRestrictionsProvider);
 
-    final apps = (appsAsync.valueOrNull?.values ?? const <AppInfo>[])
+    final apps = (appsAsync.value?.values ?? const <AppInfo>[])
         .where(
           (app) =>
               !app.isImpSysApp &&

@@ -17,22 +17,28 @@ import 'package:mindful/core/enums/permission_type.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/models/permissions_model.dart';
 
-/// A Riverpod state notifier provider that manages and requests various permissions required by the app.
+/// A Riverpod provider that manages and requests various permissions required by the app.
 final permissionProvider =
-    StateNotifierProvider<PermissionNotifier, PermissionsModel>(
-  (ref) => PermissionNotifier(),
+    NotifierProvider<PermissionNotifier, PermissionsModel>(
+  PermissionNotifier.new,
 );
 
 /// This class manages the state of app permissions and handles permission requests.
-class PermissionNotifier extends StateNotifier<PermissionsModel>
+class PermissionNotifier extends Notifier<PermissionsModel>
     with WidgetsBindingObserver {
-  PermissionNotifier() : super(const PermissionsModel()) {
+  @override
+  PermissionsModel build() {
     WidgetsBinding.instance.addObserver(this);
     fetchPermissionsStatus();
     _accessibilityHealthTimer = Timer.periodic(
       const Duration(seconds: 5),
       (_) => _refreshAccessibilityHealth(),
     );
+    ref.onDispose(() {
+      _accessibilityHealthTimer?.cancel();
+      WidgetsBinding.instance.removeObserver(this);
+    });
+    return const PermissionsModel();
   }
 
   /// Tracks the last requested permission type for handling lifecycle changes.
@@ -43,12 +49,14 @@ class PermissionNotifier extends StateNotifier<PermissionsModel>
   bool _isAppResumed = true;
 
   Future<void> _refreshAccessibilityHealth() async {
-    if (!_isAppResumed || !mounted) return;
+    if (!_isAppResumed || !ref.mounted) return;
 
-    final hasPermission = await MethodChannelService.instance
-        .getAndAskAccessibilityPermission();
+    final hasPermission =
+        await MethodChannelService.instance.getAndAskAccessibilityPermission();
 
-    if (!mounted || state.haveAccessibilityPermission == hasPermission) return;
+    if (!ref.mounted || state.haveAccessibilityPermission == hasPermission) {
+      return;
+    }
 
     state = state.copyWith(haveAccessibilityPermission: hasPermission);
   }
@@ -78,16 +86,8 @@ class PermissionNotifier extends StateNotifier<PermissionsModel>
           .getAndAskNotificationAccessPermission(),
     );
 
-    state = cache;
+    if (ref.mounted) state = cache;
     return cache;
-  }
-
-  /// Removes the lifecycle observer when the widget is disposed.
-  @override
-  void dispose() {
-    _accessibilityHealthTimer?.cancel();
-    super.dispose();
-    WidgetsBinding.instance.removeObserver(this);
   }
 
   /// Handles permission updates when the app resumes from background.
@@ -101,7 +101,7 @@ class PermissionNotifier extends StateNotifier<PermissionsModel>
     _isAppResumed = true;
 
     await _refreshAccessibilityHealth(); // may have died in background
-    if (!mounted) return;
+    if (!ref.mounted) return;
 
     state = switch (_askedPermission) {
       PermissionType.none => state,
@@ -219,6 +219,7 @@ class PermissionNotifier extends StateNotifier<PermissionsModel>
   void disableAdminPermission() async {
     await MethodChannelService.instance.disableDeviceAdmin();
     await Future.delayed(500.ms);
+    if (!ref.mounted) return;
     state = state.copyWith(
       haveAdminPermission:
           await MethodChannelService.instance.getAndAskAdminPermission(),

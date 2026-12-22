@@ -19,8 +19,8 @@ final distractingAppsProvider = Provider<Set<String>>((ref) {
   final focusApps = ref.watch(
     focusModeProvider.select((v) => v.focusProfile.distractingApps),
   );
-  final schedules = ref.watch(focusSchedulesProvider).valueOrNull ??
-      const <FocusSchedule>[];
+  final schedules =
+      ref.watch(focusSchedulesProvider).value ?? const <FocusSchedule>[];
 
   return {
     ...focusApps,

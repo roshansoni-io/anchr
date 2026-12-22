@@ -177,10 +177,9 @@ class _AddYoutubeChannelSheetState
   }
 
   void _addFromResult(YoutubeChannelResult result) {
-    ref.read(wellBeingProvider.notifier).addYoutubeChannel(
-          handle: result.handle,
-          name: result.name,
-        );
+    ref
+        .read(wellBeingProvider.notifier)
+        .addYoutubeChannel(handle: result.handle, name: result.name);
   }
 
   void _submitManual() {
@@ -191,10 +190,9 @@ class _AddYoutubeChannelSheetState
       );
       return;
     }
-    ref.read(wellBeingProvider.notifier).addYoutubeChannel(
-          handle: handle,
-          name: _nameController.text.trim(),
-        );
+    ref
+        .read(wellBeingProvider.notifier)
+        .addYoutubeChannel(handle: handle, name: _nameController.text.trim());
     Navigator.of(context).pop();
   }
 
@@ -334,8 +332,10 @@ class _AddYoutubeChannelSheetState
     String? errorText,
     Widget? prefixIcon,
     Widget? suffixIcon,
-    EdgeInsetsGeometry contentPadding =
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    EdgeInsetsGeometry contentPadding = const EdgeInsets.symmetric(
+      horizontal: 16,
+      vertical: 12,
+    ),
   }) {
     return InputDecoration(
       hintText: hintText,
@@ -525,8 +525,7 @@ class _AddYoutubeChannelSheetState
       itemBuilder: (context, index) {
         final item = visibleResults[index];
         final isAdded = addedHandles.contains(item.handle);
-        final displayName =
-            item.name.isEmpty ? item.displayHandle : item.name;
+        final displayName = item.name.isEmpty ? item.displayHandle : item.name;
 
         return DefaultListTile(
           position: getItemPositionInList(index, visibleResults.length),
@@ -565,10 +564,7 @@ class _AddYoutubeChannelSheetState
           trailing: isAdded
               ? TextButton.icon(
                   onPressed: null,
-                  icon: const Icon(
-                    FluentIcons.checkmark_16_filled,
-                    size: 16,
-                  ),
+                  icon: const Icon(FluentIcons.checkmark_16_filled, size: 16),
                   label: Text(context.locale.youtube_channel_added_label),
                 )
               : FilledButton.tonal(
@@ -784,7 +780,7 @@ class YoutubeChannelAvatar extends StatelessWidget {
         cacheWidth: cacheSize,
         cacheHeight: cacheSize,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _buildFallback(colorScheme),
+        errorBuilder: (_, _, _) => _buildFallback(colorScheme),
       );
     }
 

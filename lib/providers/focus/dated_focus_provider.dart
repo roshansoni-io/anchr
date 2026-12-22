@@ -19,25 +19,30 @@ import 'package:mindful/core/utils/date_time_utils.dart';
 import 'package:mindful/models/dated_focus_model.dart';
 import 'package:mindful/providers/focus/focus_mode_provider.dart';
 
-/// A Riverpod state notifier provider that manages [DatedFocusModel].
+/// A Riverpod provider that manages [DatedFocusModel].
 final datedFocusProvider =
-    StateNotifierProvider.family<FocusModeNotifier, DatedFocusModel, DateTime>(
-  (ref, day) {
-    if (day == dateToday) {
-      ref.watch(focusModeProvider.select((v) => v.activeSession));
-    }
-    return FocusModeNotifier(day);
-  },
+    NotifierProvider.family<DatedFocusNotifier, DatedFocusModel, DateTime>(
+  DatedFocusNotifier.new,
 );
 
-/// This class manages the state of Focus Timeline.
-class FocusModeNotifier extends StateNotifier<DatedFocusModel> {
-  late DynamicRecordsDao _dao;
+/// This class manages the state of Focus Timeline for a single day.
+class DatedFocusNotifier extends Notifier<DatedFocusModel> {
   final DateTime selectedDay;
+  late DynamicRecordsDao _dao;
 
-  FocusModeNotifier(this.selectedDay) : super(const DatedFocusModel()) {
+  DatedFocusNotifier(this.selectedDay);
+
+  @override
+  DatedFocusModel build() {
+    if (selectedDay == dateToday) {
+      ref.listen(
+        focusModeProvider.select((v) => v.activeSession),
+        (_, _) => refreshTimeline(),
+      );
+    }
     _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
     refreshTimeline();
+    return const DatedFocusModel();
   }
 
   /// Refresh the state
@@ -53,7 +58,7 @@ class FocusModeNotifier extends StateNotifier<DatedFocusModel> {
       millisecond: 999,
     );
 
-    var sessions = await _dao.fetchAllSessionsForInterval(
+    final sessions = await _dao.fetchAllSessionsForInterval(
       start: startOfDay,
       end: endOfDay,
     );
@@ -66,6 +71,7 @@ class FocusModeNotifier extends StateNotifier<DatedFocusModel> {
         )
         .seconds;
 
+    if (!ref.mounted) return;
     state = state.copyWith(
       selectedDaysSessions: AsyncData(sessions),
       selectedDaysFocusedTime: todaysFocusedTime,
@@ -76,6 +82,7 @@ class FocusModeNotifier extends StateNotifier<DatedFocusModel> {
   void updateSession(FocusSession session) async {
     await DriftDbService.instance.driftDb.dynamicRecordsDao
         .updateFocusSessionById(session);
+    if (!ref.mounted) return;
 
     await refreshTimeline(date: session.startDateTime.dateOnly);
   }

@@ -15,8 +15,8 @@ import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/date_time_utils.dart';
 
 /// YouTube productive watch time (seconds) grouped by day and package for [range].
-final youtubeProductiveWeeklyTimeProvider = FutureProvider.family<
-    Map<DateTime, Map<String, int>>, DateTimeRange>(
+final youtubeProductiveWeeklyTimeProvider =
+    FutureProvider.family<Map<DateTime, Map<String, int>>, DateTimeRange>(
   (ref, range) =>
       MethodChannelService.instance.getYoutubeProductiveScreenTimeByDay(
     start: range.start,
@@ -28,7 +28,7 @@ final youtubeProductiveWeeklyTimeProvider = FutureProvider.family<
 final youtubeProductiveDayTimeProvider =
     Provider.family<Map<String, int>, DateTime>((ref, day) {
   final weekly =
-      ref.watch(youtubeProductiveWeeklyTimeProvider(day.weekRange)).valueOrNull;
+      ref.watch(youtubeProductiveWeeklyTimeProvider(day.weekRange)).value;
   return weekly?[day.dateOnly] ?? const <String, int>{};
 });
 

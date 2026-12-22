@@ -14,17 +14,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/daos/dynamic_records_dao.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
 
-final monthlyNotificationsCountProvider = StateNotifierProvider.family<
-        MonthlyNotificationsNotifier, Map<DateTime, int>, DateTimeRange>(
-    (ref, monthRange) => MonthlyNotificationsNotifier(monthRange));
+final monthlyNotificationsCountProvider = NotifierProvider.family<
+    MonthlyNotificationsNotifier, Map<DateTime, int>, DateTimeRange>(
+  MonthlyNotificationsNotifier.new,
+);
 
-class MonthlyNotificationsNotifier extends StateNotifier<Map<DateTime, int>> {
-  late DynamicRecordsDao _dao;
+class MonthlyNotificationsNotifier extends Notifier<Map<DateTime, int>> {
   final DateTimeRange monthRange;
+  late DynamicRecordsDao _dao;
 
-  MonthlyNotificationsNotifier(this.monthRange) : super({}) {
+  MonthlyNotificationsNotifier(this.monthRange);
+
+  @override
+  Map<DateTime, int> build() {
     _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
     refreshTimeline();
+    return {};
   }
 
   /// Refresh the state
@@ -34,7 +39,7 @@ class MonthlyNotificationsNotifier extends StateNotifier<Map<DateTime, int>> {
       monthRange.end.add(1.days).subtract(1.seconds),
     );
 
-    if (mounted) {
+    if (ref.mounted) {
       state = countsMap;
     }
   }

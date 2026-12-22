@@ -25,6 +25,9 @@ Future<void> initBgExecutorService() async {
   await BgExecutorService.instance.init();
 }
 
+/// Local data providers surface failures immediately instead of retrying.
+Duration? _noProviderRetry(int retryCount, Object error) => null;
+
 /// Flutter main app
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -61,6 +64,7 @@ Future<void> main() async {
   /// run main app
   runApp(
     const ProviderScope(
+      retry: _noProviderRetry,
       child: MindfulApp(),
     ),
   );

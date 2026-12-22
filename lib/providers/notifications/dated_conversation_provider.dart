@@ -14,73 +14,56 @@ import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/utils/string_utils.dart';
 import 'package:mindful/providers/notifications/dated_notifications_provider.dart';
 
-final datedConversationProvider = StateNotifierProvider.family<
-    GroupedNotificationsNotifier,
-    AsyncValue<Map<String, List<Notification>>>,
-    m.DateTimeRange>(
-  (ref, range) => GroupedNotificationsNotifier(
-    ref.watch(datedNotificationsProvider(range)).value ?? [],
-  ),
+/// Groups dated notifications by package and conversation, preserving loading
+/// and error states from [datedNotificationsProvider].
+final datedConversationProvider = Provider.family<
+    AsyncValue<Map<String, List<Notification>>>, m.DateTimeRange>(
+  (ref, range) => ref
+      .watch(datedNotificationsProvider(range))
+      .whenData(_groupNotificationsByPackage),
 );
 
-class GroupedNotificationsNotifier
-    extends StateNotifier<AsyncValue<Map<String, List<Notification>>>> {
-  final List<Notification> notifications;
+Map<String, List<Notification>> _groupNotificationsByPackage(
+  List<Notification> notifications,
+) {
+  final Map<String, List<Notification>> mapByPackages = {};
 
-  GroupedNotificationsNotifier(this.notifications)
-      : super(const AsyncLoading()) {
-    _init();
+  for (final notification in notifications) {
+    mapByPackages
+        .putIfAbsent(notification.packageName, () => [])
+        .add(notification);
   }
 
-  /// Fetches and updates the state with the latest list of pending notifications.
-  Future<bool> _init() async {
-    final Map<String, List<Notification>> mapByPackages = {};
+  mapByPackages.forEach((packageName, packageNotifications) {
+    mapByPackages[packageName] =
+        _groupAndSortNotifications(packageNotifications);
+  });
 
-    /// Group by package
-    for (var notification in notifications) {
-      mapByPackages
-          .putIfAbsent(notification.packageName, () => [])
-          .add(notification);
-    }
+  final sortedEntries = mapByPackages.entries.toList()
+    ..sort(
+      (a, b) => b.value.first.timeStamp.compareTo(a.value.first.timeStamp),
+    );
 
-    /// sort notifications for each package.
-    mapByPackages.forEach((packageName, packageNotifications) {
-      mapByPackages[packageName] =
-          _groupAndSortNotifications(packageNotifications);
-    });
+  return Map.fromEntries(sortedEntries);
+}
 
-    /// Sort packages by the most recent notification timestamp.
-    final sortedEntries = mapByPackages.entries.toList()
-      ..sort(
-          (a, b) => b.value.first.timeStamp.compareTo(a.value.first.timeStamp));
+List<Notification> _groupAndSortNotifications(
+  List<Notification> notifications,
+) {
+  final Map<String, Notification> grouped = {};
 
-    /// update state
-    state = AsyncData(Map.fromEntries(sortedEntries));
-    return true;
+  for (final notification in notifications) {
+    grouped.update(
+      notification.key,
+      (existing) => existing.copyWith(
+        content: '$dotSpaced${notification.content}\n${existing.content}',
+      ),
+      ifAbsent: () =>
+          notification.copyWith(content: '$dotSpaced${notification.content}'),
+    );
   }
 
-  /// Groups and sorts notifications within a package.
-  List<Notification> _groupAndSortNotifications(
-    List<Notification> notifications,
-  ) {
-    /// Merge notifications if they belongs to same conversation
-    final Map<String, Notification> grouped = {};
-
-    for (var notification in notifications) {
-      grouped.update(
-        notification.key,
-        (existing) => existing.copyWith(
-          content: '$dotSpaced${notification.content}\n${existing.content}',
-        ),
-        ifAbsent: () =>
-            notification.copyWith(content: "$dotSpaced${notification.content}"),
-      );
-    }
-
-    notifications = grouped.values.toList();
-
-    /// Sort by timestamp (newest first).
-    notifications.sort((a, b) => b.timeStamp.compareTo(a.timeStamp));
-    return notifications;
-  }
+  final sorted = grouped.values.toList()
+    ..sort((a, b) => b.timeStamp.compareTo(a.timeStamp));
+  return sorted;
 }

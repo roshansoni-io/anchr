@@ -11,4 +11,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Provides set of keys which have been animated once successfully.
-final animatedFlagsProvider = StateProvider<Set<String>>((ref) => {});
+final animatedFlagsProvider =
+    NotifierProvider<AnimatedFlagsNotifier, Set<String>>(
+  AnimatedFlagsNotifier.new,
+);
+
+class AnimatedFlagsNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => {};
+
+  void markAnimated(String key) => state = {...state, key};
+}

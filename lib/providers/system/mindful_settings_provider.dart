@@ -8,50 +8,39 @@
  *
  */
 
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/app_theme_mode.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
-import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
 import 'package:mindful/l10n/generated/app_localizations.dart';
+import 'package:mindful/providers/persistent_settings_notifier.dart';
 
-/// A Riverpod state notifier provider that manages [MindfulSettings].
+/// A Riverpod provider that manages [MindfulSettings].
 final mindfulSettingsProvider =
-    StateNotifierProvider<MindfulSettingsNotifier, MindfulSettings>(
-  (ref) => MindfulSettingsNotifier(),
+    NotifierProvider<MindfulSettingsNotifier, MindfulSettings>(
+  MindfulSettingsNotifier.new,
 );
 
 /// This class manages the state of mindful settings.
-class MindfulSettingsNotifier extends StateNotifier<MindfulSettings> {
-  MindfulSettingsNotifier() : super(defaultMindfulSettingsModel) {
-    init(addListenerToo: true);
-  }
+class MindfulSettingsNotifier
+    extends PersistentSettingsNotifier<MindfulSettings> {
+  @override
+  MindfulSettings get defaultState => defaultMindfulSettingsModel;
 
-  /// Initializes the settings state by loading from the database and setting up a listener for saving changes.
-  Future<MindfulSettings> init({bool addListenerToo = false}) async {
-    final dao = DriftDbService.instance.driftDb.uniqueRecordsDao;
-    state = await dao.loadMindfulSettings();
-    await MethodChannelService.instance
-        .updateLocale(languageCode: state.localeCode);
+  @override
+  Future<MindfulSettings> loadFromDb() => dao.loadMindfulSettings();
 
-    if (addListenerToo) {
-      /// Run after a delay to avoid database deadlock
-      /// Listen to provider and save changes to Isar database
-      Future.delayed(
-        1.seconds,
-        () => addListener(
-          fireImmediately: false,
-          (state) => dao.saveMindfulSettings(state),
-        ),
+  @override
+  Future<void> onLoaded(MindfulSettings loaded) =>
+      MethodChannelService.instance.updateLocale(
+        languageCode: loaded.localeCode,
       );
-    }
 
-    return state;
-  }
+  @override
+  void onPersist(MindfulSettings next) => dao.saveMindfulSettings(next);
 
   /// Changes the username for dashboard.
   void changeUsername(String username) =>

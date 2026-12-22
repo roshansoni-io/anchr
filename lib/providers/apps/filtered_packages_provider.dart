@@ -27,7 +27,7 @@ final filteredPackagesProvider =
       ref.watch(appsUsageProvider(filter.selectedDay)).value ?? {};
   final restrictions = ref.watch(appsRestrictionsProvider);
   final distractingApps = ref.watch(distractingAppsProvider);
-  final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+  final knownCategories = ref.watch(appCategoriesProvider).value;
   final ytProductiveMap =
       ref.watch(youtubeProductiveDayTimeProvider(filter.selectedDay));
 

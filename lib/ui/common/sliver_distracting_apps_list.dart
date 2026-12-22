@@ -60,7 +60,7 @@ class _SliverDistractingAppsListState
     Iterable<String> unselected,
   ) async {
     /// Find valid packages
-    final appInfos = ref.read(appsInfoProvider).valueOrNull;
+    final appInfos = ref.read(appsInfoProvider).value;
     final validPackages = (select ? unselected : selected)
         .where((e) => (appInfos?[e]?.isImpSysApp ?? true) == false);
 

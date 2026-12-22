@@ -73,7 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     _handledStartSchedule = true;
-    final schedules = schedulesAsync.valueOrNull ?? const <FocusSchedule>[];
+    final schedules = schedulesAsync.value ?? const <FocusSchedule>[];
     FocusSchedule? schedule;
     for (final item in schedules) {
       if (item.id == scheduleId) {
@@ -83,7 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     if (schedule == null) return;
 
-    if (activeSessionAsync.valueOrNull != null) {
+    if (activeSessionAsync.value != null) {
       Navigator.of(context).pushNamed(AppRoutes.activeSessionPath);
       return;
     }
@@ -213,7 +213,7 @@ class _SettingsButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasUpdate = ref.watch(
-      appUpdateProvider.select((v) => v.valueOrNull?.isAvailable ?? false),
+      appUpdateProvider.select((v) => v.value?.isAvailable ?? false),
     );
     const icon = Icon(FluentIcons.settings_20_filled);
     final button = IconButton(

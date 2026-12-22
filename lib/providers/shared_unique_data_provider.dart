@@ -8,40 +8,31 @@
  *
  */
 
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/app_database.dart';
-import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
+import 'package:mindful/providers/persistent_settings_notifier.dart';
 
-/// A Riverpod state notifier provider that manages [SharedUniqueData].
+/// A Riverpod provider that manages [SharedUniqueData].
 final sharedUniqueDataProvider =
-    StateNotifierProvider<SharedDataNotifier, SharedUniqueData>(
-  (ref) => SharedDataNotifier(),
+    NotifierProvider<SharedDataNotifier, SharedUniqueData>(
+  SharedDataNotifier.new,
 );
 
-class SharedDataNotifier extends StateNotifier<SharedUniqueData> {
-  SharedDataNotifier() : super(defaultSharedUniqueDataModel) {
-    init();
-  }
+class SharedDataNotifier extends PersistentSettingsNotifier<SharedUniqueData> {
+  @override
+  SharedUniqueData get defaultState => defaultSharedUniqueDataModel;
 
-  void init() async {
-    final dao = DriftDbService.instance.driftDb.uniqueRecordsDao;
-    state = await dao.loadSharedData();
+  @override
+  Future<SharedUniqueData> loadFromDb() => dao.loadSharedData();
 
-    await MethodChannelService.instance.updateExcludedApps(state.excludedApps);
+  @override
+  Future<void> onLoaded(SharedUniqueData loaded) =>
+      MethodChannelService.instance.updateExcludedApps(loaded.excludedApps);
 
-    /// Run after a delay to avoid database deadlock
-    /// Listen to provider and save changes to database
-    Future.delayed(
-      1.seconds,
-      () => addListener(
-        fireImmediately: false,
-        (state) => dao.saveSharedData(state),
-      ),
-    );
-  }
+  @override
+  void onPersist(SharedUniqueData next) => dao.saveSharedData(next);
 
   /// Include or Exclude an app from total usage statistics
   void includeExcludeApp(String appPackage, bool shouldInclude) async {

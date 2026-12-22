@@ -16,34 +16,32 @@ import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 
-/// A Riverpod state notifier provider that manages a map of group IDs and [RestrictionGroup].
-final restrictionGroupsProvider = StateNotifierProvider<
-    RestrictionGroupsNotifier, Map<int, RestrictionGroup>>(
-  (ref) => RestrictionGroupsNotifier(
-    ref.watch(appsInfoProvider).value?.keys.toSet() ?? {},
-  ),
+/// A Riverpod provider that manages a map of group IDs and [RestrictionGroup].
+final restrictionGroupsProvider =
+    NotifierProvider<RestrictionGroupsNotifier, Map<int, RestrictionGroup>>(
+  RestrictionGroupsNotifier.new,
 );
 
-class RestrictionGroupsNotifier
-    extends StateNotifier<Map<int, RestrictionGroup>> {
+class RestrictionGroupsNotifier extends Notifier<Map<int, RestrictionGroup>> {
   late DynamicRecordsDao _dao;
-  final Set<String> _installedApps;
 
-  /// Constructor that takes the list of installed apps.
-  RestrictionGroupsNotifier(this._installedApps) : super({}) {
+  Set<String> get _installedApps =>
+      ref.read(appsInfoProvider).value?.keys.toSet() ?? const {};
+
+  @override
+  Map<int, RestrictionGroup> build() {
+    _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
     _init();
+    ref.listen(appsInfoProvider, (_, _) => updateGroupsInTrackerService());
+    return {};
   }
 
   /// Initializes the state by loading data from the database.
-  /// This method loads the restriction groups from the database and sets
-  /// them in the state.
-  void _init() async {
-    _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
+  Future<void> _init() async {
     final groupsList = await _dao.fetchRestrictionGroups();
+    if (!ref.mounted) return;
     state = Map.fromEntries(groupsList.map((e) => MapEntry(e.id, e)));
-
-    // Listen to changes and update the tracker service.
-    addListener((_) => updateGroupsInTrackerService());
+    await updateGroupsInTrackerService();
   }
 
   /// Creates a new restriction group and adds it to the state.
@@ -64,11 +62,13 @@ class RestrictionGroupsNotifier
       distractingApps: distractingApps,
     );
 
+    if (!ref.mounted) return newGroup;
     state = {...state}..update(
         newGroup.id,
         (value) => newGroup,
         ifAbsent: () => newGroup,
       );
+    await updateGroupsInTrackerService();
 
     return newGroup;
   }
@@ -76,17 +76,21 @@ class RestrictionGroupsNotifier
   /// Updates an existing restriction group in the database and state.
   Future<void> updateGroup({required RestrictionGroup group}) async {
     await _dao.updateRestrictionGroupById(group);
+    if (!ref.mounted) return;
     state = {...state}..update(
         group.id,
         (value) => group,
         ifAbsent: () => group,
       );
+    await updateGroupsInTrackerService();
   }
 
   /// Removes a restriction group from the database and state.
-  void removeGroup({required RestrictionGroup group}) async {
+  Future<void> removeGroup({required RestrictionGroup group}) async {
     await _dao.removeRestrictionGroupById(group);
+    if (!ref.mounted) return;
     state = {...state}..remove(group.id);
+    await updateGroupsInTrackerService();
   }
 
   /// Updates the tracker service with the filtered restriction groups.

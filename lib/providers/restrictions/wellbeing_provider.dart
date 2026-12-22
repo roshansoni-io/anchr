@@ -10,42 +10,33 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/app_database.dart';
-import 'package:mindful/core/database/daos/unique_records_dao.dart';
 import 'package:mindful/core/enums/platform_features.dart';
-import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
 import 'package:mindful/models/youtube_channel.dart';
+import 'package:mindful/providers/persistent_settings_notifier.dart';
 
-/// A Riverpod state notifier provider that manages [Wellbeing] related settings.
-final wellBeingProvider = StateNotifierProvider<WellBeingNotifier, Wellbeing>(
-  (ref) => WellBeingNotifier(),
+/// A Riverpod provider that manages [Wellbeing] related settings.
+final wellBeingProvider = NotifierProvider<WellBeingNotifier, Wellbeing>(
+  WellBeingNotifier.new,
 );
 
 /// This class manages the state of well-being settings.
-class WellBeingNotifier extends StateNotifier<Wellbeing> {
-  late UniqueRecordsDao _dao;
+class WellBeingNotifier extends PersistentSettingsNotifier<Wellbeing> {
+  @override
+  Wellbeing get defaultState => defaultWellbeingModel;
 
-  WellBeingNotifier() : super(defaultWellbeingModel) {
-    _init();
-  }
+  @override
+  Future<Wellbeing> loadFromDb() => dao.loadWellBeingSettings();
 
-  /// Initializes the well-being settings by loading them from the database and setting up a listener to save changes.
-  void _init() async {
-    _dao = DriftDbService.instance.driftDb.uniqueRecordsDao;
-    state = await _dao.loadWellBeingSettings();
+  @override
+  Future<void> onLoaded(Wellbeing loaded) =>
+      MethodChannelService.instance.updateWellBeingSettings(loaded);
 
-    // Sync on launch; the listener below only fires on later changes
-    await MethodChannelService.instance.updateWellBeingSettings(state);
-
-    /// Listen to provider and save changes to Isar database and platform service
-    addListener(
-      fireImmediately: false,
-      (state) {
-        _dao.saveWellBeingSettings(state);
-        MethodChannelService.instance.updateWellBeingSettings(state);
-      },
-    );
+  @override
+  void onPersist(Wellbeing next) {
+    dao.saveWellBeingSettings(next);
+    MethodChannelService.instance.updateWellBeingSettings(next);
   }
 
   /// Adds or removes a feature to/from the blocked features list.

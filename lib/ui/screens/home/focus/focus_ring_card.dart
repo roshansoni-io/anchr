@@ -36,7 +36,7 @@ class FocusRingCard extends ConsumerWidget {
       focusModeProvider.select((v) => v.focusMode.dailyFocusGoalSecs),
     );
     final activeSession = ref.watch(
-      focusModeProvider.select((v) => v.activeSession.valueOrNull),
+      focusModeProvider.select((v) => v.activeSession.value),
     );
     final elapsedSecs = ref.watch(
       focusModeProvider.select((v) => v.elapsedTimeSec),

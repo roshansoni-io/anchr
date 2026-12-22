@@ -25,7 +25,7 @@ class UpdateAvailableCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final updateInfo = ref.watch(appUpdateProvider).valueOrNull;
+    final updateInfo = ref.watch(appUpdateProvider).value;
     final dismissedAsync = ref.watch(dismissedUpdateVersionProvider);
     final latestVersion = updateInfo?.latestVersion ?? '';
 
@@ -33,7 +33,7 @@ class UpdateAvailableCard extends ConsumerWidget {
         !updateInfo.isAvailable ||
         latestVersion.isEmpty ||
         dismissedAsync.isLoading ||
-        dismissedAsync.valueOrNull == latestVersion) {
+        dismissedAsync.value == latestVersion) {
       return const SizedBox.shrink();
     }
 

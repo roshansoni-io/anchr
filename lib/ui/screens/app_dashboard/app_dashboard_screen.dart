@@ -137,7 +137,7 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
     final isDistracting = ref.watch(distractingAppsProvider
         .select((value) => value.contains(widget.packageName)));
     final knownCategory = ref.watch(appCategoriesProvider
-        .select((value) => value.valueOrNull?[widget.packageName]));
+        .select((value) => value.value?[widget.packageName]));
     final appCategory = AppCategory.classify(
       packageName: widget.packageName,
       distractingApps: isDistracting ? {widget.packageName} : const {},
@@ -254,7 +254,7 @@ class _AppDashboardScreenState extends ConsumerState<AppDashboardScreen> {
                       userCategory: userCategory,
                       knownCategory: ref
                           .watch(appCategoriesProvider)
-                          .valueOrNull?[widget.packageName],
+                          .value?[widget.packageName],
                       androidCategory: appInfo.category,
                     );
 

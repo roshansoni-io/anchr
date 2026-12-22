@@ -34,7 +34,7 @@ class SliverSuggestedAppsList extends ConsumerWidget {
     final apps = <AppInfo>[];
 
     for (final package in suggestedBlockingAppPackages) {
-      final app = appsAsync.valueOrNull?[package];
+      final app = appsAsync.value?[package];
       if (app == null || app.isImpSysApp) continue;
 
       final restriction = restrictions[package];

@@ -9,23 +9,16 @@ final appUpdateProvider = FutureProvider<AppUpdateInfo>(
 
 /// Tracks the release tag dismissed from the Home update banner.
 final dismissedUpdateVersionProvider =
-    StateNotifierProvider<DismissedUpdateVersionNotifier, AsyncValue<String?>>(
-  (_) => DismissedUpdateVersionNotifier(),
+    AsyncNotifierProvider<DismissedUpdateVersionNotifier, String?>(
+  DismissedUpdateVersionNotifier.new,
 );
 
-class DismissedUpdateVersionNotifier
-    extends StateNotifier<AsyncValue<String?>> {
-  DismissedUpdateVersionNotifier() : super(const AsyncLoading()) {
-    _load();
-  }
-
-  Future<void> _load() async {
+class DismissedUpdateVersionNotifier extends AsyncNotifier<String?> {
+  @override
+  Future<String?> build() async {
     final cache = await MethodChannelService.instance.getAppUpdateCache();
     final dismissed = cache['dismissedVersion'];
-    if (!mounted) return;
-    state = AsyncData(
-      dismissed is String && dismissed.isNotEmpty ? dismissed : null,
-    );
+    return dismissed is String && dismissed.isNotEmpty ? dismissed : null;
   }
 
   Future<void> dismiss(String version) async {

@@ -35,11 +35,10 @@ final weeklyCategoryUsageProvider = FutureProvider.family<
     final appsMap = ref.watch(appsInfoProvider).value ?? {};
     final restrictions = ref.watch(appsRestrictionsProvider);
     final distractingApps = ref.watch(distractingAppsProvider);
-    final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+    final knownCategories = ref.watch(appCategoriesProvider).value;
     final todaysUsage = ref.watch(todaysAppsUsageProvider).value ?? {};
     final ytProductiveByDay =
-        ref.watch(youtubeProductiveWeeklyTimeProvider(range)).valueOrNull ??
-            const {};
+        ref.watch(youtubeProductiveWeeklyTimeProvider(range)).value ?? const {};
 
     final byDay = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyAppsUsageByDay(weekRange: range);
@@ -89,16 +88,14 @@ final weeklyCategoryBreakdownProvider =
   (ref, range) async {
     final allWeekly = ref.watch(weeklyDeviceUsageProvider(range));
     final androidCategories =
-        ref.watch(appsCategoryMapProvider).valueOrNull ?? const <String, int>{};
+        ref.watch(appsCategoryMapProvider).value ?? const <String, int>{};
     final restrictions = ref.watch(appsRestrictionsProvider);
     final distractingApps = ref.watch(distractingAppsProvider);
-    final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+    final knownCategories = ref.watch(appCategoriesProvider).value;
     final todaysScreenTime =
-        ref.watch(todaysScreenTimeUsageProvider).valueOrNull ??
-            const <String, int>{};
+        ref.watch(todaysScreenTimeUsageProvider).value ?? const <String, int>{};
     final ytProductiveByDay =
-        ref.watch(youtubeProductiveWeeklyTimeProvider(range)).valueOrNull ??
-            const {};
+        ref.watch(youtubeProductiveWeeklyTimeProvider(range)).value ?? const {};
 
     final byDay = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyAppsUsageByDay(weekRange: range);
@@ -140,25 +137,30 @@ final weeklyCategoryBreakdownProvider =
 /// This includes screen time, wifi usage, and mobile usage
 ///
 /// For all apps on device
-final weeklyDeviceUsageProvider = StateNotifierProvider.family<
-    WeeklyDeviceUsageNotifier, Map<DateTime, UsageModel>, DateTimeRange>(
-  (ref, dateRange) => WeeklyDeviceUsageNotifier(
-    dateRange,
-    ref.watch(todaysAppsUsageProvider).value ?? {},
-  ),
-);
+final weeklyDeviceUsageProvider = NotifierProvider.family<
+    WeeklyDeviceUsageNotifier,
+    Map<DateTime, UsageModel>,
+    DateTimeRange>(WeeklyDeviceUsageNotifier.new);
 
-class WeeklyDeviceUsageNotifier
-    extends StateNotifier<Map<DateTime, UsageModel>> {
+class WeeklyDeviceUsageNotifier extends Notifier<Map<DateTime, UsageModel>> {
   final DateTimeRange range;
-  final Map<String, UsageModel> todaysUsage;
   bool _didPopulateSuccess = false;
   bool _isPopulating = false;
 
-  WeeklyDeviceUsageNotifier(this.range, this.todaysUsage)
-      : super(generateEmptyWeekUsage(range.start)) {
+  WeeklyDeviceUsageNotifier(this.range);
+
+  @override
+  Map<DateTime, UsageModel> build() {
+    ref.listen(todaysAppsUsageProvider, (_, next) {
+      if (!next.hasValue || !state.containsKey(dateToday)) return;
+      state = {...state, dateToday: _sumUsage(next.requireValue)};
+    });
     refreshUsage();
+    return generateEmptyWeekUsage(range.start);
   }
+
+  static UsageModel _sumUsage(Map<String, UsageModel> usageMap) =>
+      usageMap.values.fold(const UsageModel(), (prev, e) => prev + e);
 
   bool _isMissingRecentDay(DateTime day, UsageModel usage) {
     return UsageBackfillService.instance.isEligibleForBackfill(day) &&
@@ -177,17 +179,14 @@ class WeeklyDeviceUsageNotifier
 
     final (_, cache) = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyDeviceUsage(weekRange: range);
+    if (!ref.mounted) return;
 
     /// Only reload todays usage if needed
     if (cache.containsKey(dateToday)) {
-      /// Update todays usage
-      cache[dateToday] = todaysUsage.values.fold(
-        const UsageModel(),
-        (prev, e) => prev + e,
-      );
+      final todaysUsage =
+          ref.read(todaysAppsUsageProvider).value ?? const <String, UsageModel>{};
+      cache[dateToday] = _sumUsage(todaysUsage);
     }
-
-    if (!mounted) return;
 
     state = cache;
     if (!_didPopulateSuccess &&
@@ -207,6 +206,7 @@ class WeeklyDeviceUsageNotifier
 
     try {
       for (final entry in cache.entries) {
+        if (!ref.mounted) return;
         if (!_isMissingRecentDay(entry.key, entry.value)) continue;
         final usages =
             await UsageBackfillService.instance.backfillDay(entry.key);
@@ -217,7 +217,7 @@ class WeeklyDeviceUsageNotifier
 
       if (insertedAny) {
         _didPopulateSuccess = true;
-        if (mounted) await refreshUsage();
+        if (ref.mounted) await refreshUsage();
       }
     } finally {
       _isPopulating = false;

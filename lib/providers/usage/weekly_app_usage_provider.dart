@@ -20,32 +20,36 @@ import 'package:mindful/providers/usage/todays_usage_provider.dart';
 /// This includes screen time, wifi usage, and mobile usage
 ///
 /// Only for the given app
-final weeklyAppUsageProvider = StateNotifierProvider.family<
-    WeeklyAppUsageNotifier,
-    Map<DateTime, UsageModel>,
-    (String packageName, DateTimeRange range)>(
-  (ref, params) => WeeklyAppUsageNotifier(
-    params.$1,
-    params.$2,
-    ref.watch(todaysAppsUsageProvider).value ?? {},
-  ),
+final weeklyAppUsageProvider = NotifierProvider.family<WeeklyAppUsageNotifier,
+    Map<DateTime, UsageModel>, (String packageName, DateTimeRange range)>(
+  (params) => WeeklyAppUsageNotifier(params.$1, params.$2),
 );
 
-class WeeklyAppUsageNotifier extends StateNotifier<Map<DateTime, UsageModel>> {
+class WeeklyAppUsageNotifier extends Notifier<Map<DateTime, UsageModel>> {
   final String packageName;
   final DateTimeRange range;
-  final Map<String, UsageModel> todaysUsage;
 
-  WeeklyAppUsageNotifier(this.packageName, this.range, this.todaysUsage)
-      : super(generateEmptyWeekUsage(range.start)) {
+  WeeklyAppUsageNotifier(this.packageName, this.range);
+
+  @override
+  Map<DateTime, UsageModel> build() {
+    ref.listen(todaysAppsUsageProvider, (_, next) {
+      if (!next.hasValue || !state.containsKey(dateToday)) return;
+      final appUsage = next.requireValue[packageName];
+      if (appUsage != null) state = {...state, dateToday: appUsage};
+    });
     init();
+    return generateEmptyWeekUsage(range.start);
   }
 
-  void init() async {
+  Future<void> init() async {
     final cache = await DriftDbService.instance.driftDb.dynamicRecordsDao
         .fetchWeeklyAppUsage(packageName: packageName, weekRange: range);
+    if (!ref.mounted) return;
 
     /// Only reload todays usage if needed
+    final todaysUsage =
+        ref.read(todaysAppsUsageProvider).value ?? const <String, UsageModel>{};
     if (cache.containsKey(dateToday) && todaysUsage.containsKey(packageName)) {
       cache[dateToday] = todaysUsage[packageName]!;
     }

@@ -11,7 +11,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/app_constants.dart';
@@ -31,39 +31,53 @@ import 'package:mindful/providers/apps/app_categories_provider.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 
-/// A Riverpod state notifier provider that manages [FocusModeModel].
-final focusModeProvider =
-    StateNotifierProvider<FocusModeNotifier, FocusModeModel>(
-  (ref) => FocusModeNotifier(ref),
+/// A Riverpod provider that manages [FocusModeModel].
+final focusModeProvider = NotifierProvider<FocusModeNotifier, FocusModeModel>(
+  FocusModeNotifier.new,
 );
 
-class FocusModeNotifier extends StateNotifier<FocusModeModel>
+class FocusModeNotifier extends Notifier<FocusModeModel>
     with WidgetsBindingObserver {
-  final Ref _ref;
   late DynamicRecordsDao _dynamicDao;
   late UniqueRecordsDao _uniqueDao;
   Timer? _activeSessionTimer;
   VoidCallback? _sessionSuccessCallback;
-  ProviderSubscription<AsyncValue<Map<String, AppInfo>>>? _appsInfoSub;
   FocusProfile? _activeProfileOverride;
   bool _isAppPaused = false;
   bool _awaitingDefaultAppsSeed = false;
   bool _syncingNativeSessions = false;
 
-  FocusModeNotifier(this._ref)
-      : super(FocusModeModel(
-          focusMode: defaultFocusModeModel,
-          focusProfile: defaultFocusProfileModel,
-        )) {
+  @override
+  FocusModeModel build() {
+    _dynamicDao = DriftDbService.instance.driftDb.dynamicRecordsDao;
+    _uniqueDao = DriftDbService.instance.driftDb.uniqueRecordsDao;
+    ref.onDispose(() {
+      _activeSessionTimer?.cancel();
+      WidgetsBinding.instance.removeObserver(this);
+    });
+
+    ref.listen<AsyncValue<Map<String, AppInfo>>>(
+      appsInfoProvider,
+      (_, next) {
+        if (!_awaitingDefaultAppsSeed) return;
+        if ((next.value ?? {}).isEmpty) return;
+        _seedDefaultAppsIfNeeded();
+      },
+    );
+
     _init();
+    return FocusModeModel(
+      focusMode: defaultFocusModeModel,
+      focusProfile: defaultFocusProfileModel,
+    );
   }
 
   /// Returns all installed non-important-system packages classified as distracting.
   List<String> getDefaultDistractingApps() {
-    final appInfos = _ref.read(appsInfoProvider).valueOrNull;
+    final appInfos = ref.read(appsInfoProvider).value;
     if (appInfos == null || appInfos.isEmpty) return const [];
-    final restrictions = _ref.read(appsRestrictionsProvider);
-    final knownCategories = _ref.read(appCategoriesProvider).valueOrNull;
+    final restrictions = ref.read(appsRestrictionsProvider);
+    final knownCategories = ref.read(appCategoriesProvider).value;
 
     return appInfos.entries
         .where(
@@ -91,8 +105,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     }
 
     final defaultApps = getDefaultDistractingApps();
-    if (defaultApps.isEmpty &&
-        _ref.read(appsInfoProvider).valueOrNull == null) {
+    if (defaultApps.isEmpty && ref.read(appsInfoProvider).value == null) {
       _awaitingDefaultAppsSeed = true;
       return defaultFocusProfileModel.copyWith(sessionType: sessionType);
     }
@@ -110,6 +123,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     final sessionType = state.focusMode.sessionType;
     final saved =
         await _dynamicDao.fetchSavedFocusProfileBySessionType(sessionType);
+    if (!ref.mounted) return;
     if (saved != null) {
       _awaitingDefaultAppsSeed = false;
       return;
@@ -129,23 +143,12 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
 
   /// Initializes state by loading data from the database and setting up listeners.
   /// If an active session is found, resumes the session timer.
-  void _init() async {
-    _dynamicDao = DriftDbService.instance.driftDb.dynamicRecordsDao;
-    _uniqueDao = DriftDbService.instance.driftDb.uniqueRecordsDao;
-
-    _appsInfoSub = _ref.listen<AsyncValue<Map<String, AppInfo>>>(
-      appsInfoProvider,
-      (_, next) {
-        if (!_awaitingDefaultAppsSeed) return;
-        if ((next.valueOrNull ?? {}).isEmpty) return;
-        _seedDefaultAppsIfNeeded();
-      },
-    );
-
+  Future<void> _init() async {
     /// load from database
     final focusMode = await _uniqueDao.loadFocusModeSettings();
     final focusProfile = await _loadOrSeedFocusProfile(focusMode.sessionType);
     final activeSession = await _dynamicDao.fetchLastActiveFocusSession();
+    if (!ref.mounted) return;
 
     /// update state
     state = state.copyWith(
@@ -156,7 +159,9 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
 
     /// Run after a delay to avoid database deadlock
     await Future.delayed(1.seconds, () async {
+      if (!ref.mounted) return;
       await syncNativeScheduledSessions();
+      if (!ref.mounted) return;
 
       /// restart session service if needed
       if (state.activeSession.value != null) {
@@ -171,7 +176,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
       _incrementOrResetStreaks(shouldIncrement: false);
     });
 
-    WidgetsBinding.instance.addObserver(this);
+    if (ref.mounted) WidgetsBinding.instance.addObserver(this);
   }
 
   /// Starts a session timer and service for managing focus sessions.
@@ -213,6 +218,11 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     _activeSessionTimer = Timer.periodic(
       1.seconds,
       (timer) async {
+        if (!ref.mounted) {
+          timer.cancel();
+          return;
+        }
+
         /// Update elapsed time
         state = state.copyWith(
           elapsedTimeSec:
@@ -278,7 +288,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   void updateActiveSessionReflection(String reflection) async {
     if (state.activeSession.value != null) {
       state = state.copyWith(
-        activeSession: state.activeSession.valueOrNull?.copyWith(
+        activeSession: state.activeSession.value?.copyWith(
           reflection: reflection,
         ),
       );
@@ -331,6 +341,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   /// Set session type for current focus session.
   void setSessionType(SessionType sessionType) async {
     final profile = await _loadOrSeedFocusProfile(sessionType);
+    if (!ref.mounted) return;
     state = state.copyWith(
       focusMode: state.focusMode.copyWith(sessionType: sessionType),
       focusProfile: profile,
@@ -351,6 +362,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
       type: state.focusMode.sessionType,
       durationSecs: state.focusProfile.sessionDuration,
     );
+    if (!ref.mounted) return;
 
     /// Update state and start service and timer
     state = state.copyWith(
@@ -383,6 +395,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
       type: schedule.sessionType,
       durationSecs: 0,
     );
+    if (!ref.mounted) return false;
 
     state = state.copyWith(
       activeSession: session,
@@ -469,9 +482,10 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
       incremented = true;
     }
 
-    if (incremented) {
+    if (incremented && ref.mounted) {
       _incrementOrResetStreaks();
     }
+    if (!ref.mounted) return;
 
     final activeRaw = events['active'];
     if (activeRaw is Map && state.activeSession.value == null) {
@@ -495,6 +509,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
           );
           final synced = inserted.copyWith(startDateTime: startDt);
           await _dynamicDao.updateFocusSessionById(synced);
+          if (!ref.mounted) return;
 
           state = state.copyWith(
             activeSession: synced,
@@ -543,6 +558,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     await MethodChannelService.instance.giveUpOrFinishFocusSession(
       isTheSessionSuccessful: isTheSessionSuccessful,
     );
+    if (!ref.mounted) return;
 
     /// Set active session to null
     _activeProfileOverride = null;
@@ -591,14 +607,6 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   void _updateFocusProfileInDb() async =>
       await _dynamicDao.insertFocusProfileBySessionType(state.focusProfile);
 
-  @override
-  void dispose() {
-    _appsInfoSub?.close();
-    _activeSessionTimer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
   /// Synchronize timer when the app resumes from background.
   @override
   void didChangeAppLifecycleState(AppLifecycleState appState) async {
@@ -611,6 +619,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
     if (appState == AppLifecycleState.resumed && _isAppPaused) {
       _isAppPaused = false;
       await syncNativeScheduledSessions();
+      if (!ref.mounted) return;
       if (state.activeSession.value != null) {
         _startSessionServiceAndTimer(
           state.activeSession.value!,

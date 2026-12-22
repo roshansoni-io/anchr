@@ -10,6 +10,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
 import 'package:mindful/core/database/app_database.dart';
@@ -26,52 +27,55 @@ import 'package:mindful/providers/focus/focus_mode_provider.dart';
 /// Focus Mode is started only by the native start alarm (see
 /// `FocusScheduleReceiver`), never by evaluating active windows here.
 final focusSchedulesProvider =
-    StateNotifierProvider<FocusSchedulesNotifier, AsyncValue<List<FocusSchedule>>>(
-  (ref) => FocusSchedulesNotifier(ref),
+    AsyncNotifierProvider<FocusSchedulesNotifier, List<FocusSchedule>>(
+  FocusSchedulesNotifier.new,
 );
 
-class FocusSchedulesNotifier
-    extends StateNotifier<AsyncValue<List<FocusSchedule>>> {
-  final Ref _ref;
+class FocusSchedulesNotifier extends AsyncNotifier<List<FocusSchedule>> {
   late DynamicRecordsDao _dao;
-  ProviderSubscription<List<String>>? _focusAppsSub;
   Timer? _nativeSyncTimer;
 
-  FocusSchedulesNotifier(this._ref) : super(const AsyncLoading()) {
-    _init();
-  }
-
-  void _init() async {
+  @override
+  Future<List<FocusSchedule>> build() async {
     _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
-    final schedules = await _dao.fetchFocusSchedules();
-    state = AsyncData(schedules);
+    ref.onDispose(() => _nativeSyncTimer?.cancel());
 
     // Re-sync native alarms whenever Focus Mode distracting apps list changes.
-    _focusAppsSub = _ref.listen<List<String>>(
+    ref.listen<List<String>>(
       focusModeProvider.select((v) => v.focusProfile.distractingApps),
-      (_, __) => _syncToNative(),
+      (_, _) {
+        if (state.hasValue) _syncToNative();
+      },
     );
 
-    await _syncToNative();
+    final schedules = await _dao.fetchFocusSchedules();
+    if (!ref.mounted) return schedules;
+
+    unawaited(
+      _syncToNative(schedules).catchError(
+        (Object e) => debugPrint('FocusSchedulesNotifier sync failed: $e'),
+      ),
+    );
 
     // Mirror a session the native start alarm began while the app is open
     // into the UI. Read-only: this can never start a session.
     _nativeSyncTimer = Timer.periodic(
       const Duration(seconds: 30),
-      (_) =>
-          _ref.read(focusModeProvider.notifier).syncNativeScheduledSessions(),
+      (_) => ref.read(focusModeProvider.notifier).syncNativeScheduledSessions(),
     );
+
+    return schedules;
   }
 
   List<String> resolveAppsForSchedule(FocusSchedule schedule) {
     if (!schedule.syncFocusApps) return schedule.distractingApps;
-    final focusApps = _ref.read(focusModeProvider).focusProfile.distractingApps;
+    final focusApps = ref.read(focusModeProvider).focusProfile.distractingApps;
     if (focusApps.isNotEmpty) return focusApps;
-    return _ref.read(focusModeProvider.notifier).getDefaultDistractingApps();
+    return ref.read(focusModeProvider.notifier).getDefaultDistractingApps();
   }
 
-  Future<void> _syncToNative() async {
-    final list = state.valueOrNull ?? const <FocusSchedule>[];
+  Future<void> _syncToNative([List<FocusSchedule>? schedules]) async {
+    final list = schedules ?? state.value ?? const <FocusSchedule>[];
     final payload = list
         .map(
           (s) => serializeScheduleForNative(
@@ -99,6 +103,7 @@ class FocusSchedulesNotifier
     required bool syncFocusApps,
     required List<String> distractingApps,
   }) async {
+    final current = state.hasValue ? state.requireValue : await future;
     final created = await _dao.insertFocusSchedule(
       title: title.trim().isEmpty ? 'Focus Schedule' : title.trim(),
       sessionType: sessionType,
@@ -114,11 +119,12 @@ class FocusSchedulesNotifier
       syncFocusApps: syncFocusApps,
       distractingApps: distractingApps,
     );
+    if (!ref.mounted) return created;
 
-    final next = [...(state.valueOrNull ?? <FocusSchedule>[]), created]
+    final next = [...current, created]
       ..sort((a, b) => a.startTime.toMinutes.compareTo(b.startTime.toMinutes));
     state = AsyncData(next);
-    await _syncToNative();
+    await _syncToNative(next);
     return created;
   }
 
@@ -141,24 +147,27 @@ class FocusSchedulesNotifier
 
   /// Updates an existing [FocusSchedule] and re-arms native alarms.
   Future<void> updateSchedule(FocusSchedule schedule) async {
+    final current = state.hasValue ? state.requireValue : await future;
     final normalized = schedule.copyWith(
       durationInMins: schedule.endTime.difference(schedule.startTime).inMinutes,
     );
     await _dao.updateFocusScheduleById(normalized);
+    if (!ref.mounted) return;
 
-    final next = (state.valueOrNull ?? <FocusSchedule>[])
+    final next = current
         .map((e) => e.id == normalized.id ? normalized : e)
         .toList()
       ..sort((a, b) => a.startTime.toMinutes.compareTo(b.startTime.toMinutes));
     state = AsyncData(next);
 
     if (!normalized.isEnabled) {
-      await _ref
+      await ref
           .read(focusModeProvider.notifier)
           .stopScheduledFocusSessionIfMatching(normalized.id);
+      if (!ref.mounted) return;
     }
 
-    await _syncToNative();
+    await _syncToNative(next);
   }
 
   /// Enables or disables [schedule]. Turning off stops an active matching scheduled session.
@@ -167,22 +176,15 @@ class FocusSchedulesNotifier
 
   /// Deletes [schedule], cancels its alarms, and stops a matching active scheduled session.
   Future<void> removeSchedule(FocusSchedule schedule) async {
-    await _ref
+    final current = state.hasValue ? state.requireValue : await future;
+    await ref
         .read(focusModeProvider.notifier)
         .stopScheduledFocusSessionIfMatching(schedule.id);
     await _dao.removeFocusScheduleById(schedule);
+    if (!ref.mounted) return;
 
-    final next = (state.valueOrNull ?? <FocusSchedule>[])
-        .where((e) => e.id != schedule.id)
-        .toList();
+    final next = current.where((e) => e.id != schedule.id).toList();
     state = AsyncData(next);
-    await _syncToNative();
-  }
-
-  @override
-  void dispose() {
-    _focusAppsSub?.close();
-    _nativeSyncTimer?.cancel();
-    super.dispose();
+    await _syncToNative(next);
   }
 }

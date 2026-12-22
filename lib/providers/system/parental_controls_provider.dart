@@ -12,16 +12,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
-import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
+import 'package:mindful/providers/persistent_settings_notifier.dart';
 
-/// A Riverpod state notifier provider that manages [ParentalControls]
+/// A Riverpod provider that manages [ParentalControls]
 final parentalControlsProvider =
-    StateNotifierProvider<ParentalControlsNotifier, ParentalControls>(
-  (ref) => ParentalControlsNotifier(),
+    NotifierProvider<ParentalControlsNotifier, ParentalControls>(
+  ParentalControlsNotifier.new,
 );
 
-class ParentalControlsNotifier extends StateNotifier<ParentalControls> {
+class ParentalControlsNotifier
+    extends PersistentSettingsNotifier<ParentalControls> {
   /// Returns `TRUE` if the time now is between the uninstall window otherwise `FALSE`.
   bool get isBetweenUninstallWindow => DateTime.now().isBetweenTod(
         state.uninstallWindowTime,
@@ -34,23 +35,14 @@ class ParentalControlsNotifier extends StateNotifier<ParentalControls> {
         TimeOfDayAdapter.fromMinutes(state.invincibleWindowTime.toMinutes + 10),
       );
 
-  ParentalControlsNotifier() : super(defaultParentalControlsModel) {
-    init();
-  }
+  @override
+  ParentalControls get defaultState => defaultParentalControlsModel;
 
-  /// Initializes the settings state by loading from the database and setting up a listener for saving changes.
-  Future<ParentalControls> init() async {
-    final dao = DriftDbService.instance.driftDb.uniqueRecordsDao;
-    state = await dao.loadParentalControls();
+  @override
+  Future<ParentalControls> loadFromDb() => dao.loadParentalControls();
 
-    /// Listen to provider and save changes to Isar database
-    addListener(
-      fireImmediately: false,
-      (state) => dao.saveParentalControls(state),
-    );
-
-    return state;
-  }
+  @override
+  void onPersist(ParentalControls next) => dao.saveParentalControls(next);
 
   /// Switch protected access
   void switchProtectedAccess() =>

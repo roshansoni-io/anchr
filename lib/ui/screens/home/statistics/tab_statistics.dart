@@ -73,29 +73,28 @@ class _TabStatisticsState extends ConsumerState<TabStatistics> {
                     (_filter.selectedWeek, _filter.category),
                   ),
                 )
-                .valueOrNull ??
+                .value ??
             generateEmptyWeekUsage(_filter.selectedDay);
 
     final categoryBreakdown = ref
             .watch(weeklyCategoryBreakdownProvider(_filter.selectedWeek))
-            .valueOrNull ??
+            .value ??
         {
           if (weeklyUsages.containsKey(dateToday))
             dateToday: AppCategory.aggregateByCategory(
               screenTimeEntries:
-                  (ref.watch(todaysScreenTimeUsageProvider).valueOrNull ??
+                  (ref.watch(todaysScreenTimeUsageProvider).value ??
                           const <String, int>{})
                       .entries,
-              androidCategories:
-                  ref.watch(appsCategoryMapProvider).valueOrNull ??
-                      const <String, int>{},
+              androidCategories: ref.watch(appsCategoryMapProvider).value ??
+                  const <String, int>{},
               restrictions: ref.watch(appsRestrictionsProvider),
               distractingApps: ref.watch(distractingAppsProvider),
-              knownCategories: ref.watch(appCategoriesProvider).valueOrNull,
+              knownCategories: ref.watch(appCategoriesProvider).value,
               youtubeProductiveSecs: ref
                       .watch(youtubeProductiveWeeklyTimeProvider(
                           _filter.selectedWeek))
-                      .valueOrNull?[dateToday] ??
+                      .value?[dateToday] ??
                   const {},
             ),
         };

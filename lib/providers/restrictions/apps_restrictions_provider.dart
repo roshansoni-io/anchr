@@ -20,32 +20,33 @@ import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/core/utils/default_models_utils.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 
-/// A Riverpod state notifier provider that manages a map of Package and [AppRestriction].
-final appsRestrictionsProvider = StateNotifierProvider<AppsRestrictionsNotifier,
-    Map<String, AppRestriction>>(
-  (ref) => AppsRestrictionsNotifier(ref),
+/// A Riverpod provider that manages a map of Package and [AppRestriction].
+final appsRestrictionsProvider =
+    NotifierProvider<AppsRestrictionsNotifier, Map<String, AppRestriction>>(
+  AppsRestrictionsNotifier.new,
 );
 
-class AppsRestrictionsNotifier
-    extends StateNotifier<Map<String, AppRestriction>> {
-  final Ref _ref;
+class AppsRestrictionsNotifier extends Notifier<Map<String, AppRestriction>> {
   late DynamicRecordsDao _dao;
 
   Set<String> get _installedApps =>
-      _ref.read(appsInfoProvider).value?.keys.toSet() ?? {};
+      ref.read(appsInfoProvider).value?.keys.toSet() ?? {};
 
-  AppsRestrictionsNotifier(this._ref) : super({}) {
+  @override
+  Map<String, AppRestriction> build() {
     _init();
-    _ref.listen(appsInfoProvider, (_, __) {
+    ref.listen(appsInfoProvider, (_, _) {
       _updateTrackerService();
       _updateVpnService();
     });
+    return {};
   }
 
   /// Initializes the infos state by loading data from the database.
-  void _init() async {
+  Future<void> _init() async {
     _dao = DriftDbService.instance.driftDb.dynamicRecordsDao;
     final items = await _dao.fetchAppsRestrictions();
+    if (!ref.mounted) return;
     state = Map.fromEntries(items.map((e) => MapEntry(e.appPackage, e)));
 
     /// Update services

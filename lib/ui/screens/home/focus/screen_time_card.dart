@@ -38,13 +38,13 @@ class ScreenTimeCard extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final usageAsync = ref.watch(todaysScreenTimeUsageProvider);
     final androidCategories =
-        ref.watch(appsCategoryMapProvider).valueOrNull ?? const <String, int>{};
+        ref.watch(appsCategoryMapProvider).value ?? const <String, int>{};
     final restrictions = ref.watch(appsRestrictionsProvider);
     final distractingApps = ref.watch(distractingAppsProvider);
-    final knownCategories = ref.watch(appCategoriesProvider).valueOrNull;
+    final knownCategories = ref.watch(appCategoriesProvider).value;
     final ytProductiveToday =
         ref.watch(youtubeProductiveDayTimeProvider(dateToday));
-    final usageMap = usageAsync.valueOrNull ?? const <String, int>{};
+    final usageMap = usageAsync.value ?? const <String, int>{};
     final totals = AppCategory.aggregateByCategory(
       screenTimeEntries: usageMap.entries,
       androidCategories: androidCategories,

@@ -93,7 +93,7 @@ class _AddAppsSheetState extends ConsumerState<_AddAppsSheet> {
     final appsAsync = ref.watch(appsInfoProvider);
     final restrictions = ref.watch(appsRestrictionsProvider);
 
-    final allApps = (appsAsync.valueOrNull?.values ?? const <AppInfo>[])
+    final allApps = (appsAsync.value?.values ?? const <AppInfo>[])
         .where((app) => !app.isImpSysApp)
         .where(
           (app) => !suggestedBlockingAppPackages.contains(app.packageName),

@@ -13,16 +13,15 @@ import 'package:mindful/config/app_constants.dart';
 
 class HeroPageRoute<T> extends PageRoute<T> {
   HeroPageRoute({
-    required WidgetBuilder builder,
+    required this.builder,
     this.isFullscreenDialog = false,
     this.isBarrierDismissible = true,
-  })  : _builder = builder,
-        super(
-          fullscreenDialog: isFullscreenDialog,
-          barrierDismissible: isBarrierDismissible,
-        );
+  }) : super(
+         fullscreenDialog: isFullscreenDialog,
+         barrierDismissible: isBarrierDismissible,
+       );
 
-  final WidgetBuilder _builder;
+  final WidgetBuilder builder;
   final bool isBarrierDismissible;
   final bool isFullscreenDialog;
 
@@ -42,15 +41,22 @@ class HeroPageRoute<T> extends PageRoute<T> {
   Color get barrierColor => Colors.black54;
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     return child;
   }
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation) {
-    return _builder(context);
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return builder(context);
   }
 
   @override
